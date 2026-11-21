@@ -67,6 +67,31 @@ serve(async (req) => {
     const upsertData = await upsertRes.json();
     console.log('Mailchimp contact upserted:', upsertData.id);
 
+    // If the member already exists as "transactional" (e.g. added by the Ecosystem
+    // Spine hub), upgrade them to "subscribed" so they get the same result as a
+    // brand-new coaching client. Log errors without failing.
+    if (upsertData.status === 'transactional') {
+      try {
+        const patchRes = await fetch(upsertUrl, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Basic ${btoa(`anystring:${apiKey}`)}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ status: 'subscribed' }),
+        });
+        if (!patchRes.ok) {
+          const patchErr = await patchRes.text();
+          console.error('Mailchimp transactional->subscribed PATCH failed:', patchErr);
+        } else {
+          await patchRes.text();
+          console.log('Mailchimp member upgraded from transactional to subscribed');
+        }
+      } catch (patchError) {
+        console.error('Mailchimp transactional->subscribed PATCH error:', patchError);
+      }
+    }
+
     // Apply tag
     const tagUrl = `${apiBase}/lists/${listId}/members/${emailHash}/tags`;
     const tagRes = await fetch(tagUrl, {

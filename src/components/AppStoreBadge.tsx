@@ -1,7 +1,7 @@
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.png";
 
-const APP_STORE_URL = "https://apps.apple.com/app/id6744403069";
+const APP_STORE_URL = "https://apps.apple.com/us/app/family-bridge-recovery/id6757375159?ct=freedominterventions";
 
 interface AppStoreBadgeProps {
   className?: string;
