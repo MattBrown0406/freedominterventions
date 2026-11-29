@@ -58,7 +58,7 @@ const InterventionCost = () => {
         <section className="py-16 md:py-24 bg-primary/5 border-b border-border/50">
           <div className="container px-6 max-w-4xl mx-auto text-center">
             <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-6">What Does an Intervention Cost?</h1>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">An honest answer to the question most families are afraid to ask.</p>
+            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">Preparation, travel and follow-up affect the cost of working with Matt. Ask what your family would pay, what that covers and which expenses would be separate.</p>
           </div>
         </section>
 

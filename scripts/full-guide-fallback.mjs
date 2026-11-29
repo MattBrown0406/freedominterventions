@@ -37,5 +37,5 @@ export function installFullGuide(html, main) {
 // Full browser output must not retain the old second, summary-only article.
 export function removePilotSummary(html, route) {
   return [FULL_GUIDE_ROUTE, "/interventionist"].includes(route)
-    ? html.replace(/<noscript>[\s\S]*?<\/noscript>/g, "") : html;
+    ? html.replace(/(<body\b[^>]*>[\s\S]*?)<noscript>[\s\S]*?<\/noscript>/, "$1") : html;
 }

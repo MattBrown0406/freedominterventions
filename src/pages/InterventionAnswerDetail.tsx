@@ -76,7 +76,7 @@ export default function InterventionAnswerDetail() {
   const pathFitLinks = [
     {
       label: "Book an intervention consultation",
-      description: "Use this when the family needs a direct revenue-path conversation with Matt.",
+      description: "Talk with Matt about whether an intervention fits your family’s situation.",
       href: consultHref,
       action: "book_consult",
     },
@@ -165,7 +165,7 @@ export default function InterventionAnswerDetail() {
                     </p>
                     <Button asChild className="mt-5 w-full" variant="hero">
                       <Link to={answer.nextStepHref} onClick={() => trackAnswerClick("primary_next_step", answer.nextStepHref)}>
-                        Start here
+                        {answer.nextStepHref === "/intervention-cost" ? "See what affects the cost" : "Start here"}
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </Button>

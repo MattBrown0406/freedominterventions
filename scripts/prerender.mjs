@@ -140,7 +140,7 @@ const waitForAppReady = async (page, route) => {
         const value = h1.textContent?.trim() || "";
         return value && !/^Loading\b/i.test(value);
       });
-      if (!heading) return false;
+      if (!heading || root.querySelector("[data-initial-family-main]")) return false;
 
       const canonicals = document.head.querySelectorAll('link[rel="canonical"]');
       if (canonicals.length !== 1 || canonicals[0].getAttribute("href") !== canonical) return false;

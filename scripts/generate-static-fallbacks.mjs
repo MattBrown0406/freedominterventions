@@ -9,6 +9,8 @@ import { pageFallbackSources, pageFallbackMetadata } from "./page-fallback.mjs";
 import { FULL_GUIDE_ROUTE, renderFullGuide, installFullGuide } from "./full-guide-fallback.mjs";
 import { SERVICE_AREAS_ROUTE, renderServiceAreas, installServiceAreas } from "./service-areas-fallback.mjs";
 
+import { renderFamilyPages, installFamilyPage } from "./family-page-fallback.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const root = path.resolve(__dirname, "..");
@@ -424,6 +426,7 @@ const main = async () => {
     staticMetadata[route] = pageFallbackMetadata(await readFile(path.join(root, sourceFile), "utf8"), route);
   }
 
+  const familyPages = await renderFamilyPages(root, routes);
   for (const route of routes) {
     const metadata = await getMetadata(route, context);
     let html = markHelmetManagedTags(replaceNoscript(
@@ -435,6 +438,7 @@ const main = async () => {
     if (route === "/es") html = html.replace('<html lang="en">', '<html lang="es">');
     if (route === FULL_GUIDE_ROUTE) html = installFullGuide(html, fullGuide);
     if (route === SERVICE_AREAS_ROUTE) html = installServiceAreas(html, serviceAreas);
+    if (familyPages.has(route)) html = installFamilyPage(html, familyPages.get(route));
     const destinations = outputPaths(route);
     for (const destination of destinations) {
       await mkdir(path.dirname(destination), { recursive: true });

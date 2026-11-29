@@ -34,7 +34,8 @@ const OptimizedImage = ({
   placeholder = "blur",
   blurDataURL,
 }: OptimizedImageProps) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+  // A server-rendered priority image must remain visible without an onLoad handler.
+  const [isLoaded, setIsLoaded] = useState(import.meta.env.SSR && priority);
   const [isInView, setIsInView] = useState(priority);
   const imgRef = useRef<HTMLImageElement>(null);
 

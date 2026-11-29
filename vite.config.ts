@@ -4,6 +4,7 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 export default defineConfig(({ mode }) => ({
+  build: { manifest: true }, // Map SSR source images to the exact client build.
   server: {
     host: "::",
     port: 8080,
