@@ -42,7 +42,11 @@ export const initAnalytics = () => {
 export const trackEvent = (action: string, params: Record<string, unknown> = {}) => {
   if (typeof window === "undefined" || privatePage()) return;
 
-  const enrichedParams: Record<string, unknown> = {
+  // Safety-screen events disclose an answer even with no parameters.
+  if (action === "self_assessment_safety_interstitial" || action === "self_assessment_safety_continue") return;
+  const countOnly = action.startsWith("self_assessment_") || action === "assessment_submitted";
+  // The assessment measures steps, not answers, classifications, or visitor identifiers.
+  const enrichedParams: Record<string, unknown> = countOnly ? {} : {
     ...getAnalyticsAttributionParams(),
     ...params,
   };
@@ -56,9 +60,9 @@ export const trackEvent = (action: string, params: Record<string, unknown> = {})
   supabase.functions.invoke("track-freedom-event", {
     body: {
       event_name: action,
-      page_path: window.location.pathname,
-      page_title: document.title,
-      referrer: document.referrer || null,
+      page_path: countOnly ? (action === "assessment_submitted" ? "/assessment" : "/self-assessment") : window.location.pathname,
+      page_title: countOnly ? null : document.title,
+      referrer: countOnly ? null : document.referrer || null,
       target_href: typeof enrichedParams.target_href === "string" ? enrichedParams.target_href : null,
       metadata: enrichedParams,
     },

@@ -139,10 +139,6 @@ const SelfAssessment = () => {
     ) {
       setSafetyShown(true);
       setStep("safety");
-      trackEvent("self_assessment_safety_interstitial", {
-        question_id: questionId,
-        response: value,
-      });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -154,10 +150,7 @@ const SelfAssessment = () => {
 
   const handleSectionNext = () => {
     if (!sectionComplete) return;
-    trackEvent("self_assessment_section_complete", {
-      section: currentSection + 1,
-      section_title: section.title,
-    });
+    trackEvent("self_assessment_section_complete");
     if (currentSection < sections.length - 1) {
       goToSection(currentSection + 1);
     } else {
@@ -194,10 +187,7 @@ const SelfAssessment = () => {
         },
       });
       if (error) throw error;
-      trackEvent("self_assessment_lead_captured", {
-        result_category: resultCategory,
-        safety_flag: safetyFlag,
-      });
+      trackEvent("self_assessment_lead_captured");
     } catch (err) {
       // Never block a family in crisis on a backend error — show results anyway.
       console.error("Self-assessment submission failed:", err);
@@ -208,10 +198,7 @@ const SelfAssessment = () => {
     } finally {
       setSubmitting(false);
       setStep("results");
-      trackEvent("self_assessment_results_viewed", {
-        result_category: resultCategory,
-        safety_flag: safetyFlag,
-      });
+      trackEvent("self_assessment_results_viewed");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -284,7 +271,7 @@ const SelfAssessment = () => {
                     <div className="flex flex-wrap gap-3">
                       <TrackedPhoneLink
                         phoneNumber="+14582988000"
-                        metadata={{ location: "self_assessment_safety" }}
+                        metadata={{ location: "self_assessment" }}
                       >
                         <Button size="lg" className="w-full sm:w-auto">
                           <Phone className="mr-2 h-5 w-5" />
@@ -300,10 +287,7 @@ const SelfAssessment = () => {
                   </p>
                   <Button
                     variant="outline"
-                    onClick={() => {
-                      setStep("quiz");
-                      trackEvent("self_assessment_safety_continue", {});
-                    }}
+                    onClick={() => setStep("quiz")}
                   >
                     Continue the assessment
                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -511,7 +495,7 @@ const SelfAssessment = () => {
                           <div className="flex flex-wrap gap-3">
                             <TrackedPhoneLink
                               phoneNumber="+14582988000"
-                              metadata={{ location: "self_assessment_results_safety" }}
+                              metadata={{ location: "self_assessment" }}
                             >
                               <Button size="lg">
                                 <Phone className="mr-2 h-5 w-5" />
@@ -602,7 +586,7 @@ const SelfAssessment = () => {
                         <Button asChild size="lg" className="group">
                           <Link
                             to="/?type=consultation#booking"
-                            onClick={() => trackEvent("self_assessment_cta", { tier: "early", cta: "consultation" })}
+                            onClick={() => trackEvent("self_assessment_cta")}
                           >
                             Book My Free Consultation
                             <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -614,7 +598,7 @@ const SelfAssessment = () => {
                           <Button asChild size="lg" className="group">
                             <Link
                               to="/?type=crisis-coaching#booking"
-                              onClick={() => trackEvent("self_assessment_cta", { tier: "turning_point", cta: "crisis_coaching" })}
+                              onClick={() => trackEvent("self_assessment_cta")}
                             >
                               Book Crisis Coaching
                               <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -623,7 +607,7 @@ const SelfAssessment = () => {
                           <Button asChild size="lg" variant="outline">
                             <Link
                               to="/?type=consultation#booking"
-                              onClick={() => trackEvent("self_assessment_cta", { tier: "turning_point", cta: "consultation" })}
+                              onClick={() => trackEvent("self_assessment_cta")}
                             >
                               Start With a Free Consult
                             </Link>
@@ -635,7 +619,7 @@ const SelfAssessment = () => {
                           <div className="flex flex-wrap gap-3">
                             <TrackedPhoneLink
                               phoneNumber="+14582988000"
-                              metadata={{ location: "self_assessment_results_urgent" }}
+                              metadata={{ location: "self_assessment" }}
                             >
                               <Button size="lg">
                                 <Phone className="mr-2 h-5 w-5" />
@@ -647,7 +631,7 @@ const SelfAssessment = () => {
                           <Button asChild size="lg" variant="outline">
                             <Link
                               to="/intervention-readiness?source=self_assessment"
-                              onClick={() => trackEvent("self_assessment_cta", { tier: "urgent", cta: "readiness" })}
+                              onClick={() => trackEvent("self_assessment_cta")}
                             >
                               <ShieldCheck className="mr-2 h-5 w-5" />
                               Intervention Readiness Path

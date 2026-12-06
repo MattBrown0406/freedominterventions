@@ -648,11 +648,7 @@ const Assessment = () => {
         throw new Error(message);
       }
 
-      trackEvent("assessment_submitted", {
-        urgency_level: formData.urgencyLevel || undefined,
-        family_ready_intervention: formData.familyReadyIntervention || undefined,
-        dsm_yes_count: Object.values(formData.dsmBehaviors).filter(Boolean).length,
-      });
+      trackEvent("assessment_submitted");
 
       setIsSubmitted(true);
       clearDraft();

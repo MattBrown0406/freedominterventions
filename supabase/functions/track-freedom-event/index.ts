@@ -43,8 +43,6 @@ const allowedEvents = new Set([
   "self_assessment_cta",
   "self_assessment_lead_captured",
   "self_assessment_results_viewed",
-  "self_assessment_safety_continue",
-  "self_assessment_safety_interstitial",
   "self_assessment_section_complete",
   "sober_helpline_bridge_choice",
   "whatsapp_click",
@@ -88,15 +86,20 @@ serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const eventName = cleanText(body.event_name, 120);
+    // A still-open copy of the old quiz may send these. Never store the signal.
+    if (eventName === "self_assessment_safety_interstitial" || eventName === "self_assessment_safety_continue") {
+      return json({ ok: true });
+    }
     if (!eventName || !allowedEvents.has(eventName)) {
       return json({ error: "Unsupported event" }, 400);
     }
 
-    const metadata = cleanMetadata(body.metadata);
+    const countOnly = eventName.startsWith("self_assessment_") || eventName === "assessment_submitted";
+    const metadata = countOnly ? {} : cleanMetadata(body.metadata);
     if (metadata === null) {
       return json({ error: "Metadata too large" }, 413);
     }
-    const source = cleanText(metadata.source || metadata.utm_source || body.source, 120);
+    const source = countOnly ? null : cleanText(metadata.source || metadata.utm_source || body.source, 120);
 
     const supabase = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -110,11 +113,11 @@ serve(async (req: Request) => {
 
     const { error } = await supabase.from("freedom_funnel_events").insert({
       event_name: eventName,
-      page_path: cleanText(body.page_path || metadata.page_path, 300),
-      page_title: cleanText(body.page_title, 300),
-      referrer: cleanText(body.referrer || metadata.referrer, 800),
+      page_path: countOnly ? (eventName === "assessment_submitted" ? "/assessment" : "/self-assessment") : cleanText(body.page_path || metadata.page_path, 300),
+      page_title: countOnly ? null : cleanText(body.page_title, 300),
+      referrer: countOnly ? null : cleanText(body.referrer || metadata.referrer, 800),
       source,
-      target_href: cleanText(body.target_href || metadata.target_href, 500),
+      target_href: countOnly ? null : cleanText(body.target_href || metadata.target_href, 500),
       metadata,
     });
 
