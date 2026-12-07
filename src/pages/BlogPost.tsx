@@ -272,6 +272,7 @@ const BlogPost = () => {
 
       <Navbar />
 
+      <main id="main-content">
       <section className="relative pt-32 pb-16 bg-card">
         <div className="container px-6">
           <div className="max-w-3xl mx-auto">
@@ -397,6 +398,8 @@ const BlogPost = () => {
           </div>
         </section>
       )}
+
+      </main>
 
       <Footer />
     </div>

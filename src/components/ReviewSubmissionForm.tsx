@@ -200,7 +200,7 @@ export const ReviewSubmissionForm = () => {
   }
 
   return (
-    <Card className="border-border">
+    <Card className="border-border" data-live-region="review-form">
       <CardHeader>
         <CardTitle as="h2" className="text-2xl">Share Your Experience</CardTitle>
         <CardDescription>

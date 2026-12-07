@@ -268,7 +268,7 @@ const getRouteSourceFiles = (appContent) => {
   for (const [, component, pageFile] of appContent.matchAll(/import\s+([A-Za-z0-9_]+)\s+from\s+["']\.\/pages\/([^"']+)["']/g)) {
     componentFiles.set(component, `src/pages/${pageFile}.tsx`);
   }
-  for (const [, component, pageFile] of appContent.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*lazy\(\(\)\s*=>\s*import\(["']\.\/pages\/([^"']+)["']\)\)/g)) {
+  for (const [, component, pageFile] of appContent.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\(\s*["']\.\/pages\/([^"']+)["']\s*\)\s*,?\s*\)/g)) {
     componentFiles.set(component, `src/pages/${pageFile}.tsx`);
   }
   const routeFiles = new Map();
@@ -426,7 +426,20 @@ const main = async () => {
     staticMetadata[route] = pageFallbackMetadata(await readFile(path.join(root, sourceFile), "utf8"), route);
   }
 
-  const familyPages = await renderFamilyPages(root, routes);
+  // Every public page ships its real <main> in the HTML (see family-page-fallback.mjs).
+  // Skipped: noindex/private/transactional routes, redirect aliases, and pages with
+  // their own dedicated installers.
+  const ssrSkip = new Set([
+    ...excludedSitemapRoutes,
+    ...canonicalRouteAliases.keys(),
+    FULL_GUIDE_ROUTE,
+    SERVICE_AREAS_ROUTE,
+  ]);
+  const familyPages = await renderFamilyPages(root, routes, { routeFiles: context.routeSourceFiles, skip: ssrSkip });
+  if (familyPages.failures.length) {
+    console.warn(`⚠️  ${familyPages.failures.length} page(s) kept the generic fallback (server render failed):`);
+    for (const { route, error } of familyPages.failures) console.warn(`   ${route}: ${error}`);
+  }
   for (const route of routes) {
     const metadata = await getMetadata(route, context);
     let html = markHelmetManagedTags(replaceNoscript(
@@ -446,7 +459,7 @@ const main = async () => {
     }
   }
 
-  console.log(`✅ Static SEO fallbacks generated for ${routes.length} routes`);
+  console.log(`✅ Static SEO fallbacks generated for ${routes.length} routes (${familyPages.size} with full page content)`);
 };
 
 await main();

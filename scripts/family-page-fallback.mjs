@@ -16,31 +16,58 @@ const pages = new Map(Object.entries({
 }));
 const answerPattern = "/intervention-answers/:answerSlug";
 
-export async function renderFamilyPages(root, routes) {
+/**
+ * Server-render each public route's <main> so crawlers that don't run
+ * JavaScript (ChatGPT, Claude, Perplexity, Gemini fetchers) receive the real
+ * page, not an empty app shell.
+ *
+ * - The pinned family pages and answer pages above are strict: if one stops
+ *   rendering, the build fails, as before.
+ * - Every other public page (`routeFiles`: route -> src/pages file, minus
+ *   `skip`) is best-effort: a page that can't render server-side keeps the
+ *   generic noscript fallback and is reported in `failures`, so one broken
+ *   page never blocks a deploy.
+ */
+export async function renderFamilyPages(root, routes, { routeFiles = new Map(), skip = new Set() } = {}) {
   const manifest = JSON.parse(await readFile(path.join(root, "dist/.vite/manifest.json"), "utf8"));
   const server = await createServer({ root, mode: "production", server: { middlewareMode: true, hmr: false }, appType: "custom" });
   const output = new Map();
+  const failures = [];
   try {
+    // Same providers the app wraps every page in (react-query, tooltips).
+    const { SsrProviders } = await server.ssrLoadModule("/src/lib/ssrProviders.tsx");
     for (const route of routes) {
       const answer = /^\/intervention-answers\/[a-z0-9-]+$/.test(route);
-      if (!answer && !pages.has(route)) continue;
-      const { default: Page } = await server.ssrLoadModule(`/src/pages/${answer ? "InterventionAnswerDetail" : pages.get(route)}.tsx`);
-      // Previous SSR helpers also use Helmet's server singleton. Drain it before each route.
-      helmet.Helmet.renderStatic();
-      const el = React.createElement;
-      const rendered = renderToStaticMarkup(el(StaticRouter, { location: route },
-        el(Routes, null, el(Route, { path: answer ? answerPattern : route, element: el(Page) }))));
-      const scripts = helmet.Helmet.renderStatic().script.toString();
-      const mains = rendered.match(/<main\b[^>]*>[\s\S]*?<\/main>/g) ?? [];
-      if (mains.length !== 1 || !mains[0].includes("<h1") || /Answer not found/i.test(mains[0])) throw new Error(`Missing page: ${route}`);
-      const main = mains[0].replace(/\/src\/assets\/[^"'()\s<>]+/g, url => {
-        const asset = manifest[url.slice(1)];
-        if (!asset) throw new Error(`Missing client asset for ${route}: ${url}`);
-        return `/${asset.file}`;
-      }).replace("<main ", '<main data-initial-family-main="" ');
-      output.set(route, { main, scripts });
+      const strict = answer || pages.has(route);
+      const file = answer ? "/src/pages/InterventionAnswerDetail.tsx"
+        : pages.has(route) ? `/src/pages/${pages.get(route)}.tsx`
+        : !skip.has(route) && routeFiles.has(route) ? `/${routeFiles.get(route)}` : null;
+      if (!file) continue;
+      try {
+        const { default: Page } = await server.ssrLoadModule(file);
+        // Previous SSR helpers also use Helmet's server singleton. Drain it before each route.
+        helmet.Helmet.renderStatic();
+        const el = React.createElement;
+        const rendered = renderToStaticMarkup(
+          el(SsrProviders, null,
+            el(StaticRouter, { location: route },
+              el(Routes, null, el(Route, { path: answer ? answerPattern : route, element: el(Page) })))));
+        const scripts = helmet.Helmet.renderStatic().script.toString();
+        const mains = rendered.match(/<main\b[^>]*>[\s\S]*?<\/main>/g) ?? [];
+        if (mains.length !== 1 || !mains[0].includes("<h1") || /Answer not found/i.test(mains[0])) throw new Error(`Missing page: ${route}`);
+        const main = mains[0].replace(/\/src\/assets\/[^"'()\s<>]+/g, url => {
+          const asset = manifest[url.slice(1)];
+          if (!asset) throw new Error(`Missing client asset for ${route}: ${url}`);
+          return `/${asset.file}`;
+        }).replace(/^<main\b/, '<main data-initial-family-main=""');
+        output.set(route, { main, scripts });
+      } catch (error) {
+        if (strict) throw error;
+        failures.push({ route, error: String(error?.message ?? error).split("\n")[0] });
+      }
     }
   } finally { await server.close(); }
+  output.failures = failures;
   return output;
 }
 

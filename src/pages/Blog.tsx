@@ -121,7 +121,8 @@ const Blog = () => {
 
       <section className="py-8 md:py-10">
         <div className="container px-6">
-          <div className="max-w-5xl mx-auto">
+          {/* Posts load live; the build pre-renders the full list here for crawlers. */}
+          <div className="max-w-5xl mx-auto" data-live-region="posts">
             {isLoading ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                 {[1, 2, 3].map((i) => (
