@@ -15,7 +15,7 @@ const LasVegasNevada = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Las Vegas, NV Drug & Alcohol Interventionist"
-        description="Professional addiction intervention services in Las Vegas, Nevada. Help your loved one recover from gambling addiction, fentanyl, alcohol, and methamphetamine addiction. Serving Clark County."
+        description="Las Vegas interventionist Matt Brown, CIP, helps Clark County families plan drug, alcohol and gambling interventions. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/las-vegas-nevada"
         keywords="Las Vegas addiction intervention, Nevada drug intervention, Las Vegas family intervention, gambling addiction Las Vegas, fentanyl crisis Las Vegas"
       />

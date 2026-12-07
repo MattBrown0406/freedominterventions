@@ -15,7 +15,7 @@ const LosAngelesCalifornia = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Los Angeles, CA Drug & Alcohol Interventionist"
-        description="Professional addiction intervention services in Los Angeles, California. Help your loved one recover from fentanyl, opioids, alcohol, and prescription drug addiction. Serving LA County and Southern California."
+        description="Los Angeles interventionist Matt Brown, CIP, helps LA families plan fentanyl, meth and alcohol interventions and treatment. Free consult: (458) 298-8000."
         canonical="https://freedominterventions.com/los-angeles-california"
         keywords="Los Angeles addiction intervention, LA drug intervention, Hollywood addiction help, fentanyl crisis Los Angeles, addiction intervention LA CA"
       />

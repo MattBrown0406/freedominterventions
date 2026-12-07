@@ -11,9 +11,7 @@ const HELMET_META_KEYS = new Set([
 
 // Keep in sync with src/lib/seoText.ts (same rules for build-time HTML).
 const BRAND_SUFFIX = " | Freedom Interventions";
-const QUESTION_TITLE_MAX = 80;
 const MIN_SENTENCE_DESCRIPTION = 110;
-const DESCRIPTION_HARD_MAX = 220;
 
 const truncateAtWord = (value, maxLength) => {
   if (value.length <= maxLength) return value;
@@ -37,7 +35,6 @@ export const fitSeoTitle = (value, maxLength = 60) => {
   if (cleaned.length <= maxLength) return cleaned;
   const base = cleaned.endsWith(BRAND_SUFFIX) ? cleaned.slice(0, -BRAND_SUFFIX.length).trim() : cleaned;
   if (base.length <= maxLength) return base;
-  if (/\?$/.test(base) && base.length <= QUESTION_TITLE_MAX) return base;
   return dropTrailingSegments(base, maxLength) ?? truncateAtWord(base, maxLength);
 };
 
@@ -47,7 +44,6 @@ export const fitSeoDescription = (value, maxLength = 160) => {
   const window = cleaned.slice(0, maxLength + 1);
   const lastSentenceEnd = Math.max(window.lastIndexOf(". "), window.lastIndexOf("! "), window.lastIndexOf("? "));
   if (lastSentenceEnd + 1 >= MIN_SENTENCE_DESCRIPTION) return cleaned.slice(0, lastSentenceEnd + 1);
-  if (cleaned.length <= DESCRIPTION_HARD_MAX) return cleaned;
   return truncateAtWord(cleaned, maxLength);
 };
 
