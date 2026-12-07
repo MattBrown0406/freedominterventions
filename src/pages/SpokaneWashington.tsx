@@ -21,7 +21,7 @@ const SpokaneWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Spokane Washington Addiction Intervention Services | Freedom Interventions"
+        title="Spokane, WA Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Spokane, Washington. Help your loved one find recovery from opioid, methamphetamine, and alcohol addiction. Free consultations available."
         keywords="Spokane addiction intervention, Washington drug intervention, Spokane family intervention, opioid crisis Spokane, addiction help Spokane WA"
         canonical="https://freedominterventions.com/spokane-washington"

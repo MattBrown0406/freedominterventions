@@ -21,7 +21,7 @@ const PasadenaCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Pasadena, California | Freedom Interventions"
+        title="Pasadena, CA Drug & Alcohol Interventionist"
         description="Pasadena families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Los Angeles County. Free consultation. (458) 298-8000."
         keywords="Pasadena addiction intervention, Pasadena drug intervention, Pasadena family intervention, intervention specialist Pasadena CA, Los Angeles County interventionist, high-functioning addiction Pasadena, prescription opioid intervention Pasadena"
         canonical="https://freedominterventions.com/pasadena-california"

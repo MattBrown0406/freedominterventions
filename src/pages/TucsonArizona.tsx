@@ -21,7 +21,7 @@ const TucsonArizona = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Tucson, Arizona | Freedom Interventions"
+        title="Tucson, AZ Drug & Alcohol Interventionist"
         description="Tucson families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Pima County. Free consultation. (458) 298-8000."
         keywords="Tucson addiction intervention, Pima County drug intervention, Tucson family intervention, fentanyl meth addiction Tucson AZ, intervention services Tucson Arizona"
         canonical="https://freedominterventions.com/tucson-arizona"

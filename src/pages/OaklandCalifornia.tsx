@@ -21,7 +21,7 @@ const OaklandCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Oakland, California | Freedom Interventions"
+        title="Oakland, CA Drug & Alcohol Interventionist"
         description="Oakland families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Alameda County. Free consultation. (458) 298-8000."
         keywords="Oakland addiction intervention, Oakland drug intervention, Oakland family intervention, intervention specialist Oakland CA, Alameda County interventionist, fentanyl intervention Oakland, Bay Area drug intervention"
         canonical="https://freedominterventions.com/oakland-california"

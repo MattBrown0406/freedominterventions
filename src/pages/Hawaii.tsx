@@ -100,8 +100,8 @@ const Hawaii = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Hawaii | Freedom Interventions"
-        description="Hawaii families dealing with addiction need a clear plan, not more delay. Matt Brown helps families across Hawaii prepare, intervene, and coordinate treatment on-island or beyond."
+        title="Hawaii Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Hawaii? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/hawaii"
         keywords="Hawaii addiction intervention, Hawaii interventionist, Oahu intervention, Maui addiction help, Big Island intervention, family intervention Hawaii"
       />

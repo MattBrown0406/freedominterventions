@@ -110,7 +110,8 @@ const OptimizedImage = ({
           sizes={sizes}
           loading={priority ? "eager" : "lazy"}
           decoding={priority ? "sync" : "async"}
-          fetchPriority={priority ? "high" : "auto"}
+          // React 18 only passes the lowercase attribute through to the DOM / server HTML.
+          {...({ fetchpriority: priority ? "high" : "auto" } as Record<string, string>)}
           onLoad={() => setIsLoaded(true)}
           className={cn(
             "w-full h-full transition-opacity duration-300",

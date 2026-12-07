@@ -107,7 +107,7 @@ const componentFiles = new Map();
 for (const [, component, pageFile] of appSource.matchAll(/import\s+([A-Za-z0-9_]+)\s+from\s+["']\.\/pages\/([^"']+)["']/g)) {
   componentFiles.set(component, `src/pages/${pageFile}.tsx`);
 }
-for (const [, component, pageFile] of appSource.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*lazy\(\(\)\s*=>\s*import\(["']\.\/pages\/([^"']+)["']\)\)/g)) {
+for (const [, component, pageFile] of appSource.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\(\s*["']\.\/pages\/([^"']+)["']\s*\)\s*,?\s*\)/g)) {
   componentFiles.set(component, `src/pages/${pageFile}.tsx`);
 }
 const routeSourceFiles = new Map();

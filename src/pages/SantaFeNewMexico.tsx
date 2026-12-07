@@ -21,7 +21,7 @@ const SantaFeNewMexico = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Santa Fe, New Mexico | Freedom Interventions"
+        title="Santa Fe, NM Drug & Alcohol Interventionist"
         description="Santa Fe families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Santa Fe County. Free consultation. (458) 298-8000."
         keywords="Santa Fe addiction intervention, Santa Fe County drug intervention, Santa Fe family intervention, alcohol addiction Santa Fe NM, opioid crisis Santa Fe, Native American addiction New Mexico, intervention specialist Santa Fe"
         canonical="https://freedominterventions.com/santa-fe-new-mexico"

@@ -21,7 +21,7 @@ const SacramentoCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Sacramento, California | Freedom Interventions"
+        title="Sacramento, CA Drug & Alcohol Interventionist"
         description="Sacramento families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Sacramento County. Free consultation. (458) 298-8000."
         keywords="Sacramento addiction intervention, Sacramento drug intervention, Sacramento family intervention, intervention specialist Sacramento CA, Sacramento County interventionist, fentanyl intervention Sacramento, meth intervention Sacramento"
         canonical="https://freedominterventions.com/sacramento-california"

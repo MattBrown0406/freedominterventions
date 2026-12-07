@@ -14,7 +14,7 @@ const SeattleWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Seattle Washington Addiction Intervention Services | Freedom Interventions"
+        title="Seattle, WA Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Seattle, Washington. Help your loved one recover from fentanyl, opioid, and alcohol addiction. Serving King County and Puget Sound region."
         canonical="https://freedominterventions.com/seattle-washington"
         keywords="Seattle addiction intervention, Washington drug intervention, Seattle family intervention, fentanyl crisis Seattle, addiction help Seattle WA"

@@ -64,8 +64,8 @@ const NewMexico = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in New Mexico | Freedom Interventions"
-        description="New Mexico families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across New Mexico prepare, intervene, and move loved ones toward treatment."
+        title="New Mexico Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in New Mexico? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/new-mexico"
         keywords="New Mexico addiction intervention, New Mexico interventionist, Albuquerque drug intervention, Santa Fe intervention services, family intervention New Mexico"
         geoRegion="US-NM"

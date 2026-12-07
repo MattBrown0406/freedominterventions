@@ -272,6 +272,7 @@ const BlogPost = () => {
 
       <Navbar />
 
+      <main id="main-content">
       <section className="relative pt-32 pb-16 bg-card">
         <div className="container px-6">
           <div className="max-w-3xl mx-auto">
@@ -281,7 +282,7 @@ const BlogPost = () => {
             </Link>
             <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">{displayTitle}</h1>
             <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-6">
-              <span>By Freedom Interventions Editorial Team</span>
+              <span>By <Link to="/interventionist" className="font-medium text-foreground hover:text-primary">Matt Brown</Link>, Certified Intervention Professional</span>
               <span className="flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
                 {formatDate(post.published_at)}
@@ -397,6 +398,8 @@ const BlogPost = () => {
           </div>
         </section>
       )}
+
+      </main>
 
       <Footer />
     </div>

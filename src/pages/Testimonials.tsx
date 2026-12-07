@@ -6,7 +6,6 @@ import testimonialsBanner from "@/assets/testimonials-banner.jpg";
 import { ReviewSubmissionForm } from "@/components/ReviewSubmissionForm";
 import SEOHead from "@/components/SEOHead";
 import { BreadcrumbSchema, OrganizationSchema } from "@/components/StructuredData";
-import { Helmet } from "react-helmet";
 import OptimizedImage from "@/components/OptimizedImage";
 
 const StarDisplay = ({ rating }: { rating: number }) => (
@@ -92,33 +91,9 @@ const Testimonials = () => {
     },
   ];
 
-  // Review Schema for testimonials
-  const reviewSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "Freedom Interventions",
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5",
-      reviewCount: testimonials.length.toString(),
-      bestRating: "5",
-      worstRating: "1",
-    },
-    review: testimonials.slice(0, 5).map((t) => ({
-      "@type": "Review",
-      author: {
-        "@type": "Person",
-        name: t.author,
-      },
-      reviewBody: t.quote,
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: "5",
-        bestRating: "5",
-        worstRating: "1",
-      },
-    })),
-  };
+  // No Review/AggregateRating markup here: Google treats a business marking up
+  // reviews of itself on its own site as self-serving (ineligible for stars and
+  // a structured-data policy risk). The testimonials stay visible on the page.
 
   return (
     <div className="min-h-screen bg-background">
@@ -135,9 +110,6 @@ const Testimonials = () => {
           { name: "Testimonials", url: "https://freedominterventions.com/testimonials" },
         ]}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(reviewSchema)}</script>
-      </Helmet>
       <Navbar />
       <main id="main-content" className="pt-20 md:pt-24">
         {/* Hero Banner */}

@@ -63,8 +63,8 @@ const Montana = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Montana | Freedom Interventions"
-        description="Montana families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Montana prepare, intervene, and move loved ones toward treatment."
+        title="Montana Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Montana? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/montana"
         keywords="Montana addiction intervention, Montana interventionist, Billings drug intervention, Missoula family intervention, Montana alcohol intervention"
         geoRegion="US-MT"

@@ -14,8 +14,8 @@ const LasVegasNevada = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Las Vegas Nevada Addiction Intervention Services | Freedom Interventions"
-        description="Professional addiction intervention services in Las Vegas, Nevada. Help your loved one recover from gambling addiction, fentanyl, alcohol, and methamphetamine addiction. Serving Clark County."
+        title="Las Vegas, NV Drug & Alcohol Interventionist"
+        description="Las Vegas interventionist Matt Brown, CIP, helps Clark County families plan drug, alcohol and gambling interventions. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/las-vegas-nevada"
         keywords="Las Vegas addiction intervention, Nevada drug intervention, Las Vegas family intervention, gambling addiction Las Vegas, fentanyl crisis Las Vegas"
       />
@@ -174,7 +174,7 @@ const LasVegasNevada = () => {
                     <strong className="text-foreground">Treatment Away from Triggers:</strong> Sometimes the best way forward requires leaving Las Vegas. We have relationships with excellent treatment programs throughout the country and can help identify the right fit for sustained recovery.
                   </p>
                   <p>
-                    <strong className="text-foreground">24/7 Availability:</strong> Las Vegas never sleeps, and neither does addiction. We're available when crisis strikes, regardless of the hour.
+                    <strong className="text-foreground">Fast, personal response:</strong> Las Vegas never sleeps, and neither does addiction. Matt personally returns calls, voicemails, and emails within 4 hours, a little longer if he is with a family during an intervention. If anyone is in immediate danger, call 911 first.
                   </p>
                 </div>
               </div>

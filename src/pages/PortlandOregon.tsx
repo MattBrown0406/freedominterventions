@@ -14,7 +14,7 @@ const PortlandOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Portland Oregon Addiction Intervention Services | Freedom Interventions"
+        title="Portland, OR Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Portland, Oregon. Help your loved one find recovery from fentanyl, methamphetamine, and alcohol addiction. Free consultations available."
         canonical="https://freedominterventions.com/portland-oregon"
         keywords="Portland addiction intervention, Oregon drug intervention, Portland family intervention, fentanyl crisis Portland, addiction help Portland OR"

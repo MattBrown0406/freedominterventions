@@ -76,6 +76,8 @@ try {
   }
   await symlink(path.resolve('node_modules'), path.join(fixture, 'node_modules'), 'dir');
   await mkdir(path.join(fixture, 'dist')); await cp('index.html', path.join(fixture, 'dist/index.html'));
+  // Page server-rendering maps source images to the client build via its manifest.
+  await cp('dist/.vite', path.join(fixture, 'dist/.vite'), { recursive: true });
   if (process.env.SEO_TEST_BASELINE) {
     await writeFile(path.join(fixture, 'scripts/generate-static-fallbacks.mjs'), execFileSync('git', ['show', `${process.env.SEO_TEST_BASELINE}:scripts/generate-static-fallbacks.mjs`]));
   }

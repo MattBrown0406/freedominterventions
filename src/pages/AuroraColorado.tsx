@@ -21,7 +21,7 @@ const AuroraColorado = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Aurora, Colorado | Freedom Interventions"
+        title="Aurora, CO Drug & Alcohol Interventionist"
         description="Aurora families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Arapahoe County. Free consultation. (458) 298-8000."
         keywords="Aurora Colorado addiction intervention, Arapahoe County drug intervention, Aurora family intervention, fentanyl Aurora Colorado, meth crisis Aurora, Denver metro intervention, intervention specialist Aurora CO"
         canonical="https://freedominterventions.com/aurora-colorado"

@@ -15,8 +15,32 @@ interface LocalBusinessSchemaProps {
   url?: string;
 }
 
-// Legacy name kept for compatibility with existing pages, but this now emits
-// a service-area schema instead of implying a physical local office everywhere.
+const COUNTRY_NAMES = { US: "United States", CA: "Canada" } as const;
+const US_STATE_NAMES: Record<string, string> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut",
+  DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
+  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan",
+  MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire",
+  NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma",
+  OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee",
+  TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+
+/** A served place nested in its state/country (schema.org Place has no addressCountry). */
+const servedPlace = (type: ServiceAreaType, name: string, country: "US" | "CA", state?: string) => {
+  const countryNode = { "@type": "Country", name: COUNTRY_NAMES[country] };
+  const stateName = state ? US_STATE_NAMES[state.toUpperCase()] ?? state : undefined;
+  return {
+    "@type": type,
+    name,
+    containedInPlace: type === "City" && stateName && stateName !== name
+      ? { "@type": "State", name: stateName, containedInPlace: countryNode }
+      : countryNode,
+  };
+};
+
+// Legacy name kept for compatibility with existing pages. Emits a Service of the
+// one Organization for this area: no per-city LocalBusiness without an address.
 export const LocalBusinessSchema = ({
   location,
   state,
@@ -28,18 +52,11 @@ export const LocalBusinessSchema = ({
   const servedName = areaServedName || location;
   const schema = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: "Freedom Interventions",
+    "@type": "Service",
+    name: `Addiction intervention in ${servedName}${areaType === "City" ? `, ${state}` : ""}`,
     description: `Professional addiction intervention services for families in ${servedName}${areaType === "City" ? `, ${state}` : ""}. Helping loved ones move toward treatment and recovery.`,
-    telephone: "+1-458-298-8000",
-    email: "matt@freedominterventions.com",
     url,
-    image: "https://freedominterventions.com/favicon.jpeg",
-    areaServed: {
-      "@type": areaType,
-      name: servedName,
-      addressCountry: country,
-    },
+    areaServed: servedPlace(areaType, servedName, country, state),
     provider: {
       "@id": "https://freedominterventions.com/#organization",
     },
@@ -54,7 +71,6 @@ export const LocalBusinessSchema = ({
       "@type": "Audience",
       audienceType: "Families dealing with addiction",
     },
-    priceRange: "$$",
   };
 
   return (
@@ -86,11 +102,7 @@ export const ServiceAreaSchema = ({
     provider: {
       "@id": "https://freedominterventions.com/#organization",
     },
-    areaServed: {
-      "@type": areaType,
-      name: areaName,
-      addressCountry: country,
-    },
+    areaServed: servedPlace(areaType, areaName, country),
     audience: {
       "@type": "Audience",
       audienceType: "Families dealing with addiction",
@@ -193,9 +205,11 @@ export const ArticleSchema = ({
     dateModified: dateModified || datePublished,
     url: url,
     author: {
-      "@type": "Organization",
-      name: "Freedom Interventions",
-      url: "https://freedominterventions.com",
+      "@type": "Person",
+      "@id": "https://freedominterventions.com/#matt-brown",
+      name: "Matt Brown",
+      jobTitle: "Certified Intervention Professional",
+      url: "https://freedominterventions.com/interventionist",
     },
     publisher: {
       "@type": "Organization",
@@ -375,13 +389,7 @@ export const ServiceSchema = ({
     description: description,
     url: url,
     serviceType: serviceType || "Addiction Intervention",
-    provider: {
-      "@type": "ProfessionalService",
-      name: "Freedom Interventions",
-      url: "https://freedominterventions.com",
-      telephone: "+1-458-298-8000",
-      email: "matt@freedominterventions.com",
-    },
+    provider: { "@id": "https://freedominterventions.com/#organization" },
     areaServed: [
       { "@type": "Country", name: "United States" },
       { "@type": "Country", name: "Canada" },

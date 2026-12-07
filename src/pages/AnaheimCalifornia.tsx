@@ -21,7 +21,7 @@ const AnaheimCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Anaheim, California | Freedom Interventions"
+        title="Anaheim, CA Drug & Alcohol Interventionist"
         description="Anaheim families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Orange County. Free consultation. (458) 298-8000."
         keywords="Anaheim addiction intervention, Anaheim drug intervention, Anaheim family intervention, intervention specialist Anaheim CA, Orange County interventionist, fentanyl intervention Anaheim, working class addiction Anaheim"
         canonical="https://freedominterventions.com/anaheim-california"

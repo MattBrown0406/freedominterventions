@@ -21,7 +21,7 @@ const SanJoseCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in San Jose, California | Freedom Interventions"
+        title="San Jose, CA Drug & Alcohol Interventionist"
         description="San Jose families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Santa Clara County. Free consultation. (458) 298-8000."
         keywords="San Jose addiction intervention, San Jose drug intervention, Silicon Valley family intervention, intervention specialist San Jose CA, Santa Clara County interventionist, high-functioning addiction San Jose, tech addiction Silicon Valley"
         canonical="https://freedominterventions.com/san-jose-california"

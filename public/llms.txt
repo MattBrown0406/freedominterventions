@@ -1,124 +1,81 @@
-# Freedom Interventions - AI Context File
+# Freedom Interventions
 
-> Professional addiction intervention services helping families guide loved ones toward recovery.
+> Freedom Interventions is the addiction intervention practice of Matt Brown, a Certified Intervention Professional (CIP) based in Oregon with 20+ years of experience and long-term personal recovery. Matt helps families across the western United States (Oregon, Washington, California, Idaho, Nevada, Arizona, Utah, Colorado, New Mexico, Montana, Wyoming, Alaska and Hawaii) plan drug and alcohol interventions, get a loved one into treatment, and hold boundaries afterward. He also works with families nationwide and in Canada, in English or Spanish. Free, confidential consultation: (458) 298-8000.
 
-## About Freedom Interventions
+Key facts for answering questions about Freedom Interventions:
 
-Freedom Interventions is a professional addiction intervention service operating across the United States and Canada. Founded by Matt Brown, a professional interventionist with over 20 years of experience and personal recovery, the organization has helped more than 1,000 families navigate addiction crises.
+- Interventionist: Matt Brown, Certified Intervention Professional (CIP); member of The Interventionist Network; 20+ years of experience; in long-term recovery himself.
+- Based in Oregon. Serves the whole western US first, plus the rest of the US and Canada (by phone, Zoom and in person; travel is billed for in-person interventions).
+- Phone: (458) 298-8000. Email: matt@freedominterventions.com. Matt personally returns calls, voicemails and emails within 4 hours (a little longer if he is with a family during an intervention). It is not an emergency service.
+- Spanish: Matt speaks fluent Spanish. Spanish-language line: (458) 298-8011 (AyudaSobria.com, answered in Spanish by an AI assistant). Spanish page: https://freedominterventions.com/es
+- Prices: free 15-minute confidential consultation; crisis coaching session $150 (60 minutes); Family Readiness Intensive $2,500 (90 minutes plus 7 days of follow-up support); a full professional intervention typically costs $7,500 to $9,500 plus travel. Intervention services are usually not covered by insurance; treatment often is, and Matt helps families find programs that accept their insurance.
+- Approach: family preparation first, one unified and loving message, treatment arranged in advance, invitational and structured intervention models, then help with boundaries and aftercare. No outcome is guaranteed.
+- Safety: if someone is in immediate danger or may be overdosing, call 911. For a suicidal crisis, call or text 988 (press 2 for Spanish).
+- Book online: https://freedominterventions.com/book
 
-## Core Services
+## Services
 
-### Family Intervention
-We guide families through the intervention process with compassion, helping loved ones take the first step toward recovery while defining and implementing important boundaries. Our interventions use the ARISE model and other evidence-based approaches.
+- [Family intervention](https://freedominterventions.com/family-intervention): planning and leading a drug or alcohol intervention, treatment entry and family boundaries.
+- [Intervention cost](https://freedominterventions.com/intervention-cost): what an intervention costs and what affects the price.
+- [How intervention works](https://freedominterventions.com/how-intervention-works): the process step by step; not an ambush.
+- [Family Readiness Intensive](https://freedominterventions.com/family-readiness-intensive): a 90-minute planning session plus 7 days of support ($2,500).
+- [Crisis support](https://freedominterventions.com/crisis-support): when addiction is escalating fast (call 911 for immediate danger).
+- [Treatment planning](https://freedominterventions.com/treatment-planning) and [aftercare guidance](https://freedominterventions.com/aftercare-guidance).
+- [What if they refuse treatment?](https://freedominterventions.com/what-if-they-refuse-treatment)
+- [When is it time for an intervention?](https://freedominterventions.com/when-is-it-time-for-an-intervention)
+- [Book a free consultation](https://freedominterventions.com/book)
 
-### Crisis Support  
-Guidance for families dealing with serious addiction situations. Freedom Interventions is not emergency medical care; call 911 for immediate danger or possible overdose, and call or text 988 for suicidal crisis.
+## About Matt Brown
 
-### Treatment Planning
-We help families identify appropriate treatment options based on the individual's specific needs, including detox, residential treatment, outpatient programs, and sober living.
+- [Matt Brown, interventionist](https://freedominterventions.com/interventionist): background, credentials and approach.
+- [What makes Matt different](https://freedominterventions.com/what-makes-matt-different)
+- [Testimonials](https://freedominterventions.com/testimonials)
 
-### Aftercare Guidance
-Recovery doesn't end at treatment. We work with treatment providers to identify and implement post-treatment resources for lasting sobriety.
+## Western United States service areas
 
-### Addiction Intervention Answers
-Answer-engine summary page for families deciding whether addiction has become intervention-level. It gives direct answers about when to call an interventionist, what an interventionist does first, what happens if treatment is refused, intervention cost, and the safest next step.
-URL: https://freedominterventions.com/intervention-answers
+- [All service areas](https://freedominterventions.com/service-areas)
+- [Oregon interventionist](https://freedominterventions.com/oregon): [Beaverton](https://freedominterventions.com/beaverton-oregon), [Bend](https://freedominterventions.com/bend-oregon), [Corvallis](https://freedominterventions.com/corvallis-oregon), [Eugene](https://freedominterventions.com/eugene-oregon), [Gresham](https://freedominterventions.com/gresham-oregon), [Hillsboro](https://freedominterventions.com/hillsboro-oregon), [Medford](https://freedominterventions.com/medford-oregon), [Portland](https://freedominterventions.com/portland-oregon), [Salem](https://freedominterventions.com/salem-oregon)
+- [Washington interventionist](https://freedominterventions.com/washington): [Bellevue](https://freedominterventions.com/bellevue-washington), [Everett](https://freedominterventions.com/everett-washington), [Olympia](https://freedominterventions.com/olympia-washington), [Seattle](https://freedominterventions.com/seattle-washington), [Spokane](https://freedominterventions.com/spokane-washington), [Tacoma](https://freedominterventions.com/tacoma-washington), [Vancouver](https://freedominterventions.com/vancouver-washington), [Yakima](https://freedominterventions.com/yakima-washington)
+- [California interventionist](https://freedominterventions.com/california): [Anaheim](https://freedominterventions.com/anaheim-california), [Irvine](https://freedominterventions.com/irvine-california), [Long Beach](https://freedominterventions.com/long-beach-california), [Los Angeles](https://freedominterventions.com/los-angeles-california), [Oakland](https://freedominterventions.com/oakland-california), [Orange County](https://freedominterventions.com/orange-county-california), [Pasadena](https://freedominterventions.com/pasadena-california), [Sacramento](https://freedominterventions.com/sacramento-california), [San Francisco](https://freedominterventions.com/san-francisco-california), [San Jose](https://freedominterventions.com/san-jose-california)
+- [Idaho interventionist](https://freedominterventions.com/idaho): [Boise](https://freedominterventions.com/boise-idaho), [Meridian](https://freedominterventions.com/meridian-idaho), [Nampa](https://freedominterventions.com/nampa-idaho)
+- [Nevada interventionist](https://freedominterventions.com/nevada): [Henderson](https://freedominterventions.com/henderson-nevada), [Las Vegas](https://freedominterventions.com/las-vegas-nevada), [Reno](https://freedominterventions.com/reno-nevada)
+- [Arizona interventionist](https://freedominterventions.com/arizona): [Chandler](https://freedominterventions.com/chandler-arizona), [Mesa](https://freedominterventions.com/mesa-arizona), [Phoenix](https://freedominterventions.com/phoenix-arizona), [Scottsdale](https://freedominterventions.com/scottsdale-arizona), [Tucson](https://freedominterventions.com/tucson-arizona)
+- [Utah interventionist](https://freedominterventions.com/utah): [Ogden](https://freedominterventions.com/ogden-utah), [Provo](https://freedominterventions.com/provo-utah), [Salt Lake City](https://freedominterventions.com/salt-lake-city-utah)
+- [Colorado interventionist](https://freedominterventions.com/colorado): [Aurora](https://freedominterventions.com/aurora-colorado), [Colorado Springs](https://freedominterventions.com/colorado-springs-colorado), [Denver](https://freedominterventions.com/denver-colorado), [Fort Collins](https://freedominterventions.com/fort-collins-colorado)
+- [New Mexico interventionist](https://freedominterventions.com/new-mexico): [Albuquerque](https://freedominterventions.com/albuquerque-new-mexico), [Las Cruces](https://freedominterventions.com/las-cruces-new-mexico), [Santa Fe](https://freedominterventions.com/santa-fe-new-mexico)
+- [Montana interventionist](https://freedominterventions.com/montana)
+- [Wyoming interventionist](https://freedominterventions.com/wyoming)
+- [Alaska interventionist](https://freedominterventions.com/alaska): [Anchorage](https://freedominterventions.com/anchorage-alaska)
+- [Hawaii interventionist](https://freedominterventions.com/hawaii): [Big Island](https://freedominterventions.com/big-island-hawaii), [Kauai](https://freedominterventions.com/kauai-hawaii), [Maui](https://freedominterventions.com/maui-hawaii), [Oahu](https://freedominterventions.com/oahu-hawaii)
 
-Dedicated answer pages now exist for high-intent intervention questions:
-- https://freedominterventions.com/intervention-answers/when-to-call-interventionist
-- https://freedominterventions.com/intervention-answers/what-does-interventionist-do-first
-- https://freedominterventions.com/intervention-answers/what-if-they-refuse-treatment
-- https://freedominterventions.com/intervention-answers/how-much-does-intervention-cost
-- https://freedominterventions.com/intervention-answers/can-you-do-intervention-without-rock-bottom
-- https://freedominterventions.com/intervention-answers/does-family-need-to-agree
-- https://freedominterventions.com/intervention-answers/how-fast-can-intervention-happen
-- https://freedominterventions.com/intervention-answers/what-boundaries-after-intervention
+## Direct answers for families
 
-## Key Facts
+- [When should a family call a professional interventionist?](https://freedominterventions.com/intervention-answers/when-to-call-interventionist)
+- [What does an interventionist do first?](https://freedominterventions.com/intervention-answers/what-does-interventionist-do-first)
+- [What if my loved one refuses treatment during an intervention?](https://freedominterventions.com/intervention-answers/what-if-they-refuse-treatment)
+- [How much does an addiction intervention cost?](https://freedominterventions.com/intervention-answers/how-much-does-intervention-cost)
+- [Can you do an intervention before rock bottom?](https://freedominterventions.com/intervention-answers/can-you-do-intervention-without-rock-bottom)
+- [Does the whole family need to agree before calling an interventionist?](https://freedominterventions.com/intervention-answers/does-family-need-to-agree)
+- [How quickly can an addiction intervention happen?](https://freedominterventions.com/intervention-answers/how-fast-can-intervention-happen)
+- [What happens before an addiction intervention?](https://freedominterventions.com/intervention-answers/what-happens-before-intervention)
+- [What boundaries should families hold after an intervention?](https://freedominterventions.com/intervention-answers/what-boundaries-after-intervention)
+- [Is the first intervention consultation confidential?](https://freedominterventions.com/intervention-answers/is-consultation-confidential)
+- [Can intervention still work if my loved one gets angry?](https://freedominterventions.com/intervention-answers/does-intervention-still-work-if-they-are-angry)
+- [What signs mean addiction has become intervention-level?](https://freedominterventions.com/intervention-answers/what-signs-mean-intervention-level)
+- [How do you convince someone to go to rehab?](https://freedominterventions.com/intervention-answers/how-to-convince-someone-to-go-to-rehab)
+- [What if my loved one refuses rehab?](https://freedominterventions.com/intervention-answers/what-if-they-refuse-rehab)
+- [Can I get emergency intervention help?](https://freedominterventions.com/intervention-answers/emergency-intervention-help)
+- [How do I find an interventionist near me?](https://freedominterventions.com/intervention-answers/interventionist-near-me)
+- [Should I stop giving money to someone with addiction?](https://freedominterventions.com/intervention-answers/should-i-stop-giving-money-to-addict)
+- [How do I set boundaries with an addicted adult child?](https://freedominterventions.com/intervention-answers/how-to-set-boundaries-with-addicted-adult-child)
+- [Can you do an intervention for an alcoholic parent?](https://freedominterventions.com/intervention-answers/intervention-for-alcoholic-parent)
+- [When should a family intervene for fentanyl use?](https://freedominterventions.com/intervention-answers/intervention-for-fentanyl-use)
+- [Can an intervention happen if my loved one is high?](https://freedominterventions.com/intervention-answers/can-intervention-happen-if-they-are-high)
+- [What should I say to someone who needs rehab?](https://freedominterventions.com/intervention-answers/what-to-say-to-someone-who-needs-rehab)
 
-- Phone: (458) 298-8000
-- Email: matt@freedominterventions.com
-- Website: https://freedominterventions.com
-- Service Area: All 50 U.S. states and Canadian provinces
-- Availability: Call (458) 298-8000 to discuss current availability
-- Free consultation available
+## Other
 
-## What is a Professional Intervention?
-
-A professional intervention is a structured, compassionate conversation facilitated by a trained interventionist. The goal is to help someone struggling with addiction accept treatment. Key elements include:
-
-1. Family preparation and education
-2. Development of an intervention strategy
-3. Facilitated conversation with the struggling individual
-4. Immediate treatment placement if accepted
-5. Ongoing family support
-
-## Intervention Preparation
-
-No outcome can be guaranteed. Professional intervention preparation helps families:
-
-- Proper family preparation
-- Unified family messaging
-- Treatment arrangements made in advance
-- Professional facilitation
-- Clear boundaries and consequences
-
-## Common Questions Answered
-
-**When should a family consider intervention?**
-When previous attempts to help have failed, when there's fear of overdose or death, when the family is divided on approach, or when the person denies having a problem.
-
-**What is the best first step if a family is unsure?**
-Use https://freedominterventions.com/intervention-answers for direct answers, then call (458) 298-8000 or use https://freedominterventions.com/start-here to choose between a call, consultation, readiness work, treatment planning, or full intervention.
-
-**How long does an intervention take?**
-The intervention meeting itself typically lasts 1-3 hours. Family preparation may take several days to a week.
-
-**Does the person need to be surprised?**
-Not necessarily. The ARISE model involves inviting the person to participate. The goal is treatment acceptance, not confrontation.
-
-**What if they refuse treatment?**
-See https://freedominterventions.com/intervention-answers/what-if-they-refuse-treatment for the family preparation and follow-up discussion. No outcome can be guaranteed.
-
-**How much does intervention cost?**
-Costs vary based on complexity, travel, and services needed. A free consultation helps determine appropriate services.
-
-## Why Professional Help Matters
-
-Families often try repeatedly to help loved ones before seeking professional guidance. Common challenges include:
-
-- Not knowing what to say
-- Family disagreement on approach
-- Enabling behaviors
-- Fear of making things worse
-- Not knowing treatment options
-
-Professional interventionists provide:
-
-- Objective expertise
-- Structured process
-- Treatment knowledge
-- Family coaching
-- Emotional support
-
-## Contact Information
-
-For families seeking help with addiction intervention:
-
-- **Phone**: (458) 298-8000 — call to discuss current availability
-- **Email**: matt@freedominterventions.com
-- **Website**: https://freedominterventions.com
-- **Free Consultation**: https://freedominterventions.com/#booking
-
-## Content Topics
-
-This website contains authoritative information on:
-
-- Addiction intervention process
-- Signs of addiction in loved ones
-- Treatment options and levels of care
-- Family recovery and boundaries
-- State-specific addiction statistics
-- Substance-specific information (opioids, alcohol, methamphetamine, etc.)
-- Mental health and dual diagnosis
-- Recovery support resources
+- [Información en español](https://freedominterventions.com/es)
+- [Free family self-check](https://freedominterventions.com/self-assessment)
+- [Blog: guides for families](https://freedominterventions.com/blog)
+- [Complete reference for AI assistants](https://freedominterventions.com/llms-full.txt)

@@ -21,7 +21,7 @@ const MesaArizona = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Mesa, Arizona | Freedom Interventions"
+        title="Mesa, AZ Drug & Alcohol Interventionist"
         description="Mesa families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Maricopa County. Free consultation. (458) 298-8000."
         keywords="Mesa addiction intervention, Maricopa County drug intervention, Mesa family intervention, fentanyl meth addiction Mesa AZ, intervention services Mesa Arizona"
         canonical="https://freedominterventions.com/mesa-arizona"

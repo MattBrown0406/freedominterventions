@@ -89,6 +89,98 @@ const toPlainText = (value = "") => String(value)
   .replace(/\s+/g, " ")
   .trim();
 
+// --- Visible article HTML for crawlers that don't run JavaScript -------------
+// Mirrors BlogPost.tsx: same content transform (## / ### headings, line breaks,
+// legacy phone rewrite) and the same layout classes, inside <main>.
+const LEGACY_AREA = ["5", "4", "1"].join("");
+const LEGACY_PREFIX = ["6", "6", "8"].join("");
+const LEGACY_LINE = ["8", "0", "8", "4"].join("");
+const rewriteLegacyFreedomPhone = (html) => html
+  .replace(new RegExp(`tel:(?:\\+?1)?[-.]?${LEGACY_AREA}[-.]?${LEGACY_PREFIX}[-.]?${LEGACY_LINE}`, "gi"), "tel:+14582988000")
+  .replace(new RegExp(`\\(${LEGACY_AREA}\\)\\s*${LEGACY_PREFIX}-${LEGACY_LINE}`, "g"), "(458) 298-8000")
+  .replace(new RegExp(`${LEGACY_AREA}-${LEGACY_PREFIX}-${LEGACY_LINE}`, "g"), "458-298-8000");
+
+// Allowlist sanitizer (no DOM available at build time). Content is admin-authored,
+// but only plain formatting tags and safe links/images are kept; everything else
+// is reduced to its text. Attributes are re-escaped.
+const ALLOWED_TAGS = new Set(["p", "br", "h2", "h3", "h4", "ul", "ol", "li", "strong", "b", "em", "i", "a", "blockquote", "hr", "table", "thead", "tbody", "tr", "th", "td", "img", "span", "div"]);
+const VOID_TAGS = new Set(["br", "hr", "img"]);
+const safeUrl = (value) => {
+  const url = String(value || "").trim();
+  return /^(https?:|mailto:|tel:|\/(?!\/)|#)/i.test(url) ? url : null;
+};
+export const sanitizeArticleHtml = (input) => {
+  const html = String(input || "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|iframe|object|embed|noscript|template|svg|math|form)\b[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|noscript|template|svg|math|form|input|button|textarea|select|link|meta|base)\b[^>]*>/gi, "");
+  return html.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g, (tag, rawName, rawAttrs) => {
+    const name = rawName.toLowerCase();
+    if (!ALLOWED_TAGS.has(name)) return "";
+    if (tag.startsWith("</")) return VOID_TAGS.has(name) ? "" : `</${name}>`;
+    const attrs = {};
+    for (const [, key, , dq, sq, bare] of rawAttrs.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+      attrs[key.toLowerCase()] = dq ?? sq ?? bare ?? "";
+    }
+    const keep = [];
+    if (attrs.class && /^[\w\s:/.[\]-]*$/.test(attrs.class)) keep.push(`class="${escapeHtml(attrs.class)}"`);
+    if (name === "a") {
+      const href = safeUrl(attrs.href);
+      if (href) keep.push(`href="${escapeHtml(href)}"`);
+      if (/^https?:/i.test(href || "") && !/^https?:\/\/(www\.)?freedominterventions\.com/i.test(href)) keep.push('rel="noopener noreferrer"');
+    }
+    if (name === "img") {
+      const src = safeUrl(attrs.src);
+      if (!src) return "";
+      keep.push(`src="${escapeHtml(src)}"`, `alt="${escapeHtml(attrs.alt || "")}"`, 'loading="lazy"');
+    }
+    return `<${name}${keep.length ? " " + keep.join(" ") : ""}>`;
+  });
+};
+const articleBodyHtml = (content) => sanitizeArticleHtml(
+  rewriteLegacyFreedomPhone(String(content || ""))
+    .replace(/^## (.+)$/gm, '<h2 class="font-serif text-2xl md:text-3xl font-bold text-foreground mt-10 mb-1">$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3 class="font-serif text-xl md:text-2xl font-semibold text-foreground mt-8 mb-1">$1</h3>')
+    .replace(/\n/g, "<br />"),
+);
+const formatDate = (value) => value
+  ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Los_Angeles" })
+  : "";
+const articleMainHtml = ({ post, title, imageUrl }) => {
+  const published = post.published_at || post.created_at;
+  const updated = post.updated_at && post.updated_at !== post.published_at ? post.updated_at : null;
+  return `<main id="main-content" data-initial-blog-main="">
+      <section class="relative pt-32 pb-16 bg-card"><div class="container px-6"><div class="max-w-3xl mx-auto">
+        <a href="/blog" class="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6">Back to Blog</a>
+        <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">${escapeHtml(title)}</h1>
+        <div class="flex flex-wrap items-center gap-4 text-muted-foreground mb-6">
+          <span>By <a href="/interventionist" class="font-medium text-foreground hover:text-primary">Matt Brown</a>, Certified Intervention Professional</span>
+          ${published ? `<time datetime="${escapeHtml(published)}">${escapeHtml(formatDate(published))}</time>` : ""}
+          ${updated ? `<span>Updated <time datetime="${escapeHtml(updated)}">${escapeHtml(formatDate(updated))}</time></span>` : ""}
+          ${post.category ? `<span class="inline-block px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">${escapeHtml(post.category)}</span>` : ""}
+        </div>
+      </div></div></section>
+      ${post.image_url ? `<section class="py-8"><div class="container px-6"><div class="max-w-4xl mx-auto"><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(post.title)}" class="w-full h-auto rounded-2xl shadow-lg aspect-video" width="1344" height="768" fetchpriority="high"></div></div></section>` : ""}
+      <section class="py-12 md:py-16"><div class="container px-6">
+        <article class="max-w-3xl mx-auto prose prose-lg prose-slate dark:prose-invert">
+          <div class="text-foreground leading-relaxed">${articleBodyHtml(post.content)}</div>
+        </article>
+        <aside class="max-w-3xl mx-auto mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-6">
+          <h2 class="font-serif text-2xl font-bold text-foreground mb-3">Talk with Matt Brown about your family's next step</h2>
+          <p class="text-muted-foreground mb-4">Matt Brown is a Certified Intervention Professional based in Oregon who helps families across the western United States plan interventions, treatment, and boundaries. Consultations are free and confidential.</p>
+          <p><a href="tel:+14582988000" class="font-semibold text-primary">Call (458) 298-8000</a> · <a href="/book-intervention-consultation?type=consultation#booking" class="font-semibold text-primary">Book a free consultation</a></p>
+        </aside>
+      </div></section>
+    </main>`;
+};
+// Install the article into the empty app root and drop the duplicate body
+// noscript summary (the head's font <noscript> is untouched).
+const installArticle = (html, main) => {
+  if (!html.includes('<div id="root"></div>')) throw new Error("Expected the pristine app root in the blog template");
+  return html.replace('<div id="root"></div>', () => `<div id="root">${main}</div>`)
+    .replace(/(<body\b[^>]*>[\s\S]*?)<noscript>[\s\S]*?<\/noscript>/, "$1");
+};
+
 const fallbackHtml = ({ title, excerpt, content, imageUrl, canonical }) => `
       <div style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
         <h1 style="color: #1a365d; margin-bottom: 20px;">${escapeHtml(title)}</h1>
@@ -131,7 +223,7 @@ const upsertHead = (html, post) => {
     datePublished: published,
     dateModified: modified,
     mainEntityOfPage: canonical,
-    author: { "@type": "Organization", name: "Freedom Interventions", url: BASE_URL },
+    author: { "@type": "Person", "@id": `${BASE_URL}/#matt-brown`, name: "Matt Brown", jobTitle: "Certified Intervention Professional", url: `${BASE_URL}/interventionist` },
     publisher: { "@type": "Organization", name: "Freedom Interventions", url: BASE_URL },
   }).replaceAll("<", "\\u003c");
 
@@ -162,13 +254,8 @@ const upsertHead = (html, post) => {
   ].filter(Boolean).join("\n    ");
 
   const withCleanHead = stripManagedHeadTags(html).replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  return replaceNoscript(withCleanHead.replace("</title>", `</title>\n    ${tags}`), {
-    title: rawTitle,
-    excerpt: description,
-    content: post.content || "",
-    imageUrl,
-    canonical,
-  });
+  const withHead = withCleanHead.replace("</title>", `</title>\n    ${tags}`);
+  return installArticle(withHead, articleMainHtml({ post, title: rawTitle, imageUrl }));
 };
 
 const outputPaths = (slug) => [
@@ -218,7 +305,24 @@ const main = async () => {
     }
   }
 
-  console.log(`✅ Blog social share fallbacks generated for ${(posts ?? []).length} articles`);
+  // /blog: replace the loading placeholder with the full article list so
+  // crawlers can discover and summarize every post without JavaScript.
+  const listed = (posts ?? []).filter(post => post.slug && post.title);
+  const listHtml = `<h2 class="font-serif text-2xl md:text-3xl font-bold text-foreground mb-6">All articles (${listed.length})</h2>
+            <ul class="grid gap-4 sm:grid-cols-2">${listed.map(post => `
+              <li class="rounded-2xl border border-border bg-card p-5"><a href="/blog/${escapeHtml(post.slug)}" class="font-serif text-lg font-bold text-foreground hover:text-primary">${escapeHtml(post.title)}</a>${post.excerpt ? `<p class="mt-2 text-sm text-muted-foreground">${escapeHtml(post.excerpt)}</p>` : ""}${post.published_at ? `<p class="mt-2 text-xs text-muted-foreground"><time datetime="${escapeHtml(post.published_at)}">${escapeHtml(formatDate(post.published_at))}</time></p>` : ""}</li>`).join("")}
+            </ul>`;
+  for (const file of [path.join(distDir, "blog", "index.html"), path.join(distDir, "blog.html")]) {
+    if (!existsSync(file)) continue;
+    const html = await readFile(file, "utf8");
+    const updated = html.replace(
+      /(<div class="max-w-5xl mx-auto" data-live-region="posts">)[\s\S]*?(<\/div>\s*<\/div>\s*<\/section>)/,
+      (_, open, close) => `${open}${listHtml}${close}`,
+    );
+    if (updated === html) recordBuildWarning("blog-share-fallbacks", "Blog index list not installed: posts placeholder not found in dist/blog/index.html.");
+    else await writeFile(file, updated, "utf8");
+  }
+  console.log(`✅ Blog social share fallbacks generated for ${(posts ?? []).length} articles (+ /blog article list)`);
 };
 
 await main();

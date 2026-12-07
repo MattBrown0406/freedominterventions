@@ -21,7 +21,7 @@ const EverettWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Everett, Washington | Freedom Interventions"
+        title="Everett, WA Drug & Alcohol Interventionist"
         description="Everett families in Snohomish County facing addiction get expert intervention support from Matt Brown. Free consultation. (458) 298-8000."
         keywords="Everett addiction intervention, Snohomish County drug intervention, Everett opioid crisis, fentanyl intervention Everett, addiction help Everett WA, Snohomish County intervention services"
         canonical="https://freedominterventions.com/everett-washington"

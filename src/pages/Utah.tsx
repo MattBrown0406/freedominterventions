@@ -52,8 +52,8 @@ const Utah = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Utah | Freedom Interventions"
-        description="Utah families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Utah prepare, intervene, and move loved ones toward treatment."
+        title="Utah Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Utah? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/utah"
         keywords="Utah addiction intervention, Utah interventionist, Salt Lake City drug intervention, Utah family intervention, Utah alcohol intervention"
         geoRegion="US-UT"

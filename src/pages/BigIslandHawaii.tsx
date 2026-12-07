@@ -26,7 +26,7 @@ const BigIslandHawaii = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services on the Big Island, Hawaii | Freedom Interventions"
+        title="Big Island, HI Drug & Alcohol Interventionist"
         description="Professional addiction intervention on Hawaii's Big Island. Meth/ice deeply entrenched, limited local treatment, rural communities in Hilo and Kona. Matt Brown serves all of Hawaii County. Free consultation. Call (458) 298-8000."
         keywords="Big Island addiction intervention, Hawaii County drug intervention, Hilo intervention specialist, Kona addiction help, Big Island meth intervention, Hawaii Island interventionist, rural Hawaii addiction"
         canonical="https://freedominterventions.com/big-island-hawaii"

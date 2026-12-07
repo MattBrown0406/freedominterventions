@@ -63,8 +63,8 @@ const Colorado = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Colorado | Freedom Interventions"
-        description="Colorado families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Colorado prepare, intervene, and move loved ones toward treatment."
+        title="Colorado Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Colorado? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/colorado"
         keywords="Colorado addiction intervention, Colorado interventionist, Denver drug intervention, Colorado Springs intervention services, family intervention Colorado"
         geoRegion="US-CO"

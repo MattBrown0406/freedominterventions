@@ -14,7 +14,7 @@ const SanFranciscoCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="San Francisco California Addiction Intervention Services | Freedom Interventions"
+        title="San Francisco, CA Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in San Francisco, California. Help your loved one recover from fentanyl, opioid, and alcohol addiction. Serving the Bay Area and Silicon Valley."
         canonical="https://freedominterventions.com/san-francisco-california"
         keywords="San Francisco addiction intervention, Bay Area drug intervention, SF family intervention, fentanyl crisis San Francisco, addiction help SF CA"

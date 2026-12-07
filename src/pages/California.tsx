@@ -64,8 +64,8 @@ const California = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in California | Freedom Interventions"
-        description="California families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across California prepare, intervene, and move loved ones toward treatment."
+        title="California Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in California? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/california"
         keywords="California addiction intervention, California interventionist, Los Angeles drug intervention, Orange County intervention, family intervention California"
         geoRegion="US-CA"

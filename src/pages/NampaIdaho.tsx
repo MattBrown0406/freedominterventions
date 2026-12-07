@@ -21,7 +21,7 @@ const NampaIdaho = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Nampa, Idaho | Freedom Interventions"
+        title="Nampa, ID Drug & Alcohol Interventionist"
         description="Nampa families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Canyon County. Free consultation. (458) 298-8000."
         keywords="Nampa addiction intervention, Canyon County drug intervention, Nampa family intervention, meth addiction Nampa, addiction help Nampa ID"
         canonical="https://freedominterventions.com/nampa-idaho"

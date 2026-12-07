@@ -26,7 +26,7 @@ const MauiHawaii = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services on Maui, Hawaii | Freedom Interventions"
+        title="Maui, HI Drug & Alcohol Interventionist"
         description="Professional addiction intervention services on Maui, Hawaii. Alcohol, meth, and post-wildfire trauma-driven addiction. Matt Brown serves all of Maui County. Free consultation. Call (458) 298-8000."
         keywords="Maui addiction intervention, Maui drug intervention, Hawaii intervention specialist Maui, Lahaina addiction, Maui interventionist, alcohol addiction Maui, Maui County substance abuse"
         canonical="https://freedominterventions.com/maui-hawaii"

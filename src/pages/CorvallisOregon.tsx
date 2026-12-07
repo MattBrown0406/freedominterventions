@@ -21,7 +21,7 @@ const CorvallisOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Corvallis, Oregon | Freedom Interventions"
+        title="Corvallis, OR Drug & Alcohol Interventionist"
         description="Corvallis families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Benton County. Free consultation. (458) 298-8000."
         keywords="Corvallis Oregon addiction intervention, drug intervention Corvallis OR, alcohol intervention Corvallis, family intervention Corvallis Oregon, Benton County interventionist, OSU student addiction help, college town addiction intervention, professional intervention Corvallis"
         canonical="https://freedominterventions.com/corvallis-oregon"

@@ -21,7 +21,7 @@ const BendOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Bend Oregon Addiction Intervention Services | Freedom Interventions"
+        title="Bend, OR Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Bend, Oregon. Help your loved one find recovery from opioid, alcohol, and methamphetamine addiction. Free consultations available."
         keywords="Bend addiction intervention, Central Oregon drug intervention, Bend family intervention, opioid crisis Bend, addiction help Bend OR"
         canonical="https://freedominterventions.com/bend-oregon"

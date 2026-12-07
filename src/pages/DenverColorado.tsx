@@ -21,7 +21,7 @@ const DenverColorado = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Denver Colorado Addiction Intervention Services | Freedom Interventions"
+        title="Denver, CO Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Denver, Colorado. Help your loved one recover from fentanyl, methamphetamine, and alcohol addiction. Serving the Front Range and beyond."
         keywords="Denver addiction intervention, Colorado drug intervention, Denver family intervention, fentanyl crisis Denver, methamphetamine addiction Colorado"
         canonical="https://freedominterventions.com/denver-colorado"

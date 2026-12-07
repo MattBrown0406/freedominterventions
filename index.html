@@ -85,43 +85,270 @@
 
     <!-- Static JSON-LD for crawlers before React hydrates -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
+      "@type": [
+        "Organization",
+        "ProfessionalService"
+      ],
+      "@id": "https://freedominterventions.com/#organization",
+      "name": "Freedom Interventions",
+      "url": "https://freedominterventions.com",
+      "logo": "https://freedominterventions.com/og-share.jpg",
+      "image": "https://freedominterventions.com/og-share.jpg",
+      "description": "Addiction intervention services led by Matt Brown, a Certified Intervention Professional based in Oregon with 20+ years of experience. Serves families across the western United States, nationwide, and in Canada, in English and Spanish.",
+      "telephone": "+1-458-298-8000",
+      "email": "matt@freedominterventions.com",
+      "founder": {
+        "@id": "https://freedominterventions.com/#matt-brown"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "OR",
+        "addressCountry": "US"
+      },
+      "areaServed": [
         {
-          "@type": ["Organization", "ProfessionalService"],
-          "@id": "https://freedominterventions.com/#organization",
-          "name": "Freedom Interventions",
-          "url": "https://freedominterventions.com",
-          "logo": "https://freedominterventions.com/og-share.jpg",
-          "image": "https://freedominterventions.com/og-share.jpg",
-          "description": "Professional addiction intervention services led by Matt Brown, a Certified Intervention Professional with 20+ years helping families respond to addiction crisis.",
-          "telephone": "+1-458-298-8000",
-          "email": "matt@freedominterventions.com",
-          "founder": { "@id": "https://freedominterventions.com/#matt-brown" },
-          "areaServed": [
-            { "@type": "Country", "name": "United States" },
-            { "@type": "Country", "name": "Canada" }
-          ],
-          "serviceType": ["Addiction intervention", "Family intervention", "Treatment planning", "Family recovery coaching"]
+          "@type": "State",
+          "name": "Oregon",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
         },
         {
-          "@type": "Person",
-          "@id": "https://freedominterventions.com/#matt-brown",
-          "name": "Matt Brown",
-          "jobTitle": "Certified Intervention Professional",
-          "description": "Drug and alcohol interventionist with 20+ years of professional experience and long-term personal recovery.",
-          "knowsAbout": ["addiction intervention", "family recovery", "treatment planning", "substance use disorder", "boundaries"]
+          "@type": "State",
+          "name": "Washington",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
         },
         {
-          "@type": "WebSite",
-          "@id": "https://freedominterventions.com/#website",
-          "url": "https://freedominterventions.com",
-          "name": "Freedom Interventions",
-          "publisher": { "@id": "https://freedominterventions.com/#organization" }
+          "@type": "State",
+          "name": "California",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Idaho",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Nevada",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Arizona",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Utah",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Colorado",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "New Mexico",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Montana",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Wyoming",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Alaska",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "State",
+          "name": "Hawaii",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "United States"
+          }
+        },
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "Canada"
         }
+      ],
+      "knowsLanguage": [
+        "en",
+        "es"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+1-458-298-8000",
+          "contactType": "customer service",
+          "availableLanguage": [
+            "English",
+            "Spanish"
+          ],
+          "description": "Matt Brown personally returns calls, voicemails, and emails within 4 hours (longer if he is with a family during an intervention)."
+        },
+        {
+          "@type": "ContactPoint",
+          "telephone": "+1-458-298-8011",
+          "contactType": "customer service",
+          "availableLanguage": "Spanish",
+          "description": "Spanish-language line (AyudaSobria.com), answered in Spanish by an AI assistant."
+        }
+      ],
+      "priceRange": "Free consultation; $150–$9,500",
+      "memberOf": {
+        "@type": "Organization",
+        "name": "The Interventionist Network",
+        "url": "https://theinterventionistnetwork.com"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Intervention services",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Free confidential consultation (15 minutes)",
+            "price": "0",
+            "priceCurrency": "USD",
+            "url": "https://freedominterventions.com/book"
+          },
+          {
+            "@type": "Offer",
+            "name": "Crisis coaching session (60 minutes)",
+            "price": "150",
+            "priceCurrency": "USD",
+            "url": "https://freedominterventions.com/book"
+          },
+          {
+            "@type": "Offer",
+            "name": "Family Readiness Intensive (90 minutes + 7 days of support)",
+            "price": "2500",
+            "priceCurrency": "USD",
+            "url": "https://freedominterventions.com/family-readiness-intensive"
+          },
+          {
+            "@type": "Offer",
+            "name": "Professional family intervention",
+            "description": "Typically $7,500 to $9,500 plus travel expenses.",
+            "priceSpecification": {
+              "@type": "PriceSpecification",
+              "minPrice": "7500",
+              "maxPrice": "9500",
+              "priceCurrency": "USD"
+            },
+            "url": "https://freedominterventions.com/intervention-cost"
+          }
+        ]
+      },
+      "serviceType": [
+        "Addiction intervention",
+        "Family intervention",
+        "Drug intervention",
+        "Alcohol intervention",
+        "Crisis coaching",
+        "Treatment planning",
+        "Aftercare guidance"
       ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://freedominterventions.com/#matt-brown",
+      "name": "Matt Brown",
+      "url": "https://freedominterventions.com/interventionist",
+      "jobTitle": "Certified Intervention Professional",
+      "description": "Oregon-based drug and alcohol interventionist with 20+ years of professional experience and long-term personal recovery, working with families across the western United States.",
+      "worksFor": {
+        "@id": "https://freedominterventions.com/#organization"
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "name": "Certified Intervention Professional (CIP)",
+        "credentialCategory": "certification"
+      },
+      "memberOf": {
+        "@type": "Organization",
+        "name": "The Interventionist Network",
+        "url": "https://theinterventionistnetwork.com"
+      },
+      "knowsLanguage": [
+        "en",
+        "es"
+      ],
+      "knowsAbout": [
+        "addiction intervention",
+        "drug intervention",
+        "alcohol intervention",
+        "family intervention",
+        "family recovery",
+        "treatment planning",
+        "substance use disorder",
+        "fentanyl and opioid addiction",
+        "boundaries"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://freedominterventions.com/#website",
+      "url": "https://freedominterventions.com",
+      "name": "Freedom Interventions",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://freedominterventions.com/#organization"
+      }
     }
+  ]
+}
     </script>
 
     <!-- Microsoft Clarity Heatmap Analytics -->

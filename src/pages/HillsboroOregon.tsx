@@ -21,7 +21,7 @@ const HillsboroOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Hillsboro, Oregon | Freedom Interventions"
+        title="Hillsboro, OR Drug & Alcohol Interventionist"
         description="Hillsboro families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Washington County. Free consultation. (458) 298-8000."
         keywords="Hillsboro Oregon addiction intervention, drug intervention Hillsboro OR, alcohol intervention Hillsboro, family intervention Hillsboro Oregon, Washington County interventionist, Silicon Forest addiction help, Portland metro west intervention, professional intervention Hillsboro"
         canonical="https://freedominterventions.com/hillsboro-oregon"

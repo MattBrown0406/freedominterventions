@@ -117,6 +117,8 @@ const PartyWreckersPodcast = () => {
                 Latest Episodes
               </h2>
               
+              {/* Episodes load live from the podcast feed. */}
+              <div data-live-region="episodes">
               {loading ? (
                 <div className="space-y-4">
                   {[1, 2, 3, 4, 5].map((i) => (
@@ -168,6 +170,7 @@ const PartyWreckersPodcast = () => {
               ) : (
                 <p className="text-muted-foreground">No episodes available at this time.</p>
               )}
+              </div>
               
               <div className="bg-card p-8 rounded-2xl border border-border mt-12 text-center">
                 <h3 className="font-serif text-xl font-bold text-foreground mb-4">

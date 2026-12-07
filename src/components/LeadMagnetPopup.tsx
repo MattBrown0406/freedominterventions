@@ -23,7 +23,8 @@ const REGISTER_URL = "https://soberhelpline.com/monday-zoom-registration";
 // sticky call bar instead of a full-screen popup over what a parent is reading.
 const LeadMagnetPopup = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const [isMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+  // Guarded: the page is also rendered at build time (no window) for crawlers.
+  const [isMobile] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

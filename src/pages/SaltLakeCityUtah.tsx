@@ -14,7 +14,7 @@ const SaltLakeCityUtah = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Salt Lake City Utah Addiction Intervention Services | Freedom Interventions"
+        title="Salt Lake City, UT Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Salt Lake City, Utah. Help your loved one recover from opioid, prescription drug, and alcohol addiction. Serving Salt Lake County and the Wasatch Front."
         canonical="https://freedominterventions.com/salt-lake-city-utah"
         keywords="Salt Lake City addiction intervention, Utah drug intervention, SLC family intervention, opioid crisis Utah, addiction help Salt Lake City"

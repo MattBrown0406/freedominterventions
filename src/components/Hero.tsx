@@ -49,11 +49,14 @@ const Hero = () => {
 
       <div className="fi-hero-inner">
         <div className="fi-hero-copy">
-          <div className="fi-hero-eyebrow">Professional addiction intervention</div>
-
-          <h1 id="home-hero-title" className="fi-hero-title">
-            Your family is in crisis.
-            <span>You don’t have to guess what comes next.</span>
+          {/* The eyebrow is part of the H1 so the page's main heading states what
+              Matt does and where; the visual layout is unchanged. */}
+          <h1 id="home-hero-title" className="fi-hero-heading">
+            <span className="fi-hero-eyebrow">Addiction interventionist · Oregon &amp; the western US</span>
+            <span className="fi-hero-title">
+              Your family is in crisis.
+              <span>You don’t have to guess what comes next.</span>
+            </span>
           </h1>
 
           <p className="fi-hero-lead">

@@ -21,7 +21,7 @@ const OlympiaWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Olympia, Washington | Freedom Interventions"
+        title="Olympia, WA Drug & Alcohol Interventionist"
         description="Olympia families in Thurston County facing addiction get expert intervention support from Matt Brown. Free consultation. (458) 298-8000."
         keywords="Olympia addiction intervention, Thurston County drug intervention, Olympia WA intervention services, addiction help Olympia Washington, state capital addiction intervention"
         canonical="https://freedominterventions.com/olympia-washington"

@@ -21,7 +21,7 @@ const HendersonNevada = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Henderson, Nevada | Freedom Interventions"
+        title="Henderson, NV Drug & Alcohol Interventionist"
         description="Henderson families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Clark County. Free consultation. (458) 298-8000."
         keywords="Henderson addiction intervention, Clark County drug intervention, Henderson family intervention, alcohol gambling addiction Henderson NV, intervention services Henderson Nevada"
         canonical="https://freedominterventions.com/henderson-nevada"

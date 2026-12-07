@@ -14,7 +14,7 @@ const PhoenixArizona = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Phoenix Arizona Addiction Intervention Services | Freedom Interventions"
+        title="Phoenix, AZ Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Phoenix, Arizona. Help your loved one recover from fentanyl, methamphetamine, and opioid addiction. Serving Maricopa County and the Valley of the Sun."
         canonical="https://freedominterventions.com/phoenix-arizona"
         keywords="Phoenix addiction intervention, Arizona drug intervention, Phoenix family intervention, fentanyl crisis Phoenix, addiction help Phoenix AZ"

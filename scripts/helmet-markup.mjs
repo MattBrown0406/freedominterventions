@@ -9,7 +9,9 @@ const HELMET_META_KEYS = new Set([
   "format-detection", "theme-color", "apple-mobile-web-app-title", "application-name",
 ]);
 
+// Keep in sync with src/lib/seoText.ts (same rules for build-time HTML).
 const BRAND_SUFFIX = " | Freedom Interventions";
+const MIN_SENTENCE_DESCRIPTION = 110;
 
 const truncateAtWord = (value, maxLength) => {
   if (value.length <= maxLength) return value;
@@ -20,20 +22,29 @@ const truncateAtWord = (value, maxLength) => {
   return `${base.replace(/[\s,;:\-–—|]+$/, "").trimEnd()}...`;
 };
 
+const dropTrailingSegments = (value, maxLength) => {
+  let current = value;
+  while (current.length > maxLength && current.includes(" | ")) {
+    current = current.slice(0, current.lastIndexOf(" | ")).trim();
+  }
+  return current.length <= maxLength && current.length >= 20 ? current : null;
+};
+
 export const fitSeoTitle = (value, maxLength = 60) => {
   const cleaned = String(value || "").replace(/\s+/g, " ").trim();
   if (cleaned.length <= maxLength) return cleaned;
-  if (cleaned.endsWith(BRAND_SUFFIX)) {
-    const base = cleaned.slice(0, -BRAND_SUFFIX.length).trim();
-    if (base.length <= maxLength) return base;
-    return truncateAtWord(base, maxLength);
-  }
-  return truncateAtWord(cleaned, maxLength);
+  const base = cleaned.endsWith(BRAND_SUFFIX) ? cleaned.slice(0, -BRAND_SUFFIX.length).trim() : cleaned;
+  if (base.length <= maxLength) return base;
+  return dropTrailingSegments(base, maxLength) ?? truncateAtWord(base, maxLength);
 };
 
 export const fitSeoDescription = (value, maxLength = 160) => {
   const cleaned = String(value || "").replace(/\s+/g, " ").trim();
-  return cleaned.length <= maxLength ? cleaned : truncateAtWord(cleaned, maxLength);
+  if (cleaned.length <= maxLength) return cleaned;
+  const window = cleaned.slice(0, maxLength + 1);
+  const lastSentenceEnd = Math.max(window.lastIndexOf(". "), window.lastIndexOf("! "), window.lastIndexOf("? "));
+  if (lastSentenceEnd + 1 >= MIN_SENTENCE_DESCRIPTION) return cleaned.slice(0, lastSentenceEnd + 1);
+  return truncateAtWord(cleaned, maxLength);
 };
 
 

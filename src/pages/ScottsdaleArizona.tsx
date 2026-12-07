@@ -21,7 +21,7 @@ const ScottsdaleArizona = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Scottsdale, Arizona | Freedom Interventions"
+        title="Scottsdale, AZ Drug & Alcohol Interventionist"
         description="Scottsdale families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Maricopa County. Free consultation. (458) 298-8000."
         keywords="Scottsdale addiction intervention, Maricopa County drug intervention, Scottsdale family intervention, high-functioning addiction Scottsdale AZ, luxury rehab Scottsdale intervention"
         canonical="https://freedominterventions.com/scottsdale-arizona"

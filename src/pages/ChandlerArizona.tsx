@@ -21,7 +21,7 @@ const ChandlerArizona = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Chandler, Arizona | Freedom Interventions"
+        title="Chandler, AZ Drug & Alcohol Interventionist"
         description="Chandler families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Maricopa County. Free consultation. (458) 298-8000."
         keywords="Chandler addiction intervention, Maricopa County drug intervention, Chandler family intervention, tech corridor suburban addiction Chandler AZ, intervention services Chandler Arizona"
         canonical="https://freedominterventions.com/chandler-arizona"

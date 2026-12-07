@@ -21,7 +21,7 @@ const LongBeachCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Long Beach, California | Freedom Interventions"
+        title="Long Beach, CA Drug & Alcohol Interventionist"
         description="Long Beach families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Los Angeles County. Free consultation. (458) 298-8000."
         keywords="Long Beach addiction intervention, Long Beach drug intervention, Long Beach family intervention, intervention specialist Long Beach CA, Los Angeles County interventionist, fentanyl intervention Long Beach, port city drug crisis"
         canonical="https://freedominterventions.com/long-beach-california"

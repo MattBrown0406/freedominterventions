@@ -21,7 +21,7 @@ const IrvineCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Irvine, California | Freedom Interventions"
+        title="Irvine, CA Drug & Alcohol Interventionist"
         description="Irvine families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Orange County. Free consultation. (458) 298-8000."
         keywords="Irvine addiction intervention, Irvine drug intervention, Irvine family intervention, intervention specialist Irvine CA, Orange County interventionist, UCI addiction, college addiction Irvine, high-functioning addiction Irvine"
         canonical="https://freedominterventions.com/irvine-california"
