@@ -1,3 +1,4 @@
+import WesternStatesDirectory from "@/components/WesternStatesDirectory";
 import { FAMILY_TESTIMONIAL_AUTHORS } from "@/data/testimonials";
 import TestimonialStrip from "@/components/TestimonialStrip";
 import FamilySupportResources from "@/components/FamilySupportResources";
@@ -166,6 +167,7 @@ const Index = () => {
         <FamilySupportResources className="bg-muted/20 border-y border-border/50" />
         <ResourceBanner />
         <ToolkitBanner />
+        <WesternStatesDirectory />
         <section className="py-16 md:py-24 bg-muted/20">
           <div className="container px-6">
             <div className="max-w-4xl mx-auto">
