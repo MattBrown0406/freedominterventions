@@ -64,8 +64,8 @@ const ServiceAreas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services Across the US & Canada | Freedom Interventions"
-        description="Professional addiction intervention services available nationwide. Find intervention help in all 50 US states and Canadian provinces. 24/7 crisis support available."
+        title="Interventionist Service Areas: Western US & Nationwide"
+        description="Oregon-based interventionist Matt Brown serves families across the western US, including WA, CA, ID, NV, AZ, UT and CO, plus every state and Canada."
         canonical="https://freedominterventions.com/service-areas"
         keywords="nationwide intervention services, addiction intervention near me, US intervention services, Canada intervention services, drug intervention all states, professional interventionist"
       />
@@ -313,8 +313,8 @@ const ServiceAreas = () => {
               <div className="text-muted-foreground">Canadian Provinces</div>
             </div>
             <div>
-              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">24/7</div>
-              <div className="text-muted-foreground">Crisis Support</div>
+              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">4 hrs</div>
+              <div className="text-muted-foreground">Personal reply time</div>
             </div>
           </div>
         </div>

@@ -21,7 +21,7 @@ const MedfordOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Medford, Oregon | Freedom Interventions"
+        title="Medford, OR Drug & Alcohol Interventionist"
         description="Medford families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Jackson County. Free consultation. (458) 298-8000."
         keywords="Medford Oregon addiction intervention, drug intervention Medford OR, alcohol intervention Medford, family intervention Medford Oregon, Jackson County interventionist, Southern Oregon drug intervention, Rogue Valley addiction help, professional intervention Medford"
         canonical="https://freedominterventions.com/medford-oregon"

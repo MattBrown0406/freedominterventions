@@ -193,9 +193,11 @@ export const ArticleSchema = ({
     dateModified: dateModified || datePublished,
     url: url,
     author: {
-      "@type": "Organization",
-      name: "Freedom Interventions",
-      url: "https://freedominterventions.com",
+      "@type": "Person",
+      "@id": "https://freedominterventions.com/#matt-brown",
+      name: "Matt Brown",
+      jobTitle: "Certified Intervention Professional",
+      url: "https://freedominterventions.com/interventionist",
     },
     publisher: {
       "@type": "Organization",

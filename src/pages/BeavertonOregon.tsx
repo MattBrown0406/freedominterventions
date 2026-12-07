@@ -21,7 +21,7 @@ const BeavertonOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Beaverton, Oregon | Freedom Interventions"
+        title="Beaverton, OR Drug & Alcohol Interventionist"
         description="Beaverton families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Washington County. Free consultation. (458) 298-8000."
         keywords="Beaverton Oregon addiction intervention, drug intervention Beaverton OR, alcohol intervention Beaverton, family intervention Beaverton Oregon, Washington County interventionist, fentanyl Beaverton Oregon, suburban addiction help Portland metro, professional intervention Beaverton"
         canonical="https://freedominterventions.com/beaverton-oregon"

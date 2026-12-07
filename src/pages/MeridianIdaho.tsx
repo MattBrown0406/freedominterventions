@@ -21,7 +21,7 @@ const MeridianIdaho = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Meridian, Idaho | Freedom Interventions"
+        title="Meridian, ID Drug & Alcohol Interventionist"
         description="Meridian families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Ada County. Free consultation. (458) 298-8000."
         keywords="Meridian addiction intervention, Ada County drug intervention, Meridian family intervention, prescription opioid addiction Meridian, addiction help Meridian ID"
         canonical="https://freedominterventions.com/meridian-idaho"

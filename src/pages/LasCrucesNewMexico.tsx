@@ -21,7 +21,7 @@ const LasCrucesNewMexico = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Las Cruces, New Mexico | Freedom Interventions"
+        title="Las Cruces, NM Drug & Alcohol Interventionist"
         description="Las Cruces families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Doña Ana County. Free consultation. (458) 298-8000."
         keywords="Las Cruces addiction intervention, Doña Ana County drug intervention, Las Cruces family intervention, fentanyl border New Mexico, NMSU college addiction, border drug trafficking Las Cruces, intervention specialist Las Cruces NM"
         canonical="https://freedominterventions.com/las-cruces-new-mexico"

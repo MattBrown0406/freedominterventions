@@ -63,8 +63,8 @@ const Wyoming = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Wyoming | Freedom Interventions"
-        description="Wyoming families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Wyoming prepare, intervene, and move loved ones toward treatment."
+        title="Wyoming Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Wyoming? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/wyoming"
         keywords="Wyoming addiction intervention, Wyoming interventionist, Cheyenne drug intervention, Casper family intervention, Wyoming alcohol intervention"
         geoRegion="US-WY"

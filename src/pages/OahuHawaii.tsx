@@ -26,8 +26,8 @@ const OahuHawaii = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services on Oahu, Hawaii | Freedom Interventions"
-        description="Professional addiction intervention services on Oahu, Hawaii. Matt Brown serves Honolulu, military families at Pearl Harbor & Schofield Barracks, and all of Oahu. Ice/meth, fentanyl, PTSD-linked substance use. Free consultation. Call (458) 298-8000."
+        title="Oahu, HI Drug & Alcohol Interventionist"
+        description="Oahu interventionist Matt Brown, CIP, helps Honolulu and military families with meth, fentanyl and alcohol interventions. Free consultation: (458) 298-8000."
         keywords="Oahu addiction intervention, Honolulu drug intervention, Hawaii intervention specialist, Oahu interventionist, military addiction Oahu, meth intervention Oahu, fentanyl Honolulu"
         canonical="https://freedominterventions.com/oahu-hawaii"
       />

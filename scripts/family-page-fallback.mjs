@@ -52,7 +52,13 @@ export async function renderFamilyPages(root, routes, { routeFiles = new Map(), 
           el(SsrProviders, null,
             el(StaticRouter, { location: route },
               el(Routes, null, el(Route, { path: answer ? answerPattern : route, element: el(Page) })))));
-        const scripts = helmet.Helmet.renderStatic().script.toString();
+        const head = helmet.Helmet.renderStatic();
+        const scripts = head.script.toString();
+        // The page's own <title>/description exactly as SEOHead renders them, so the
+        // HTML crawlers download always matches what the browser shows.
+        const decode = (value) => value.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+        const title = head.title.toString().match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1];
+        const description = head.meta.toString().match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/)?.[1];
         const mains = rendered.match(/<main\b[^>]*>[\s\S]*?<\/main>/g) ?? [];
         if (mains.length !== 1 || !mains[0].includes("<h1") || /Answer not found/i.test(mains[0])) throw new Error(`Missing page: ${route}`);
         const main = mains[0].replace(/\/src\/assets\/[^"'()\s<>]+/g, url => {
@@ -60,7 +66,7 @@ export async function renderFamilyPages(root, routes, { routeFiles = new Map(), 
           if (!asset) throw new Error(`Missing client asset for ${route}: ${url}`);
           return `/${asset.file}`;
         }).replace(/^<main\b/, '<main data-initial-family-main=""');
-        output.set(route, { main, scripts });
+        output.set(route, { main, scripts, title: title && decode(title), description: description && decode(description) });
       } catch (error) {
         if (strict) throw error;
         failures.push({ route, error: String(error?.message ?? error).split("\n")[0] });

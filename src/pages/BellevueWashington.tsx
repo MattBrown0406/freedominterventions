@@ -21,7 +21,7 @@ const BellevueWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Bellevue, Washington | Freedom Interventions"
+        title="Bellevue, WA Drug & Alcohol Interventionist"
         description="Bellevue families facing addiction get expert intervention support. Matt Brown serves King County and the Eastside. Free consultation. (458) 298-8000."
         keywords="Bellevue addiction intervention, King County drug intervention, Eastside Washington intervention, high-functioning addiction Bellevue, prescription opioid intervention Bellevue, tech culture addiction help"
         canonical="https://freedominterventions.com/bellevue-washington"

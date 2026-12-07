@@ -21,7 +21,7 @@ const YakimaWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Yakima, Washington | Freedom Interventions"
+        title="Yakima, WA Drug & Alcohol Interventionist"
         description="Yakima families in Eastern Washington facing addiction get expert intervention support from Matt Brown. Serving Yakima County. Free consultation. (458) 298-8000."
         keywords="Yakima addiction intervention, Yakima County drug intervention, Eastern Washington intervention, meth heroin intervention Yakima, addiction help Yakima WA, Yakima Valley intervention services"
         canonical="https://freedominterventions.com/yakima-washington"

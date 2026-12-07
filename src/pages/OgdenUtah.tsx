@@ -21,7 +21,7 @@ const OgdenUtah = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Ogden, Utah | Freedom Interventions"
+        title="Ogden, UT Drug & Alcohol Interventionist"
         description="Ogden families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Weber County. Free consultation. (458) 298-8000."
         keywords="Ogden addiction intervention, Weber County drug intervention, Ogden family intervention, meth opioid addiction Ogden, addiction help Ogden UT"
         canonical="https://freedominterventions.com/ogden-utah"

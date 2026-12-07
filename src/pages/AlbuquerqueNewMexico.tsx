@@ -21,7 +21,7 @@ const AlbuquerqueNewMexico = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Albuquerque, New Mexico | Freedom Interventions"
+        title="Albuquerque, NM Drug & Alcohol Interventionist"
         description="Albuquerque families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Bernalillo County. Free consultation. (458) 298-8000."
         keywords="Albuquerque addiction intervention, Bernalillo County drug intervention, Albuquerque family intervention, fentanyl Albuquerque, heroin crisis Albuquerque, New Mexico overdose, intervention specialist Albuquerque NM"
         canonical="https://freedominterventions.com/albuquerque-new-mexico"

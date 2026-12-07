@@ -21,7 +21,7 @@ const ProvoUtah = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Provo, Utah | Freedom Interventions"
+        title="Provo, UT Drug & Alcohol Interventionist"
         description="Provo families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Utah County. Free consultation. (458) 298-8000."
         keywords="Provo addiction intervention, Utah County drug intervention, Provo family intervention, BYU student addiction, prescription opioid addiction Provo UT"
         canonical="https://freedominterventions.com/provo-utah"

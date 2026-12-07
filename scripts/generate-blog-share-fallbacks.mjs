@@ -154,7 +154,7 @@ const articleMainHtml = ({ post, title, imageUrl }) => {
         <a href="/blog" class="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6">Back to Blog</a>
         <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">${escapeHtml(title)}</h1>
         <div class="flex flex-wrap items-center gap-4 text-muted-foreground mb-6">
-          <span>By Freedom Interventions Editorial Team</span>
+          <span>By <a href="/interventionist" class="font-medium text-foreground hover:text-primary">Matt Brown</a>, Certified Intervention Professional</span>
           ${published ? `<time datetime="${escapeHtml(published)}">${escapeHtml(formatDate(published))}</time>` : ""}
           ${updated ? `<span>Updated <time datetime="${escapeHtml(updated)}">${escapeHtml(formatDate(updated))}</time></span>` : ""}
           ${post.category ? `<span class="inline-block px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">${escapeHtml(post.category)}</span>` : ""}
@@ -223,7 +223,7 @@ const upsertHead = (html, post) => {
     datePublished: published,
     dateModified: modified,
     mainEntityOfPage: canonical,
-    author: { "@type": "Organization", name: "Freedom Interventions", url: BASE_URL },
+    author: { "@type": "Person", "@id": `${BASE_URL}/#matt-brown`, name: "Matt Brown", jobTitle: "Certified Intervention Professional", url: `${BASE_URL}/interventionist` },
     publisher: { "@type": "Organization", name: "Freedom Interventions", url: BASE_URL },
   }).replaceAll("<", "\\u003c");
 

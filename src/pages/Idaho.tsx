@@ -64,8 +64,8 @@ const Idaho = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Idaho | Freedom Interventions"
-        description="Idaho families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Idaho prepare, intervene, and move loved ones toward treatment."
+        title="Idaho Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Idaho? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/idaho"
         keywords="Idaho addiction intervention, Idaho interventionist, Boise drug intervention, Idaho family intervention, Coeur d'Alene intervention services"
         geoRegion="US-ID"

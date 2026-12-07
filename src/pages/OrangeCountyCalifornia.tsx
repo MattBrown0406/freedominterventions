@@ -21,7 +21,7 @@ const OrangeCountyCalifornia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Orange County, California | Freedom Interventions"
+        title="Orange County, CA Drug & Alcohol Interventionist"
         description="Orange County families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Orange County, CA. Free consultation. (458) 298-8000."
         keywords="Orange County addiction intervention, Orange County drug intervention, OC family intervention, intervention specialist Orange County CA, Orange County interventionist, prescription opioid intervention OC, high-functioning addiction Orange County"
         canonical="https://freedominterventions.com/orange-county-california"

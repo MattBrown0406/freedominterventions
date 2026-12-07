@@ -21,7 +21,7 @@ const EugeneOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Eugene Oregon Addiction Intervention Services | Freedom Interventions"
+        title="Eugene, OR Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Eugene, Oregon. Help your loved one recover from methamphetamine, fentanyl, and alcohol addiction. Serving Lane County and the Willamette Valley."
         keywords="Eugene addiction intervention, Lane County drug intervention, Eugene family intervention, meth crisis Eugene, addiction help Eugene OR"
         canonical="https://freedominterventions.com/eugene-oregon"

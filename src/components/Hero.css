@@ -108,7 +108,15 @@
   background: var(--fi-gold);
 }
 
+.fi-hero-heading {
+  margin: 0;
+  font: inherit;
+}
+
 .fi-hero-title {
+  display: block;
+  /* Same as the site-wide heading font (h1 gets font-serif; the H1 wrapper resets it). */
+  font-family: "Playfair Display", Georgia, serif;
   max-width: 760px;
   margin: 0;
   color: #fff;

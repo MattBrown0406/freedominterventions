@@ -363,8 +363,9 @@ const upsertHead = (html, route, metadata) => {
   const preserveMeasuredTitle =
     ["/boise-idaho", "/interventionist", "/minneapolis-minnesota"].includes(route) ||
     /^(Addiction Intervention Services|Professional Interventionist|Drug & Alcohol Interventionist) (in|on) /i.test(metadata.title);
-  const title = escapeHtml(preserveMeasuredTitle ? metadata.title : fitSeoTitle(metadata.title));
-  const description = escapeHtml(fitSeoDescription(metadata.description));
+  // `exact`: already fitted by SEOHead during the build-time render.
+  const title = escapeHtml(metadata.exact || preserveMeasuredTitle ? metadata.title : fitSeoTitle(metadata.title));
+  const description = escapeHtml(metadata.exact ? metadata.description : fitSeoDescription(metadata.description));
   const canonicalTag = `<link rel="canonical" href="${canonical}">`;
   const metaTags = [
     `<meta name="description" content="${description}">`,
@@ -441,7 +442,11 @@ const main = async () => {
     for (const { route, error } of familyPages.failures) console.warn(`   ${route}: ${error}`);
   }
   for (const route of routes) {
-    const metadata = await getMetadata(route, context);
+    let metadata = await getMetadata(route, context);
+    const rendered = familyPages.get(route);
+    if (rendered?.title && rendered?.description) {
+      metadata = { ...metadata, title: rendered.title, description: rendered.description, exact: true };
+    }
     let html = markHelmetManagedTags(replaceNoscript(
       upsertHead(route === "/next-step"
         ? template.replace(/<link\b[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>/g, "")

@@ -21,7 +21,7 @@ const VancouverWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Vancouver, Washington | Freedom Interventions"
+        title="Vancouver, WA Drug & Alcohol Interventionist"
         description="Vancouver WA families facing addiction get expert intervention support from Matt Brown. Serving Clark County. Free consultation. (458) 298-8000."
         keywords="Vancouver WA addiction intervention, Clark County drug intervention, Vancouver Washington intervention services, Portland fentanyl spillover Vancouver, addiction help Vancouver WA, Clark County intervention"
         canonical="https://freedominterventions.com/vancouver-washington"

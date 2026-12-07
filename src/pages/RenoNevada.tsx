@@ -21,7 +21,7 @@ const RenoNevada = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Reno, Nevada | Freedom Interventions"
+        title="Reno, NV Drug & Alcohol Interventionist"
         description="Reno families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Washoe County. Free consultation. (458) 298-8000."
         keywords="Reno addiction intervention, Washoe County drug intervention, Reno family intervention, gambling alcohol meth addiction Reno NV, intervention services Reno Nevada"
         canonical="https://freedominterventions.com/reno-nevada"

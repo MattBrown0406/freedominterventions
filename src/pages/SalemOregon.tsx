@@ -21,7 +21,7 @@ const SalemOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Salem, Oregon | Freedom Interventions"
+        title="Salem, OR Drug & Alcohol Interventionist"
         description="Salem families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Marion County. Free consultation. (458) 298-8000."
         keywords="Salem Oregon addiction intervention, drug intervention Salem OR, alcohol intervention Salem, family intervention Salem Oregon, Marion County interventionist, meth intervention Salem, fentanyl crisis Salem Oregon, professional intervention Salem"
         canonical="https://freedominterventions.com/salem-oregon"

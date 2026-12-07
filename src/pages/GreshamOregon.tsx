@@ -21,7 +21,7 @@ const GreshamOregon = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Gresham, Oregon | Freedom Interventions"
+        title="Gresham, OR Drug & Alcohol Interventionist"
         description="Gresham families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Multnomah County. Free consultation. (458) 298-8000."
         keywords="Gresham Oregon addiction intervention, drug intervention Gresham OR, alcohol intervention Gresham, family intervention Gresham Oregon, Multnomah County interventionist, east Portland addiction help, overdose crisis Gresham, professional intervention Gresham"
         canonical="https://freedominterventions.com/gresham-oregon"

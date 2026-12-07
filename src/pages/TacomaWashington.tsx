@@ -21,7 +21,7 @@ const TacomaWashington = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Tacoma, Washington | Freedom Interventions"
+        title="Tacoma, WA Drug & Alcohol Interventionist"
         description="Tacoma families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Pierce County. Free consultation. (458) 298-8000."
         keywords="Tacoma addiction intervention, Pierce County drug intervention, Tacoma family intervention, fentanyl crisis Tacoma, meth intervention Tacoma, addiction help Tacoma WA"
         canonical="https://freedominterventions.com/tacoma-washington"

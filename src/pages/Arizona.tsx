@@ -64,8 +64,8 @@ const Arizona = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Arizona | Freedom Interventions"
-        description="Arizona families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Arizona prepare, intervene, and move loved ones toward treatment."
+        title="Arizona Interventionist for Drug & Alcohol Addiction"
+        description="Need an interventionist in Arizona? Matt Brown, CIP, helps families plan drug and alcohol interventions and treatment. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com/arizona"
         keywords="Arizona addiction intervention, Arizona interventionist, Phoenix drug intervention, family intervention Arizona, Tucson intervention services"
         geoRegion="US-AZ"

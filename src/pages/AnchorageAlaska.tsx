@@ -14,7 +14,7 @@ const AnchorageAlaska = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Anchorage Alaska Addiction Intervention Services | Freedom Interventions"
+        title="Anchorage, AK Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Anchorage, Alaska. Help your loved one find recovery from alcohol, opioid, and methamphetamine addiction. Free consultations available."
         canonical="https://freedominterventions.com/anchorage-alaska"
         keywords="Anchorage addiction intervention, Alaska drug intervention, Anchorage family intervention, alcohol addiction Alaska, addiction help Anchorage AK"

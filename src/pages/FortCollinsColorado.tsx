@@ -21,7 +21,7 @@ const FortCollinsColorado = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Fort Collins, Colorado | Freedom Interventions"
+        title="Fort Collins, CO Drug & Alcohol Interventionist"
         description="Fort Collins families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Larimer County. Free consultation. (458) 298-8000."
         keywords="Fort Collins addiction intervention, Larimer County drug intervention, Fort Collins family intervention, CSU college addiction, opioid crisis Fort Collins, alcohol addiction Fort Collins, intervention specialist Northern Colorado"
         canonical="https://freedominterventions.com/fort-collins-colorado"

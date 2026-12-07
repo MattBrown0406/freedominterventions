@@ -21,7 +21,7 @@ const ColoradoSpringsColorado = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Colorado Springs, Colorado | Freedom Interventions"
+        title="Colorado Springs, CO Drug & Alcohol Interventionist"
         description="Colorado Springs families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving El Paso County. Free consultation. (458) 298-8000."
         keywords="Colorado Springs addiction intervention, El Paso County drug intervention, Colorado Springs family intervention, veteran addiction Colorado Springs, PTSD alcohol addiction, opioid crisis Colorado Springs, intervention specialist Colorado Springs"
         canonical="https://freedominterventions.com/colorado-springs-colorado"
