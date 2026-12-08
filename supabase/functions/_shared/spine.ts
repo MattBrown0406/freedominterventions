@@ -4,6 +4,7 @@
 // a defense-in-depth measure.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { sendOutboxSoon } from "./spineSend.ts";
 
 export type SpineEventName =
   | "assessment_completed"
@@ -73,6 +74,8 @@ export async function enqueueSpineEvent(
       console.error("[spine] enqueue failed:", error.message);
       return false;
     }
+    // Send now rather than waiting for the scheduled job (see spineSend.ts).
+    await sendOutboxSoon(supabase);
     return true;
   } catch (err) {
     console.error("[spine] enqueue exception:", err instanceof Error ? err.message : err);
