@@ -14,7 +14,7 @@ const AustinTexas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Austin Texas Addiction Intervention Services | Freedom Interventions"
+        title="Austin, TX Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Austin, Texas. Help your loved one recover from fentanyl, opioids, alcohol, and stimulant addiction. Serving Travis County and Central Texas."
         canonical="https://freedominterventions.com/austin-texas"
         keywords="Austin addiction intervention, Texas drug intervention, Austin family intervention, fentanyl crisis Austin, addiction help Austin TX"

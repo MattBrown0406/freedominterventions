@@ -21,7 +21,7 @@ const NashvilleTennessee = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Nashville Tennessee Addiction Intervention Services | Freedom Interventions"
+        title="Nashville, TN Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Nashville, Tennessee. Help your loved one recover from opioid, alcohol, and methamphetamine addiction. Serving Davidson County and Middle Tennessee."
         keywords="Nashville addiction intervention, Tennessee drug intervention, Nashville family intervention, opioid crisis Nashville, fentanyl addiction Tennessee"
         canonical="https://freedominterventions.com/nashville-tennessee"

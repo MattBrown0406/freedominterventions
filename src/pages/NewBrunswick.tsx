@@ -63,8 +63,8 @@ const NewBrunswick = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in New Brunswick | Freedom Interventions"
-        description="New Brunswick families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across New Brunswick prepare, intervene, and move loved ones toward treatment."
+        title="New Brunswick Drug & Alcohol Interventionist"
+        description="Need an interventionist in New Brunswick? Matt Brown, CIP, helps families plan drug and alcohol interventions by phone, Zoom and in person. Free consultation."
         canonical="https://freedominterventions.com/new-brunswick"
         keywords="New Brunswick addiction intervention, New Brunswick interventionist, Moncton drug intervention, Saint John family intervention, New Brunswick alcohol intervention"
         geoRegion="CA-NB"

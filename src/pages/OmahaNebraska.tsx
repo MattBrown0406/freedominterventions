@@ -21,7 +21,7 @@ const OmahaNebraska = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Omaha Nebraska Addiction Intervention Services | Freedom Interventions"
+        title="Omaha, NE Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Omaha, Nebraska. Help your loved one find recovery from methamphetamine, fentanyl, and alcohol addiction. Free consultations available."
         keywords="Omaha addiction intervention, Nebraska drug intervention, Omaha family intervention, meth crisis Nebraska, addiction help Omaha NE"
         canonical="https://freedominterventions.com/omaha-nebraska"

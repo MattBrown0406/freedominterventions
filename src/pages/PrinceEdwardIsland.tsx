@@ -63,8 +63,8 @@ const PrinceEdwardIsland = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Prince Edward Island | Freedom Interventions"
-        description="Prince Edward Island families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Prince Edward Island prepare, intervene, and move loved ones toward treatment."
+        title="Prince Edward Island Drug & Alcohol Interventionist"
+        description="Need an interventionist in Prince Edward Island? Matt Brown, CIP, helps families plan drug and alcohol interventions by phone, Zoom and in person."
         canonical="https://freedominterventions.com/prince-edward-island"
         keywords="Prince Edward Island addiction intervention, PEI interventionist, Charlottetown drug intervention, Prince Edward Island family intervention, PEI alcohol intervention"
         geoRegion="CA-PE"

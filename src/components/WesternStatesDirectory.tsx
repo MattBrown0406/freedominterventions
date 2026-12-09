@@ -30,7 +30,9 @@ const WesternStatesDirectory = () => (
             {WESTERN_STATES.map((name) => {
               const state = usStates.find((item) => item.name === name);
               if (!state) return null;
-              const cities = usCities.filter((city) => city.state === name).slice(0, CITIES_PER_STATE);
+              // Pages added after the 2026-12-07 home release (addedIn) stay out until the
+              // home body cooldown ends on 2027-02-05 (docs/seo-change-log/).
+              const cities = usCities.filter((city) => city.state === name && !city.addedIn).slice(0, CITIES_PER_STATE);
               return (
                 <li key={state.slug}>
                   <Link to={`/${state.slug}`} className="font-semibold text-foreground hover:text-primary hover:underline underline-offset-4">

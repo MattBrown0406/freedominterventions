@@ -21,7 +21,7 @@ const OklahomaCityOklahoma = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Oklahoma City Addiction Intervention Services | Freedom Interventions"
+        title="Oklahoma City, OK Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Oklahoma City, Oklahoma. Help your loved one find recovery from methamphetamine, fentanyl, and prescription drug addiction. Free consultations available."
         keywords="Oklahoma City addiction intervention, Oklahoma drug intervention, OKC family intervention, meth crisis Oklahoma, addiction help Oklahoma City OK"
         canonical="https://freedominterventions.com/oklahoma-city-oklahoma"

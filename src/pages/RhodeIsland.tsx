@@ -63,7 +63,7 @@ const RhodeIsland = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Rhode Island | Freedom Interventions"
+        title="Rhode Island Interventionist for Drug & Alcohol Addiction"
         description="Rhode Island families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Rhode Island prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/rhode-island"
         keywords="Rhode Island addiction intervention, Rhode Island interventionist, Providence drug intervention, family intervention Rhode Island, Rhode Island intervention services"

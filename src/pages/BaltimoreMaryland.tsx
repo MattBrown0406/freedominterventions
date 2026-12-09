@@ -21,7 +21,7 @@ const BaltimoreMaryland = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Baltimore Maryland Addiction Intervention Services | Freedom Interventions"
+        title="Baltimore, MD Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Baltimore, Maryland. Help your loved one find recovery from heroin, fentanyl, and opioid addiction. Free consultations available."
         keywords="Baltimore addiction intervention, Maryland drug intervention, Baltimore family intervention, heroin crisis Baltimore, opioid addiction help Baltimore MD"
         canonical="https://freedominterventions.com/baltimore-maryland"

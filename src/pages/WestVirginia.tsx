@@ -63,7 +63,7 @@ const WestVirginia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="West Virginia Addiction Intervention Services | Freedom Interventions"
+        title="West Virginia Interventionist for Drug & Alcohol Addiction"
         description="West Virginia families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across West Virginia prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/west-virginia"
         keywords="West Virginia intervention, addiction help WV, interventionist Charleston, drug intervention West Virginia, family intervention WV"

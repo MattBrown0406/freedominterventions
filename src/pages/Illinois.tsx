@@ -63,7 +63,7 @@ const Illinois = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Illinois | Freedom Interventions"
+        title="Illinois Interventionist for Drug & Alcohol Addiction"
         description="Illinois families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Illinois prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/illinois"
         keywords="Illinois addiction intervention, Illinois interventionist, Chicago drug intervention, Illinois family intervention, fentanyl help Illinois"

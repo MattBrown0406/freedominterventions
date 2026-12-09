@@ -21,7 +21,7 @@ const ElPasoTexas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in El Paso, Texas | Freedom Interventions"
+        title="El Paso, TX Drug & Alcohol Interventionist"
         description="El Paso families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving El Paso County. Free consultation. (458) 298-8000."
         keywords="El Paso addiction intervention, El Paso County drug intervention, El Paso family intervention, border fentanyl El Paso, meth crisis El Paso TX, bilingual intervention Texas, intervention specialist El Paso"
         canonical="https://freedominterventions.com/el-paso-texas"

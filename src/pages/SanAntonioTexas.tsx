@@ -21,7 +21,7 @@ const SanAntonioTexas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in San Antonio, Texas | Freedom Interventions"
+        title="San Antonio, TX Drug & Alcohol Interventionist"
         description="San Antonio families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Bexar County. Free consultation. (458) 298-8000."
         keywords="San Antonio addiction intervention, Bexar County drug intervention, San Antonio family intervention, veteran addiction San Antonio, military addiction Texas, fentanyl San Antonio, meth crisis San Antonio TX, intervention specialist San Antonio"
         canonical="https://freedominterventions.com/san-antonio-texas"

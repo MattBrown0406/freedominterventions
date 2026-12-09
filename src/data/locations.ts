@@ -12,6 +12,15 @@ export interface CityData {
   state: string;
   stateAbbr: string;
   slug: string;
+  /** Month the page was added (YYYY-MM). The home-page directory skips these during its body cooldown. */
+  addedIn?: string;
+}
+
+export interface CanadianCityData {
+  name: string;
+  province: string;
+  provinceAbbr: string;
+  slug: string;
 }
 
 export interface ProvinceData {
@@ -155,6 +164,19 @@ export const usCities: CityData[] = [
   { name: "Miami", state: "Florida", stateAbbr: "FL", slug: "miami-florida" },
   { name: "Philadelphia", state: "Pennsylvania", stateAbbr: "PA", slug: "philadelphia-pennsylvania" },
   { name: "Baltimore", state: "Maryland", stateAbbr: "MD", slug: "baltimore-maryland" },
+  { name: "San Diego", state: "California", stateAbbr: "CA", slug: "san-diego-california", addedIn: "2026-12" },
+  { name: "Riverside", state: "California", stateAbbr: "CA", slug: "riverside-california", addedIn: "2026-12" },
+  { name: "Fresno", state: "California", stateAbbr: "CA", slug: "fresno-california", addedIn: "2026-12" },
+  { name: "Palm Springs", state: "California", stateAbbr: "CA", slug: "palm-springs-california", addedIn: "2026-12" },
+  { name: "Billings", state: "Montana", stateAbbr: "MT", slug: "billings-montana", addedIn: "2026-12" },
+  { name: "Missoula", state: "Montana", stateAbbr: "MT", slug: "missoula-montana", addedIn: "2026-12" },
+  { name: "Cheyenne", state: "Wyoming", stateAbbr: "WY", slug: "cheyenne-wyoming", addedIn: "2026-12" },
+  { name: "New York City", state: "New York", stateAbbr: "NY", slug: "new-york-city-new-york", addedIn: "2026-12" },
+  { name: "Atlanta", state: "Georgia", stateAbbr: "GA", slug: "atlanta-georgia", addedIn: "2026-12" },
+  { name: "Boston", state: "Massachusetts", stateAbbr: "MA", slug: "boston-massachusetts", addedIn: "2026-12" },
+  { name: "Charlotte", state: "North Carolina", stateAbbr: "NC", slug: "charlotte-north-carolina", addedIn: "2026-12" },
+  { name: "Tampa", state: "Florida", stateAbbr: "FL", slug: "tampa-florida", addedIn: "2026-12" },
+  { name: "St. Louis", state: "Missouri", stateAbbr: "MO", slug: "st-louis-missouri", addedIn: "2026-12" },
 ];
 
 export const canadianProvinces: ProvinceData[] = [
@@ -170,6 +192,20 @@ export const canadianProvinces: ProvinceData[] = [
   { name: "Newfoundland and Labrador", slug: "newfoundland-labrador", abbreviation: "NL" },
 ];
 
+export const canadianCities: CanadianCityData[] = [
+  { name: "Vancouver", province: "British Columbia", provinceAbbr: "BC", slug: "vancouver-british-columbia" },
+  { name: "Victoria", province: "British Columbia", provinceAbbr: "BC", slug: "victoria-british-columbia" },
+  { name: "Kelowna", province: "British Columbia", provinceAbbr: "BC", slug: "kelowna-british-columbia" },
+  { name: "Calgary", province: "Alberta", provinceAbbr: "AB", slug: "calgary-alberta" },
+  { name: "Edmonton", province: "Alberta", provinceAbbr: "AB", slug: "edmonton-alberta" },
+  { name: "Saskatoon", province: "Saskatchewan", provinceAbbr: "SK", slug: "saskatoon-saskatchewan" },
+  { name: "Regina", province: "Saskatchewan", provinceAbbr: "SK", slug: "regina-saskatchewan" },
+  { name: "Winnipeg", province: "Manitoba", provinceAbbr: "MB", slug: "winnipeg-manitoba" },
+];
+
+export const getCitiesByProvince = (provinceName: string): CanadianCityData[] =>
+  canadianCities.filter(city => city.province === provinceName);
+
 // Helper functions
 export const getStatesByRegion = (region: string): StateData[] => {
   return usStates.filter(state => state.region === region);
@@ -184,6 +220,7 @@ export const getAllLocationsCount = () => {
     states: usStates.length,
     cities: usCities.length,
     provinces: canadianProvinces.length,
-    total: usStates.length + usCities.length + canadianProvinces.length,
+    canadianCities: canadianCities.length,
+    total: usStates.length + usCities.length + canadianProvinces.length + canadianCities.length,
   };
 };

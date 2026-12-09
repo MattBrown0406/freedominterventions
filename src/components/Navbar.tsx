@@ -8,6 +8,9 @@ import { Link } from "react-router-dom";
 
 const servicesLinks = [
   { name: "Family Intervention", href: "/family-intervention" },
+  { name: "Alcohol Intervention", href: "/alcohol-intervention" },
+  { name: "Drug Intervention", href: "/drug-intervention" },
+  { name: "Family Support", href: "/family-addiction-support" },
   { name: "Crisis Support", href: "/crisis-support" },
   { name: "Treatment Planning", href: "/treatment-planning" },
   { name: "Aftercare Guidance", href: "/aftercare-guidance" },

@@ -193,6 +193,31 @@ const NovaScotia = lazy(() => import("./pages/NovaScotia"));
 const NewBrunswick = lazy(() => import("./pages/NewBrunswick"));
 const NewfoundlandLabrador = lazy(() => import("./pages/NewfoundlandLabrador"));
 const PrinceEdwardIsland = lazy(() => import("./pages/PrinceEdwardIsland"));
+// Topic hubs and city pages added 2026-12 (data-driven templates)
+const AlcoholIntervention = lazy(() => import("./pages/AlcoholIntervention"));
+const DrugIntervention = lazy(() => import("./pages/DrugIntervention"));
+const FamilyAddictionSupport = lazy(() => import("./pages/FamilyAddictionSupport"));
+const SanDiegoCalifornia = lazy(() => import("./pages/SanDiegoCalifornia"));
+const RiversideCalifornia = lazy(() => import("./pages/RiversideCalifornia"));
+const FresnoCalifornia = lazy(() => import("./pages/FresnoCalifornia"));
+const PalmSpringsCalifornia = lazy(() => import("./pages/PalmSpringsCalifornia"));
+const BillingsMontana = lazy(() => import("./pages/BillingsMontana"));
+const MissoulaMontana = lazy(() => import("./pages/MissoulaMontana"));
+const CheyenneWyoming = lazy(() => import("./pages/CheyenneWyoming"));
+const NewYorkCityNewYork = lazy(() => import("./pages/NewYorkCityNewYork"));
+const AtlantaGeorgia = lazy(() => import("./pages/AtlantaGeorgia"));
+const BostonMassachusetts = lazy(() => import("./pages/BostonMassachusetts"));
+const CharlotteNorthCarolina = lazy(() => import("./pages/CharlotteNorthCarolina"));
+const TampaFlorida = lazy(() => import("./pages/TampaFlorida"));
+const StLouisMissouri = lazy(() => import("./pages/StLouisMissouri"));
+const VancouverBritishColumbia = lazy(() => import("./pages/VancouverBritishColumbia"));
+const VictoriaBritishColumbia = lazy(() => import("./pages/VictoriaBritishColumbia"));
+const KelownaBritishColumbia = lazy(() => import("./pages/KelownaBritishColumbia"));
+const CalgaryAlberta = lazy(() => import("./pages/CalgaryAlberta"));
+const EdmontonAlberta = lazy(() => import("./pages/EdmontonAlberta"));
+const SaskatoonSaskatchewan = lazy(() => import("./pages/SaskatoonSaskatchewan"));
+const ReginaSaskatchewan = lazy(() => import("./pages/ReginaSaskatchewan"));
+const WinnipegManitoba = lazy(() => import("./pages/WinnipegManitoba"));
 const ColoradoSpringsColorado = lazy(
   () => import("./pages/ColoradoSpringsColorado"),
 );
@@ -592,6 +617,32 @@ const routeElements = (
       path="/prince-edward-island"
       element={<PrinceEdwardIsland />}
     />
+
+    {/* Topic hubs and city pages added 2026-12 */}
+    <Route path="/alcohol-intervention" element={<AlcoholIntervention />} />
+    <Route path="/drug-intervention" element={<DrugIntervention />} />
+    <Route path="/family-addiction-support" element={<FamilyAddictionSupport />} />
+    <Route path="/san-diego-california" element={<SanDiegoCalifornia />} />
+    <Route path="/riverside-california" element={<RiversideCalifornia />} />
+    <Route path="/fresno-california" element={<FresnoCalifornia />} />
+    <Route path="/palm-springs-california" element={<PalmSpringsCalifornia />} />
+    <Route path="/billings-montana" element={<BillingsMontana />} />
+    <Route path="/missoula-montana" element={<MissoulaMontana />} />
+    <Route path="/cheyenne-wyoming" element={<CheyenneWyoming />} />
+    <Route path="/new-york-city-new-york" element={<NewYorkCityNewYork />} />
+    <Route path="/atlanta-georgia" element={<AtlantaGeorgia />} />
+    <Route path="/boston-massachusetts" element={<BostonMassachusetts />} />
+    <Route path="/charlotte-north-carolina" element={<CharlotteNorthCarolina />} />
+    <Route path="/tampa-florida" element={<TampaFlorida />} />
+    <Route path="/st-louis-missouri" element={<StLouisMissouri />} />
+    <Route path="/vancouver-british-columbia" element={<VancouverBritishColumbia />} />
+    <Route path="/victoria-british-columbia" element={<VictoriaBritishColumbia />} />
+    <Route path="/kelowna-british-columbia" element={<KelownaBritishColumbia />} />
+    <Route path="/calgary-alberta" element={<CalgaryAlberta />} />
+    <Route path="/edmonton-alberta" element={<EdmontonAlberta />} />
+    <Route path="/saskatoon-saskatchewan" element={<SaskatoonSaskatchewan />} />
+    <Route path="/regina-saskatchewan" element={<ReginaSaskatchewan />} />
+    <Route path="/winnipeg-manitoba" element={<WinnipegManitoba />} />
 
     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
     <Route path="/404" element={<NotFound />} />

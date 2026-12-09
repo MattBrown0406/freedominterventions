@@ -63,7 +63,7 @@ const Oklahoma = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Oklahoma | Freedom Interventions"
+        title="Oklahoma Interventionist for Drug & Alcohol Addiction"
         description="Oklahoma families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Oklahoma prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/oklahoma"
         keywords="Oklahoma addiction intervention, Oklahoma interventionist, Oklahoma City drug intervention, Tulsa family intervention, Oklahoma alcohol intervention"

@@ -63,8 +63,8 @@ const NewfoundlandLabrador = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Newfoundland and Labrador | Freedom Interventions"
-        description="Newfoundland and Labrador families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Newfoundland and Labrador prepare, intervene, and move loved ones toward treatment."
+        title="Newfoundland and Labrador Drug & Alcohol Interventionist"
+        description="Need an interventionist in Newfoundland and Labrador? Matt Brown, CIP, helps families plan drug and alcohol interventions by phone, Zoom and in person."
         canonical="https://freedominterventions.com/newfoundland-labrador"
         keywords="Newfoundland addiction intervention, Labrador interventionist, St Johns drug intervention, Newfoundland family intervention, Newfoundland alcohol intervention"
         geoRegion="CA-NL"

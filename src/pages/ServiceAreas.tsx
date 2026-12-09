@@ -12,6 +12,7 @@ import {
   usStates,
   usCities,
   canadianProvinces,
+  canadianCities,
   usRegions,
   getStatesByRegion,
   getCitiesByState,
@@ -43,7 +44,12 @@ const ServiceAreas = () => {
     province.name.toLowerCase().includes(normalizedQuery)
   );
 
-  const hasResults = filteredStates.length > 0 || filteredCities.length > 0 || filteredProvinces.length > 0;
+  const filteredCanadianCities = canadianCities.filter(city =>
+    city.name.toLowerCase().includes(normalizedQuery) ||
+    city.province.toLowerCase().includes(normalizedQuery)
+  );
+
+  const hasResults = filteredStates.length > 0 || filteredCities.length > 0 || filteredProvinces.length > 0 || filteredCanadianCities.length > 0;
 
   // Generate item list for schema
   const allLocations = [
@@ -58,6 +64,10 @@ const ServiceAreas = () => {
     ...canadianProvinces.map(province => ({
       name: `${province.name} Intervention Services`,
       url: `https://freedominterventions.com/${province.slug}`,
+    })),
+    ...canadianCities.map(city => ({
+      name: `${city.name}, ${city.provinceAbbr} Intervention Services`,
+      url: `https://freedominterventions.com/${city.slug}`,
     })),
   ];
 
@@ -241,7 +251,7 @@ const ServiceAreas = () => {
               </div>
 
               {/* Canada Section */}
-              {(searchQuery ? filteredProvinces.length > 0 : true) && (
+              {(searchQuery ? filteredProvinces.length > 0 || filteredCanadianCities.length > 0 : true) && (
                 <div>
                   <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-8 text-center">
                     Canada
@@ -260,6 +270,23 @@ const ServiceAreas = () => {
                         </Link>
                       ))}
                     </div>
+                    {(searchQuery ? filteredCanadianCities : canadianCities).length > 0 && (
+                      <>
+                        <h3 className="mt-6 mb-3 text-lg font-semibold text-foreground">Western Canada cities</h3>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                          {(searchQuery ? filteredCanadianCities : canadianCities).map(city => (
+                            <Link
+                              key={city.slug}
+                              to={`/${city.slug}`}
+                              className="flex items-center gap-2 p-3 rounded-lg hover:bg-accent transition-colors"
+                            >
+                              <MapPin className="w-4 h-4 text-primary flex-shrink-0" />
+                              <span className="font-medium text-foreground">{city.name}, {city.provinceAbbr}</span>
+                            </Link>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               )}

@@ -21,7 +21,7 @@ const TopekaKansas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Topeka, Kansas | Freedom Interventions"
+        title="Topeka, KS Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Topeka, KS. Matt Brown helps Shawnee County families navigate meth, fentanyl, and co-occurring addiction crises. Free consultation. Call (458) 298-8000."
         keywords="Topeka addiction intervention, Topeka Kansas interventionist, Shawnee County drug intervention, meth intervention Topeka, fentanyl Topeka Kansas, co-occurring disorder intervention Topeka"
         canonical="https://freedominterventions.com/topeka-kansas"

@@ -63,7 +63,7 @@ const Vermont = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Vermont | Freedom Interventions"
+        title="Vermont Interventionist for Drug & Alcohol Addiction"
         description="Vermont families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Vermont prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/vermont"
         keywords="Vermont addiction intervention, Vermont interventionist, Burlington drug intervention, family intervention Vermont, Vermont intervention services"

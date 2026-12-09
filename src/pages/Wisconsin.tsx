@@ -63,7 +63,7 @@ const Wisconsin = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Wisconsin | Freedom Interventions"
+        title="Wisconsin Interventionist for Drug & Alcohol Addiction"
         description="Wisconsin families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Wisconsin prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/wisconsin"
         keywords="Wisconsin addiction intervention, Wisconsin interventionist, Milwaukee drug intervention, Madison intervention services, family intervention Wisconsin"

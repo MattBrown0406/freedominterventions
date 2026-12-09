@@ -63,8 +63,8 @@ const BritishColumbia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in British Columbia | Freedom Interventions"
-        description="British Columbia families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across British Columbia prepare, intervene, and move loved ones toward treatment."
+        title="British Columbia Drug & Alcohol Interventionist"
+        description="Need an interventionist in British Columbia? Matt Brown, CIP, helps Vancouver, Victoria and Kelowna families plan drug and alcohol interventions and treatment."
         canonical="https://freedominterventions.com/british-columbia"
         keywords="British Columbia addiction intervention, BC interventionist, Vancouver drug intervention, Victoria family intervention, British Columbia alcohol intervention"
         geoRegion="CA-BC"

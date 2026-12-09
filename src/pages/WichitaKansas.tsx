@@ -21,7 +21,7 @@ const WichitaKansas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Wichita, Kansas | Freedom Interventions"
+        title="Wichita, KS Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Wichita, KS. Matt Brown, certified interventionist with 20+ years experience, helps Sedgwick County families navigate meth and fentanyl addiction. Free consultation. Call (458) 298-8000."
         keywords="Wichita addiction intervention, Wichita Kansas interventionist, drug intervention Wichita KS, Sedgwick County addiction help, meth intervention Wichita, fentanyl Wichita Kansas"
         canonical="https://freedominterventions.com/wichita-kansas"

@@ -63,7 +63,7 @@ const Tennessee = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Tennessee Addiction Intervention Services | Freedom Interventions"
+        title="Tennessee Interventionist for Drug & Alcohol Addiction"
         description="Tennessee families dealing with addiction need a clear plan, not more panic. Matt Brown helps families across Tennessee prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/tennessee"
         keywords="Tennessee intervention, addiction help TN, interventionist Nashville, drug intervention Memphis, Knoxville family intervention"

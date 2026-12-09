@@ -63,8 +63,8 @@ const Alberta = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Alberta | Freedom Interventions"
-        description="Alberta families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Alberta prepare, intervene, and move loved ones toward treatment."
+        title="Alberta Drug & Alcohol Interventionist"
+        description="Need an interventionist in Alberta? Matt Brown, CIP, helps Calgary and Edmonton families plan drug and alcohol interventions and treatment. Free consultation."
         canonical="https://freedominterventions.com/alberta"
         keywords="Alberta addiction intervention, Alberta interventionist, Calgary drug intervention, Edmonton family intervention, Alberta alcohol intervention"
         geoRegion="CA-AB"

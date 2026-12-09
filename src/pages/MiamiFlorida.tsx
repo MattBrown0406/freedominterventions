@@ -21,7 +21,7 @@ const MiamiFlorida = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Miami Florida Addiction Intervention Services | Freedom Interventions"
+        title="Miami, FL Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Miami, Florida. Help your loved one recover from cocaine, fentanyl, and alcohol addiction. Serving Miami-Dade County and South Florida."
         keywords="Miami addiction intervention, Florida drug intervention, Miami family intervention, cocaine addiction Miami, fentanyl crisis South Florida"
         canonical="https://freedominterventions.com/miami-florida"

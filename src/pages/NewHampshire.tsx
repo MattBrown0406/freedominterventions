@@ -63,7 +63,7 @@ const NewHampshire = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in New Hampshire | Freedom Interventions"
+        title="New Hampshire Interventionist for Drug & Alcohol Addiction"
         description="New Hampshire families dealing with addiction need a clear plan, not more fear and guesswork. Matt Brown helps families across New Hampshire prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/new-hampshire"
         keywords="New Hampshire addiction intervention, New Hampshire interventionist, Manchester drug intervention, Nashua intervention services, family intervention New Hampshire"

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { MapPin, ArrowRight } from "lucide-react";
-import { usStates, usCities, canadianProvinces, getCitiesByState } from "@/data/locations";
+import { usStates, usCities, canadianProvinces, getCitiesByState, getCitiesByProvince } from "@/data/locations";
 
 interface LocationLinksProps {
   currentLocation: string;
@@ -81,22 +81,26 @@ const LocationLinks = ({ currentLocation, locationType, parentState: parentState
   const parentState = parentStateProp
     ?? (locationType === "city" ? usCities.find(c => c.name === currentLocation)?.state : undefined);
 
-  // Get cities in this state (for state pages)
-  const citiesInState = locationType === "state" ? getCitiesByState(currentLocation) : [];
+  const parentProvince = parentState ? canadianProvinces.find(p => p.name === parentState) : undefined;
+
+  // Get cities in this state or province (for state and province pages)
+  const citiesInState: { name: string; slug: string }[] = locationType === "state"
+    ? getCitiesByState(currentLocation)
+    : locationType === "province" ? getCitiesByProvince(currentLocation) : [];
   
   // Get neighboring states/provinces
-  const neighbors = locationType === "province" 
-    ? (neighboringProvinces[currentLocation] || [])
+  const neighbors = locationType === "province" || parentProvince
+    ? (neighboringProvinces[locationType === "province" ? currentLocation : parentProvince!.name] || [])
     : (neighboringStates[currentLocation] || neighboringStates[parentState || ""] || []);
   
   // Get parent state info for city pages
-  const parentStateData = parentState 
-    ? usStates.find(s => s.name === parentState)
+  const parentStateData = parentState
+    ? usStates.find(s => s.name === parentState) ?? parentProvince ?? null
     : null;
   
   // Get nearby cities for city pages (other cities in same state)
-  const nearbyCities = locationType === "city" && parentState
-    ? getCitiesByState(parentState).filter(c => c.name !== currentLocation)
+  const nearbyCities: { name: string; slug: string }[] = locationType === "city" && parentState
+    ? (parentProvince ? getCitiesByProvince(parentState) : getCitiesByState(parentState)).filter(c => c.name !== currentLocation)
     : [];
 
   // Get neighboring state data
@@ -121,7 +125,7 @@ const LocationLinks = ({ currentLocation, locationType, parentState: parentState
 
           <div className="grid gap-8 md:grid-cols-2">
             {/* For State Pages: Cities in this state */}
-            {locationType === "state" && citiesInState.length > 0 && (
+            {(locationType === "state" || locationType === "province") && citiesInState.length > 0 && (
               <div>
                 <h3 className="text-lg font-semibold text-foreground mb-4">
                   Cities in {currentLocation}
@@ -145,7 +149,7 @@ const LocationLinks = ({ currentLocation, locationType, parentState: parentState
             {locationType === "city" && parentStateData && (
               <div>
                 <h3 className="text-lg font-semibold text-foreground mb-4">
-                  Statewide Services
+                  {parentProvince ? "Province-wide Services" : "Statewide Services"}
                 </h3>
                 <Link
                   to={`/${parentStateData.slug}`}
@@ -183,7 +187,7 @@ const LocationLinks = ({ currentLocation, locationType, parentState: parentState
             {neighboringStateData.length > 0 && (
               <div className={locationType === "city" && nearbyCities.length > 0 ? "md:col-span-2" : ""}>
                 <h3 className="text-lg font-semibold text-foreground mb-4">
-                  {locationType === "province" ? "Neighboring Provinces" : "Neighboring States"}
+                  {locationType === "province" || parentProvince ? "Neighboring Provinces" : "Neighboring States"}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {neighboringStateData.map(location => (

@@ -64,7 +64,7 @@ const Texas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Texas | Freedom Interventions"
+        title="Texas Interventionist for Drug & Alcohol Addiction"
         description="Texas families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Texas prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/texas"
         keywords="Texas addiction intervention, Texas interventionist, Dallas drug intervention, Houston intervention services, family intervention Texas"

@@ -63,8 +63,8 @@ const Manitoba = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Manitoba | Freedom Interventions"
-        description="Manitoba families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Manitoba prepare, intervene, and move loved ones toward treatment."
+        title="Manitoba Drug & Alcohol Interventionist"
+        description="Need an interventionist in Manitoba? Matt Brown, CIP, helps Winnipeg and Manitoba families plan drug and alcohol interventions and treatment. Free consultation."
         canonical="https://freedominterventions.com/manitoba"
         keywords="Manitoba addiction intervention, Manitoba interventionist, Winnipeg drug intervention, Manitoba family intervention, Manitoba alcohol intervention"
         geoRegion="CA-MB"

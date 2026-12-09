@@ -63,7 +63,7 @@ const Missouri = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Missouri | Freedom Interventions"
+        title="Missouri Interventionist for Drug & Alcohol Addiction"
         description="Missouri families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Missouri prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/missouri"
         keywords="Missouri addiction intervention, Missouri interventionist, St. Louis drug intervention, Kansas City family intervention, Missouri alcohol intervention"

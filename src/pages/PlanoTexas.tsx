@@ -21,7 +21,7 @@ const PlanoTexas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Plano, Texas | Freedom Interventions"
+        title="Plano, TX Drug & Alcohol Interventionist"
         description="Plano families facing addiction get expert intervention support from Matt Brown, certified professional with 20+ years experience. Serving Collin County. Free consultation. (458) 298-8000."
         keywords="Plano addiction intervention, Collin County drug intervention, Plano family intervention, affluent addiction Texas, prescription opioid Plano, teen drug crisis Plano TX, high-functioning addiction DFW, intervention specialist Plano"
         canonical="https://freedominterventions.com/plano-texas"

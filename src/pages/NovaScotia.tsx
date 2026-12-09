@@ -63,8 +63,8 @@ const NovaScotia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Nova Scotia | Freedom Interventions"
-        description="Nova Scotia families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Nova Scotia prepare, intervene, and move loved ones toward treatment."
+        title="Nova Scotia Drug & Alcohol Interventionist"
+        description="Need an interventionist in Nova Scotia? Matt Brown, CIP, helps families plan drug and alcohol interventions by phone, Zoom and in person. Free consultation."
         canonical="https://freedominterventions.com/nova-scotia"
         keywords="Nova Scotia addiction intervention, Nova Scotia interventionist, Halifax drug intervention, Nova Scotia family intervention, Nova Scotia alcohol intervention"
         geoRegion="CA-NS"

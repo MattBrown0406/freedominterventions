@@ -63,7 +63,7 @@ const SouthCarolina = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="South Carolina Addiction Intervention Services | Freedom Interventions"
+        title="South Carolina Interventionist for Drug & Alcohol Addiction"
         description="South Carolina families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across South Carolina prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/south-carolina"
         keywords="South Carolina intervention, addiction help SC, interventionist Charleston, drug intervention Columbia, Greenville family intervention"

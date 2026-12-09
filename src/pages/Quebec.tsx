@@ -63,8 +63,8 @@ const Quebec = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Quebec | Freedom Interventions"
-        description="Quebec families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Quebec prepare, intervene, and move loved ones toward treatment."
+        title="Quebec Drug & Alcohol Interventionist"
+        description="Need an interventionist in Quebec? Matt Brown, CIP, helps families plan drug and alcohol interventions by phone, Zoom and in person. Free consultation."
         canonical="https://freedominterventions.com/quebec"
         keywords="Quebec addiction intervention, Quebec interventionist, Montreal drug intervention, Quebec City family intervention, bilingual intervention Quebec"
         geoRegion="CA-QC"

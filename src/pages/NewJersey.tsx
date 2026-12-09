@@ -63,7 +63,7 @@ const NewJersey = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in New Jersey | Freedom Interventions"
+        title="New Jersey Interventionist for Drug & Alcohol Addiction"
         description="New Jersey families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across New Jersey prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/new-jersey"
         keywords="New Jersey addiction intervention, New Jersey interventionist, Newark drug intervention, Jersey City intervention services, family intervention New Jersey"

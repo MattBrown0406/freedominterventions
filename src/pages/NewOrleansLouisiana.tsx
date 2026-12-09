@@ -21,7 +21,7 @@ const NewOrleansLouisiana = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="New Orleans Louisiana Addiction Intervention Services | Freedom Interventions"
+        title="New Orleans, LA Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in New Orleans, Louisiana. Help your loved one recover from heroin, fentanyl, and alcohol addiction. Serving Orleans Parish and surrounding areas."
         keywords="New Orleans addiction intervention, Louisiana drug intervention, NOLA family intervention, fentanyl crisis New Orleans, heroin addiction Louisiana"
         canonical="https://freedominterventions.com/new-orleans-louisiana"

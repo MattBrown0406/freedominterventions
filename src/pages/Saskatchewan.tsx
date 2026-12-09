@@ -63,8 +63,8 @@ const Saskatchewan = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Saskatchewan | Freedom Interventions"
-        description="Saskatchewan families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Saskatchewan prepare, intervene, and move loved ones toward treatment."
+        title="Saskatchewan Drug & Alcohol Interventionist"
+        description="Need an interventionist in Saskatchewan? Matt Brown, CIP, helps Saskatoon and Regina families plan drug and alcohol interventions. Free consultation."
         canonical="https://freedominterventions.com/saskatchewan"
         keywords="Saskatchewan addiction intervention, Saskatchewan interventionist, Regina drug intervention, Saskatoon family intervention, Saskatchewan alcohol intervention"
         geoRegion="CA-SK"

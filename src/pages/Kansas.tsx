@@ -63,7 +63,7 @@ const Kansas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Kansas | Freedom Interventions"
+        title="Kansas Interventionist for Drug & Alcohol Addiction"
         description="Kansas families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Kansas prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/kansas"
         keywords="Kansas addiction intervention, Kansas interventionist, Wichita drug intervention, Overland Park family intervention, Kansas alcohol intervention"

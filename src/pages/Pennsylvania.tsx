@@ -63,7 +63,7 @@ const Pennsylvania = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Pennsylvania | Freedom Interventions"
+        title="Pennsylvania Interventionist for Drug & Alcohol Addiction"
         description="Pennsylvania families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Pennsylvania prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/pennsylvania"
         keywords="Pennsylvania addiction intervention, Pennsylvania interventionist, Philadelphia drug intervention, Pittsburgh intervention services, family intervention Pennsylvania"

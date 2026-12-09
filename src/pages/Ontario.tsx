@@ -63,8 +63,8 @@ const Ontario = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Ontario | Freedom Interventions"
-        description="Ontario families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Ontario prepare, intervene, and move loved ones toward treatment."
+        title="Ontario Drug & Alcohol Interventionist"
+        description="Need an interventionist in Ontario? Matt Brown, CIP, helps families plan drug and alcohol interventions by phone, Zoom and in person. Free consultation."
         canonical="https://freedominterventions.com/ontario"
         keywords="Ontario addiction intervention, Ontario interventionist, Toronto drug intervention, Ottawa family intervention, Ontario alcohol intervention"
         geoRegion="CA-ON"

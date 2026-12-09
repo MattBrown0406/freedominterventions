@@ -21,7 +21,7 @@ const HoustonTexas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Houston Texas Addiction Intervention Services | Freedom Interventions"
+        title="Houston, TX Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Houston, Texas. Help your loved one recover from fentanyl, cocaine, and alcohol addiction. Serving Harris County and the Greater Houston area."
         keywords="Houston addiction intervention, Texas drug intervention, Houston family intervention, fentanyl crisis Houston, cocaine addiction Texas"
         canonical="https://freedominterventions.com/houston-texas"

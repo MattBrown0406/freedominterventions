@@ -21,7 +21,7 @@ const DetroitMichigan = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Detroit Michigan Addiction Intervention Services | Freedom Interventions"
+        title="Detroit, MI Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Detroit, Michigan. Help your loved one recover from fentanyl, heroin, and alcohol addiction. Serving Wayne County and Metro Detroit."
         keywords="Detroit addiction intervention, Michigan drug intervention, Detroit family intervention, fentanyl crisis Detroit, opioid addiction Michigan"
         canonical="https://freedominterventions.com/detroit-michigan"

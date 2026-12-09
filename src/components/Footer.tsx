@@ -9,6 +9,9 @@ const Footer = () => {
   const footerLinks = {
     services: [
       { name: "Family Intervention", href: "/family-intervention", isRoute: true },
+      { name: "Alcohol Intervention", href: "/alcohol-intervention", isRoute: true },
+      { name: "Drug Intervention", href: "/drug-intervention", isRoute: true },
+      { name: "Family Addiction Support", href: "/family-addiction-support", isRoute: true },
       { name: "Crisis Support", href: "/crisis-support", isRoute: true },
       { name: "Treatment Planning", href: "/treatment-planning", isRoute: true },
       { name: "Aftercare Guidance", href: "/aftercare-guidance", isRoute: true },

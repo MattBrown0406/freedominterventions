@@ -21,7 +21,7 @@ const PhiladelphiaPennsylvania = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Philadelphia Pennsylvania Addiction Intervention Services | Freedom Interventions"
+        title="Philadelphia, PA Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Philadelphia, Pennsylvania. Help your loved one find recovery from fentanyl, opioid, and drug addiction. Free consultations available."
         keywords="Philadelphia addiction intervention, Pennsylvania drug intervention, Philly family intervention, fentanyl crisis Philadelphia, Kensington addiction help"
         canonical="https://freedominterventions.com/philadelphia-pennsylvania"

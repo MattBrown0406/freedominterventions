@@ -21,7 +21,7 @@ const KnoxvilleTennessee = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Knoxville Tennessee Addiction Intervention Services | Freedom Interventions"
+        title="Knoxville, TN Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Knoxville, Tennessee. Help your loved one find recovery from opioid, fentanyl, and methamphetamine addiction. Free consultations available."
         keywords="Knoxville addiction intervention, Tennessee drug intervention, Knoxville family intervention, opioid crisis East Tennessee, addiction help Knoxville TN"
         canonical="https://freedominterventions.com/knoxville-tennessee"

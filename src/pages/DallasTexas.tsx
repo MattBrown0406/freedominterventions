@@ -21,7 +21,7 @@ const DallasTexas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Dallas Texas Addiction Intervention Services | Freedom Interventions"
+        title="Dallas, TX Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Dallas-Fort Worth, Texas. Help your loved one recover from fentanyl, opioids, alcohol, and methamphetamine addiction. Serving the DFW Metroplex."
         keywords="Dallas addiction intervention, DFW drug intervention, Dallas family intervention, fentanyl crisis Dallas, addiction help Dallas TX"
         canonical="https://freedominterventions.com/dallas-texas"

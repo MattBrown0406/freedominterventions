@@ -63,7 +63,7 @@ const Nebraska = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Nebraska | Freedom Interventions"
+        title="Nebraska Interventionist for Drug & Alcohol Addiction"
         description="Nebraska families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Nebraska prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/nebraska"
         keywords="Nebraska addiction intervention, Nebraska interventionist, Omaha drug intervention, Lincoln family intervention, Nebraska alcohol intervention"

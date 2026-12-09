@@ -21,7 +21,7 @@ const OverlandParkKansas = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Overland Park, Kansas | Freedom Interventions"
+        title="Overland Park, KS Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Overland Park, KS. Helping Johnson County families address high-functioning addiction, prescription opioids, alcohol, and teen drug issues. Free consultation. Call (458) 298-8000."
         keywords="Overland Park addiction intervention, Overland Park Kansas interventionist, Johnson County drug intervention, high-functioning addiction Overland Park, prescription opioid intervention Kansas, teen addiction help Overland Park"
         canonical="https://freedominterventions.com/overland-park-kansas"

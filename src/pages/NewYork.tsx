@@ -63,7 +63,7 @@ const NewYork = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in New York | Freedom Interventions"
+        title="New York Interventionist for Drug & Alcohol Addiction"
         description="New York families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across New York prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/new-york"
         keywords="New York addiction intervention, New York interventionist, NYC drug intervention, Long Island intervention services, family intervention New York"

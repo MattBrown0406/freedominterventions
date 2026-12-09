@@ -63,7 +63,7 @@ const Mississippi = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Mississippi | Freedom Interventions"
+        title="Mississippi Interventionist for Drug & Alcohol Addiction"
         description="Mississippi families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Mississippi prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/mississippi"
         keywords="Mississippi addiction intervention, Mississippi interventionist, Jackson drug intervention, Gulfport family intervention, Mississippi alcohol intervention"

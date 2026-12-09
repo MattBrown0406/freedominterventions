@@ -66,7 +66,7 @@ const Florida = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Addiction Intervention Services in Florida | Freedom Interventions"
+        title="Florida Interventionist for Drug & Alcohol Addiction"
         description="Florida families dealing with addiction need a clear plan, not more chaos. Matt Brown helps families across Florida prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/florida"
         keywords="Florida addiction intervention, Florida interventionist, Marchman Act, Baker Act, Miami drug intervention, Florida family intervention"

@@ -14,7 +14,7 @@ const ChicagoIllinois = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Chicago Illinois Addiction Intervention Services | Freedom Interventions"
+        title="Chicago, IL Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Chicago, Illinois. Help your loved one recover from heroin, fentanyl, and alcohol addiction. Serving Cook County and Chicagoland."
         canonical="https://freedominterventions.com/chicago-illinois"
         keywords="Chicago addiction intervention, Illinois drug intervention, Chicago family intervention, heroin crisis Chicago, fentanyl addiction Illinois"

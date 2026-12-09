@@ -14,7 +14,7 @@ const ColumbusOhio = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Columbus Ohio Addiction Intervention Services | Freedom Interventions"
+        title="Columbus, OH Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Columbus, Ohio. Help your loved one find recovery from fentanyl, opioid, and methamphetamine addiction. Free consultations available."
         canonical="https://freedominterventions.com/columbus-ohio"
         keywords="Columbus addiction intervention, Ohio drug intervention, Columbus family intervention, opioid crisis Ohio, fentanyl addiction help Columbus OH"

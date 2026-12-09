@@ -21,7 +21,7 @@ const IndianapolisIndiana = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Indianapolis Indiana Addiction Intervention Services | Freedom Interventions"
+        title="Indianapolis, IN Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Indianapolis, Indiana. Help your loved one recover from fentanyl, methamphetamine, and alcohol addiction. Serving Marion County and Central Indiana."
         keywords="Indianapolis addiction intervention, Indiana drug intervention, Indianapolis family intervention, fentanyl crisis Indianapolis, methamphetamine addiction Indiana"
         canonical="https://freedominterventions.com/indianapolis-indiana"

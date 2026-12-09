@@ -21,7 +21,7 @@ const KansasCityMissouri = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Kansas City Missouri Addiction Intervention Services | Freedom Interventions"
+        title="Kansas City, MO Drug & Alcohol Interventionist"
         description="Professional addiction intervention services in Kansas City, Missouri. Help your loved one recover from fentanyl, methamphetamine, and alcohol addiction. Serving the KC metro area."
         keywords="Kansas City addiction intervention, Missouri drug intervention, KC family intervention, fentanyl crisis Kansas City, methamphetamine addiction Missouri"
         canonical="https://freedominterventions.com/kansas-city-missouri"

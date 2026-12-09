@@ -63,7 +63,7 @@ const Virginia = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Virginia Addiction Intervention Services | Freedom Interventions"
+        title="Virginia Interventionist for Drug & Alcohol Addiction"
         description="Virginia families dealing with addiction need a clear plan, not more panic. Matt Brown helps families across Virginia prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/virginia"
         keywords="Virginia intervention, addiction help VA, interventionist Richmond, drug intervention Virginia Beach, Virginia family intervention"

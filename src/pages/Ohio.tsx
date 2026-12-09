@@ -63,7 +63,7 @@ const Ohio = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Ohio Addiction Intervention Services | Freedom Interventions"
+        title="Ohio Interventionist for Drug & Alcohol Addiction"
         description="Ohio families dealing with addiction need a clear plan, not more panic. Matt Brown helps families across Ohio prepare, intervene, and move loved ones toward treatment."
         canonical="https://freedominterventions.com/ohio"
         keywords="Ohio addiction intervention, Columbus intervention services, Cleveland drug intervention, Cincinnati family intervention, Ohio fentanyl crisis"
