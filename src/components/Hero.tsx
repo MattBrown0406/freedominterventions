@@ -52,7 +52,7 @@ const Hero = () => {
           {/* The eyebrow is part of the H1 so the page's main heading states what
               Matt does and where; the visual layout is unchanged. */}
           <h1 id="home-hero-title" className="fi-hero-heading">
-            <span className="fi-hero-eyebrow">Addiction interventionist · Oregon &amp; the western US</span>
+            <span className="fi-hero-eyebrow">Drug &amp; alcohol interventionist · Nationwide &amp; Canada</span>
             <span className="fi-hero-title">
               Your family is in crisis.
               <span>You don’t have to guess what comes next.</span>
