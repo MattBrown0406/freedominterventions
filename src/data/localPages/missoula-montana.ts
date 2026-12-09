@@ -9,7 +9,7 @@ const content: LocalPageContent = {
   country: "US",
   title: "Missoula, MT Drug & Alcohol Interventionist",
   description:
-    "Missoula interventionist Matt Brown helps families across western Montana, from the Bitterroot to Seeley Lake, plan a loving intervention. Free consultation.",
+    "Missoula interventionist Matt Brown helps western Montana families, from the Bitterroot to Seeley Lake, plan a loving intervention. Free consultation.",
   keywords:
     "Missoula interventionist, Missoula drug intervention, Missoula alcohol intervention, intervention for alcoholic Missoula, family addiction help Missoula, western Montana interventionist, Bitterroot interventionist, Hamilton Montana intervention",
   eyebrow: "Missoula, Montana",

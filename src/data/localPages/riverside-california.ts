@@ -9,7 +9,7 @@ const content: LocalPageContent = {
   country: "US",
   title: "Riverside & Inland Empire Drug & Alcohol Interventionist",
   description:
-    "Riverside and Inland Empire interventionist Matt Brown prepares families in Riverside and San Bernardino counties for a loving intervention. Free consultation.",
+    "Inland Empire interventionist Matt Brown prepares families in Riverside and San Bernardino counties for a calm, loving intervention. Free consultation.",
   keywords:
     "Riverside interventionist, Inland Empire interventionist, Riverside drug intervention, Riverside alcohol intervention, San Bernardino interventionist, intervention for alcoholic Riverside, family addiction help Riverside, family addiction help Inland Empire, intervencionista Riverside",
   eyebrow: "Riverside & the Inland Empire, California",

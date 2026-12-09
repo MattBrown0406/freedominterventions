@@ -9,7 +9,7 @@ const content: LocalPageContent = {
   country: "US",
   title: "Palm Springs, CA Drug & Alcohol Interventionist",
   description:
-    "Palm Springs interventionist Matt Brown helps Coachella Valley families, including seasonal residents, plan a calm, prepared intervention. Free consultation.",
+    "Palm Springs interventionist Matt Brown helps Coachella Valley families, including seasonal residents, plan a prepared intervention. Free consultation.",
   keywords:
     "Palm Springs interventionist, Palm Springs drug intervention, Palm Springs alcohol intervention, intervention for alcoholic Palm Springs, family addiction help Palm Springs, Coachella Valley interventionist, Palm Desert interventionist, intervention for elderly parent Palm Springs, intervencionista Palm Springs",
   eyebrow: "Palm Springs & the Coachella Valley, California",
