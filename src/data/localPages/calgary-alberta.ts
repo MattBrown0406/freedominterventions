@@ -23,7 +23,7 @@ const content: LocalPageContent = {
     paragraphs: [
       "Calgary's economy rises and falls with energy, and that shows up in the calls. Some loved ones are well-paid professionals or field workers who have always had the money to keep using without obvious consequences. Others lost work in a downturn and started drinking more during the empty months. In both cases families describe someone who seemed high-functioning until suddenly they were not: a missed flight, an impaired driving charge, a frightening night at home. A good income can hide a problem for years, but it rarely makes the problem smaller.",
       "The substances vary. Alcohol is often at the centre, sometimes paired with cocaine on weekends that have stretched into the week. Families also call about opioids, including fentanyl, about methamphetamine, and about young adults who started with pills and moved on to something stronger. Because street drugs are unpredictable, a family that suspects any opioid use should treat the situation as urgent, keep naloxone on hand and learn the signs of an overdose while they prepare.",
-      "Calgary families sometimes ask about Alberta's Compassionate Intervention Act. That is a government process, separate from and different from a voluntary family intervention, and families who want to understand it should get current information from Alberta Health Services or a lawyer. What Matt offers is a prepared family conversation, using an invitational or structured approach, that asks your loved one to accept help now, with treatment already arranged and the family's boundaries clear if the answer is no.",
+      "Calgary families sometimes ask about Alberta's Compassionate Intervention Act. That is a government process, separate from and different from a voluntary family intervention, and families who want to understand it should get current information from the Government of Alberta or a lawyer. What Matt offers is a prepared family conversation, using an invitational or structured approach, that asks your loved one to accept help now, with treatment already arranged and the family's boundaries clear if the answer is no.",
     ],
   },
   situations: [
@@ -69,7 +69,7 @@ const content: LocalPageContent = {
     {
       question: "Is a family intervention the same as Alberta's Compassionate Intervention Act?",
       answer:
-        "No. The Compassionate Intervention Act is a government process, separate from and different from a voluntary family intervention. Matt's work is the voluntary, family-led kind, and he cannot advise on the legislation; families who want to understand it should get current information from Alberta Health Services or a lawyer. A family intervention is a prepared conversation in which the people who love someone ask them to accept treatment that is already arranged.",
+        "No. The Compassionate Intervention Act is a government process, separate from and different from a voluntary family intervention. Matt's work is the voluntary, family-led kind, and he cannot advise on the legislation; families who want to understand it should get current information from the Government of Alberta or a lawyer. A family intervention is a prepared conversation in which the people who love someone ask them to accept treatment that is already arranged.",
     },
     {
       question: "Should we wait for a publicly funded bed in Alberta?",
