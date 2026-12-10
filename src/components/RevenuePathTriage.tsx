@@ -8,6 +8,7 @@ type RevenuePathTriageProps = {
   source: string;
   className?: string;
   compact?: boolean;
+  showEmergencyRouting?: boolean;
 };
 
 const paths = [
@@ -68,13 +69,23 @@ const paths = [
   },
 ];
 
-export default function RevenuePathTriage({ source, className = "", compact = false }: RevenuePathTriageProps) {
+export default function RevenuePathTriage({ source, className = "", compact = false, showEmergencyRouting = false }: RevenuePathTriageProps) {
   const trackChoice = (event: string) => {
     trackEvent("revenue_path_triage_click", {
       choice: event,
       source,
     });
   };
+  const displayedPaths = showEmergencyRouting
+    ? paths.map((path) => path.type === "phone" ? {
+        ...path,
+        label: "Time-sensitive, not an emergency",
+        price: "Phone support",
+        title: "Call Matt for treatment planning",
+        description: "Use this when a treatment opening may close soon or your family needs help deciding what to do next, and no one is in immediate danger.",
+        bestFor: "Time-sensitive treatment and intervention decisions.",
+      } : path)
+    : paths;
 
   return (
     <section className={`py-14 md:py-20 ${className}`}>
@@ -88,13 +99,22 @@ export default function RevenuePathTriage({ source, className = "", compact = fa
             <h2 className="font-serif text-3xl font-bold text-foreground md:text-4xl">
               What kind of help does your family need today?
             </h2>
+            {showEmergencyRouting && (
+              <div className="mt-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-foreground sm:p-5">
+                <h3 className="font-semibold">Possible overdose or immediate physical danger?</h3>
+                <a className="mt-1 inline-flex min-h-11 items-center font-bold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href="tel:911">Call 911 now (U.S. or Canada)</a>
+                <p className="text-sm leading-relaxed md:text-base">Do not wait for a callback.</p>
+              </div>
+            )}
             <p className="mt-3 text-muted-foreground md:text-lg">
-              You should not have to figure out the right level of help while you are scared. Start with the lowest level that can safely answer the question, and Matt will redirect you if a different level of help fits.
+              {showEmergencyRouting
+                ? "For non-emergency help, choose the option that best fits your family’s situation. Matt can point you to a different level of support if needed."
+                : "You should not have to figure out the right level of help while you are scared. Start with the lowest level that can safely answer the question, and Matt will redirect you if a different level of help fits."}
             </p>
           </div>
 
           <div className={`grid gap-4 ${compact ? "md:grid-cols-2 xl:grid-cols-5" : "md:grid-cols-2 xl:grid-cols-5"}`}>
-            {paths.map((path) => {
+            {displayedPaths.map((path) => {
               const Icon = path.icon;
               const content = (
                 <div className="flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/40">

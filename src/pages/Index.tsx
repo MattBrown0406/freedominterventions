@@ -92,7 +92,7 @@ const Index = () => {
         <HolidayCoachingBanner />
         <FamilyBridgeBanner />
         <EmpathySection />
-        <RevenuePathTriage source="homepage" className="bg-muted/20 border-y border-border" />
+        <RevenuePathTriage source="homepage" className="bg-muted/20 border-y border-border" showEmergencyRouting />
         <section className="py-16 md:py-24 bg-muted/30 border-y border-border/50">
           <div className="container px-6">
             <div className="max-w-6xl mx-auto space-y-10">
