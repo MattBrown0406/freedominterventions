@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,22 +18,31 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ArrowRight, BadgeDollarSign, CheckCircle2, Clock3, FileSignature, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeDollarSign, CheckCircle2, Clock3, FileSignature, Loader2, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { getFunnelAttribution } from "@/lib/funnelAttribution";
 import { useToast } from "@/hooks/use-toast";
 import {
+  buildInterventionAgreementText,
   formatUsdFromCents,
-  INTERVENTION_CONTRACT_TEXT,
   INTERVENTION_CONTRACT_VERSION,
+  MAX_CASE_NOTES_LENGTH,
   normalizeDiscountCode,
-  resolveDiscountCents,
   STANDARD_INTERVENTION_FEE_CENTS,
 } from "@/lib/contracts";
 import { generateContractPdf } from "@/utils/generateContractPdf";
 
-const MAX_NOTES_LENGTH = 1200;
+const MAX_NOTES_LENGTH = MAX_CASE_NOTES_LENGTH;
+const SUPPORT_PHONE_DISPLAY = "(458) 298-8000";
+const SUPPORT_PHONE_HREF = "tel:+14582988000";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GENERIC_ERROR = "Please try again. If this keeps happening, copy the browser console error and the exact step where it failed.";
+const CODE_NOT_APPLIED = `We couldn't apply that code. Check the code and the email address your agreement was sent to, or call ${SUPPORT_PHONE_DISPLAY}.`;
+const CODE_CHECK_FAILED = `We couldn't check your code just now. Check your connection and try again, or call ${SUPPORT_PHONE_DISPLAY}.`;
+// After Square sends the family back, its payment record can take a few seconds to appear.
+const PAYMENT_CHECK_ATTEMPTS = 6;
+const PAYMENT_CHECK_DELAY_MS = 3000;
 
 // supabase-js reports any non-2xx Edge Function response as a generic FunctionsHttpError;
 // surface the function's own { error } message instead.
@@ -66,46 +75,77 @@ const contractSchema = z.object({
 
 type ContractFormData = z.infer<typeof contractSchema>;
 
-const buildAgreementText = (data: ContractFormData, baseAmountCents: number, finalAmountCents: number, discountCents: number, normalizedDiscountCode: string) => {
-  const header = [
-    INTERVENTION_CONTRACT_TEXT,
-    "",
-    "--- CLIENT-SPECIFIC TERMS ---",
-    `Client Name: ${data.clientName}`,
-    `Client Email: ${data.clientEmail}`,
-    `Client Phone: ${data.clientPhone}`,
-    `Loved One Name: ${data.lovedOneName}`,
-    `Relationship to Loved One: ${data.relationship}`,
-    `Loved One Date of Birth: ${data.lovedOneDateOfBirth?.trim() || "Not provided"}`,
-    `Referral Source: ${data.referralSource?.trim() || "Not provided"}`,
-    `Base Intervention Fee: ${formatUsdFromCents(baseAmountCents)}`,
-    `Discount Code: ${normalizedDiscountCode || "None"}`,
-    `Discount Applied: ${formatUsdFromCents(discountCents)}`,
-    `Final Intervention Fee Due: ${formatUsdFromCents(finalAmountCents)}`,
-    `Signed By: ${data.signerName}`,
-    `Case Notes: ${data.notes?.trim() || "None"}`,
-  ];
+type Amounts = { baseAmountCents: number; discountCents: number; finalAmountCents: number };
 
-  return header.join("\n");
+const STANDARD_AMOUNTS: Amounts = {
+  baseAmountCents: STANDARD_INTERVENTION_FEE_CENTS,
+  discountCents: 0,
+  finalAmountCents: STANDARD_INTERVENTION_FEE_CENTS,
+};
+
+// The server's verdict on a private code, for one exact code + email combination.
+type CodeCheck = Amounts & {
+  code: string;
+  emailKey: string;
+  valid: boolean;
+  message: string | null;
+};
+
+type PaymentReturn = "verifying" | "paid" | "pending" | "inactive" | null;
+
+const buildAgreementText = (data: Partial<ContractFormData>, amounts: Amounts, discountCode: string) =>
+  buildInterventionAgreementText({
+    clientName: (data.clientName ?? "").trim(),
+    clientEmail: (data.clientEmail ?? "").trim().toLowerCase(),
+    clientPhone: (data.clientPhone ?? "").trim(),
+    lovedOneName: (data.lovedOneName ?? "").trim(),
+    relationship: (data.relationship ?? "").trim(),
+    lovedOneDateOfBirth: data.lovedOneDateOfBirth,
+    referralSource: data.referralSource,
+    baseAmountCents: amounts.baseAmountCents,
+    discountCode,
+    discountCents: amounts.discountCents,
+    finalAmountCents: amounts.finalAmountCents,
+    signerName: (data.signerName ?? "").trim(),
+    notes: data.notes,
+  });
+
+// Asks the server what a private code is worth for this email. Never guesses: a code that
+// cannot be confirmed is reported as not valid, so it can't quietly become the standard fee.
+const checkCode = async (code: string, emailKey: string): Promise<CodeCheck> => {
+  const failed = (message: string): CodeCheck => ({ ...STANDARD_AMOUNTS, code, emailKey, valid: false, message });
+  const { data, error } = await supabase.functions.invoke("contracts", {
+    body: {
+      action: "validate-discount-code",
+      contractType: "intervention",
+      discountCode: code,
+      clientEmail: emailKey || undefined,
+    },
+  });
+  if (error) return failed(await getFunctionErrorMessage(error, CODE_CHECK_FAILED));
+  if (!data?.success) return failed(CODE_CHECK_FAILED);
+  const valid = data.codeStatus ? data.codeStatus === "valid" : data.discountCode === code;
+  if (!valid) return failed(typeof data.codeMessage === "string" && data.codeMessage ? data.codeMessage : CODE_NOT_APPLIED);
+  return {
+    code,
+    emailKey,
+    valid: true,
+    message: null,
+    baseAmountCents: data.baseAmountCents,
+    discountCents: data.discountCents,
+    finalAmountCents: data.finalAmountCents,
+  };
 };
 
 const StartContract = () => {
   const { toast } = useToast();
   const [isLaunching, setIsLaunching] = useState(false);
-  const [submittedSummary, setSubmittedSummary] = useState<{
-    clientName: string;
-    lovedOneName: string;
-    finalAmountCents: number;
-    discountCode: string;
-  } | null>(null);
-  const [paymentComplete, setPaymentComplete] = useState(false);
-  const [discountQuote, setDiscountQuote] = useState<{
-    code: string;
-    email: string;
-    baseAmountCents: number;
-    discountCents: number;
-    finalAmountCents: number;
-  } | null>(null);
+  const [paymentReturn, setPaymentReturn] = useState<PaymentReturn>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("contract_status") === "success" && params.get("contract_id") ? "verifying" : null;
+  });
+  const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
+  const [codeCheck, setCodeCheck] = useState<CodeCheck | null>(null);
 
   const form = useForm<ContractFormData>({
     resolver: zodResolver(contractSchema),
@@ -124,86 +164,76 @@ const StartContract = () => {
     },
   });
 
-  const watchedDiscountCode = form.watch("discountCode") || "";
-  const watchedClientEmail = form.watch("clientEmail") || "";
-  const normalizedDiscountCode = normalizeDiscountCode(watchedDiscountCode);
-  const normalizedQuoteEmail = watchedClientEmail.trim().toLowerCase();
-  const localDiscountCents = useMemo(() => resolveDiscountCents(watchedDiscountCode), [watchedDiscountCode]);
-  const activeServerQuote = discountQuote?.code === normalizedDiscountCode && discountQuote.email === normalizedQuoteEmail;
-  const baseAmountCents = activeServerQuote ? discountQuote.baseAmountCents : STANDARD_INTERVENTION_FEE_CENTS;
-  const discountCents = activeServerQuote ? discountQuote.discountCents : localDiscountCents;
-  const finalAmountCents = activeServerQuote
-    ? discountQuote.finalAmountCents
-    : Math.max(STANDARD_INTERVENTION_FEE_CENTS - localDiscountCents, 0);
+  // Watch every field so the agreement the signer reads always shows what they have typed.
+  const values = form.watch();
+  const normalizedDiscountCode = normalizeDiscountCode(values.discountCode || "");
+  const typedEmail = (values.clientEmail || "").trim().toLowerCase();
+  // Only a complete email is sent with the code check; a half-typed one must not change the quote.
+  const emailKey = EMAIL_RE.test(typedEmail) ? typedEmail : "";
+  const codeEntered = normalizedDiscountCode !== "";
+  const activeCheck = codeCheck && codeCheck.code === normalizedDiscountCode && codeCheck.emailKey === emailKey ? codeCheck : null;
+  const codeChecking = codeEntered && !activeCheck;
+  const codeProblem = codeEntered && activeCheck && !activeCheck.valid ? activeCheck.message ?? CODE_NOT_APPLIED : null;
+  // The amount is known when there is no code (standard fee) or the server confirmed the code.
+  const amounts: Amounts | null = !codeEntered ? STANDARD_AMOUNTS : activeCheck?.valid ? activeCheck : null;
+  const hasPrivateAmount = Boolean(codeEntered && activeCheck?.valid);
 
   useEffect(() => {
     if (!normalizedDiscountCode) {
-      setDiscountQuote(null);
+      setCodeCheck(null);
       return;
     }
 
     let cancelled = false;
     const timeout = window.setTimeout(() => {
-      supabase.functions.invoke("contracts", {
-        body: {
-          action: "validate-discount-code",
-          contractType: "intervention",
-          discountCode: normalizedDiscountCode,
-          clientEmail: watchedClientEmail.trim() || undefined,
-        },
-      }).then(({ data, error }) => {
-        if (cancelled || error || !data?.success) return;
-        if (data.discountCode === normalizedDiscountCode) {
-          setDiscountQuote({
-            code: data.discountCode,
-            email: watchedClientEmail.trim().toLowerCase(),
-            baseAmountCents: data.baseAmountCents,
-            discountCents: data.discountCents,
-            finalAmountCents: data.finalAmountCents,
-          });
-        } else {
-          setDiscountQuote(null);
-        }
-      }).catch(() => {
-        if (!cancelled) setDiscountQuote(null);
-      });
+      checkCode(normalizedDiscountCode, emailKey)
+        .then((result) => {
+          if (!cancelled) setCodeCheck(result);
+        })
+        .catch(() => {
+          if (!cancelled) setCodeCheck({ ...STANDARD_AMOUNTS, code: normalizedDiscountCode, emailKey, valid: false, message: CODE_CHECK_FAILED });
+        });
     }, 250);
 
     return () => {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [normalizedDiscountCode, watchedClientEmail]);
+  }, [normalizedDiscountCode, emailKey]);
+
+  const verifyPayment = useCallback(async (contractId: string) => {
+    setPaymentReturn("verifying");
+    setPaymentMessage(null);
+    for (let attempt = 1; attempt <= PAYMENT_CHECK_ATTEMPTS; attempt++) {
+      const { error } = await supabase.functions.invoke("contracts", {
+        body: { action: "mark-paid", contractId },
+      });
+      if (!error) {
+        setPaymentReturn("paid");
+        // Clear the return parameters so a reload doesn't re-check a finished payment.
+        window.history.replaceState({}, "", window.location.pathname);
+        return;
+      }
+      const status = error instanceof FunctionsHttpError ? error.context.status : 0;
+      if (status === 409) {
+        setPaymentMessage(await getFunctionErrorMessage(error, "This agreement is no longer active."));
+        setPaymentReturn("inactive");
+        return;
+      }
+      console.error("Contract payment not confirmed yet:", error);
+      if (attempt < PAYMENT_CHECK_ATTEMPTS) await new Promise((resolve) => window.setTimeout(resolve, PAYMENT_CHECK_DELAY_MS));
+    }
+    // Keep the return parameters in the address so reloading the page checks again.
+    setPaymentReturn("pending");
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const contractStatus = params.get("contract_status");
     const returnedContractId = params.get("contract_id");
-
-    if (contractStatus === "success") {
-      if (returnedContractId) {
-        supabase.functions.invoke("contracts", {
-          body: {
-            action: "mark-paid",
-            contractId: returnedContractId,
-          },
-        }).then(async ({ error }) => {
-          if (error) {
-            throw new Error(await getFunctionErrorMessage(error, "Square did not confirm the payment yet. If you completed checkout, please contact Freedom Interventions."));
-          }
-          setPaymentComplete(true);
-          window.history.replaceState({}, "", window.location.pathname);
-        }).catch((error) => {
-          console.error("Failed to verify contract payment:", error);
-          toast({
-            title: "Payment verification pending",
-            description: error instanceof Error ? error.message : "Square did not confirm the payment yet. If you completed checkout, please contact Freedom Interventions.",
-            variant: "destructive",
-          });
-        });
-      }
+    if (params.get("contract_status") === "success" && returnedContractId) {
+      void verifyPayment(returnedContractId);
     }
-  }, [toast]);
+  }, [verifyPayment]);
 
   // If the visitor comes back from Square via the back button (bfcache restore),
   // re-enable the checkout button that was left disabled during the redirect.
@@ -220,61 +250,38 @@ const StartContract = () => {
     const agreementSignedAt = new Date().toISOString();
 
     try {
-      let resolvedBaseAmountCents = baseAmountCents;
-      let resolvedDiscountCents = discountCents;
-      let resolvedFinalAmountCents = finalAmountCents;
-      let resolvedDiscountCode = normalizedDiscountCode;
+      const clientEmail = data.clientEmail.trim().toLowerCase();
+      let signedAmounts: Amounts = STANDARD_AMOUNTS;
+      let signedCode = "";
 
       if (normalizedDiscountCode) {
-        const { data: quoteData, error: quoteError } = await supabase.functions.invoke("contracts", {
-          body: {
-            action: "validate-discount-code",
-            contractType: "intervention",
-            discountCode: normalizedDiscountCode,
-            clientEmail: data.clientEmail.trim().toLowerCase(),
-          },
-        });
-        if (quoteError) throw new Error(await getFunctionErrorMessage(quoteError, "Please try again. If this keeps happening, copy the browser console error and the exact step where it failed."));
-        if (quoteData?.success && quoteData.discountCode === normalizedDiscountCode) {
-          resolvedBaseAmountCents = quoteData.baseAmountCents;
-          resolvedDiscountCents = quoteData.discountCents;
-          resolvedFinalAmountCents = quoteData.finalAmountCents;
-          resolvedDiscountCode = quoteData.discountCode;
-          setDiscountQuote({
-            code: quoteData.discountCode,
-            email: data.clientEmail.trim().toLowerCase(),
-            baseAmountCents: quoteData.baseAmountCents,
-            discountCents: quoteData.discountCents,
-            finalAmountCents: quoteData.finalAmountCents,
-          });
-        } else {
-          resolvedBaseAmountCents = STANDARD_INTERVENTION_FEE_CENTS;
-          resolvedDiscountCents = resolveDiscountCents(normalizedDiscountCode);
-          resolvedFinalAmountCents = Math.max(STANDARD_INTERVENTION_FEE_CENTS - resolvedDiscountCents, 0);
-          resolvedDiscountCode = resolvedDiscountCents > 0 ? normalizedDiscountCode : "";
-          setDiscountQuote(null);
-        }
+        // Confirm the code against the final email right before signing. If it can't be
+        // applied, stop here: the family must never be sent to pay a different amount.
+        const confirmed = await checkCode(normalizedDiscountCode, clientEmail);
+        setCodeCheck(confirmed);
+        if (!confirmed.valid) throw new Error(confirmed.message ?? CODE_NOT_APPLIED);
+        signedAmounts = confirmed;
+        signedCode = normalizedDiscountCode;
       }
 
-      const agreementText = buildAgreementText(data, resolvedBaseAmountCents, resolvedFinalAmountCents, resolvedDiscountCents, resolvedDiscountCode);
+      const agreementText = buildAgreementText(data, signedAmounts, signedCode);
       const pdfBlob = generateContractPdf({
         contractTitle: "Freedom Interventions Services Agreement",
         contractVersion: INTERVENTION_CONTRACT_VERSION,
         clientName: data.clientName.trim(),
-        clientEmail: data.clientEmail.trim().toLowerCase(),
+        clientEmail,
         clientPhone: data.clientPhone.trim(),
         signerName: data.signerName.trim(),
         signedAt: agreementSignedAt,
         bookingTypeLabel: "Intervention Contract",
-        amountLabel: formatUsdFromCents(resolvedFinalAmountCents),
-        discountCode: resolvedDiscountCode || undefined,
-        discountLabel: resolvedDiscountCents > 0 ? formatUsdFromCents(resolvedDiscountCents) : undefined,
+        amountLabel: formatUsdFromCents(signedAmounts.finalAmountCents),
+        discountCode: signedCode || undefined,
+        discountLabel: signedAmounts.discountCents > 0 ? formatUsdFromCents(signedAmounts.discountCents) : undefined,
         metadata: {
           "Loved One": data.lovedOneName.trim(),
           "Loved One DOB": data.lovedOneDateOfBirth?.trim() || "Not provided",
           "Relationship": data.relationship.trim(),
           "Referral Source": data.referralSource?.trim() || "Not provided",
-          "Notes": data.notes?.trim() || "None",
         },
         agreementText,
       });
@@ -289,21 +296,19 @@ const StartContract = () => {
         reader.readAsDataURL(pdfBlob);
       });
 
-      const contractId = crypto.randomUUID();
-      const bookingDate = new Date().toISOString().slice(0, 10);
       const contractResponse = await supabase.functions.invoke("contracts", {
         body: {
           action: "create-contract",
           contractType: "intervention",
-          clientEmail: data.clientEmail.trim().toLowerCase(),
+          clientEmail,
           clientName: data.clientName.trim(),
           clientPhone: data.clientPhone.trim(),
           signerName: data.signerName.trim(),
           agreementText,
           agreementVersion: INTERVENTION_CONTRACT_VERSION,
-          amountCents: resolvedFinalAmountCents,
-          discountCode: resolvedDiscountCode || null,
-          discountCents: resolvedDiscountCents,
+          amountCents: signedAmounts.finalAmountCents,
+          discountCode: signedCode || null,
+          discountCents: signedAmounts.discountCents,
           contractPdfBase64: pdfBase64,
           metadata: {
             lovedOneName: data.lovedOneName.trim(),
@@ -311,23 +316,26 @@ const StartContract = () => {
             relationship: data.relationship.trim(),
             referralSource: data.referralSource?.trim() || null,
             notes: data.notes?.trim() || null,
-            baseFeeCents: resolvedBaseAmountCents,
-            createdDate: bookingDate,
-            localContractId: contractId,
+            baseFeeCents: signedAmounts.baseAmountCents,
+            createdDate: new Date().toISOString().slice(0, 10),
             sourceAttribution: getFunnelAttribution(),
           },
           sourceAttribution: getFunnelAttribution(),
         },
       });
-      if (contractResponse.error) throw new Error(await getFunctionErrorMessage(contractResponse.error, "Please try again. If this keeps happening, copy the browser console error and the exact step where it failed."));
+      if (contractResponse.error) throw new Error(await getFunctionErrorMessage(contractResponse.error, GENERIC_ERROR));
 
       const savedContractId = contractResponse.data?.contract?.id;
       if (!savedContractId) throw new Error("Contract record was created without an ID.");
+      // The server decides the amount; if it ever differs from what was shown, do not charge.
+      if (contractResponse.data.contract.amount_cents !== signedAmounts.finalAmountCents) {
+        throw new Error(`The agreement amount changed while you were signing. Please refresh the page and try again, or call ${SUPPORT_PHONE_DISPLAY}.`);
+      }
 
       const checkoutResponse = await supabase.functions.invoke("contracts", {
         body: {
           action: "create-payment-link",
-          customerEmail: data.clientEmail.trim().toLowerCase(),
+          customerEmail: clientEmail,
           customerName: data.clientName.trim(),
           contractId: savedContractId,
           redirectPath: `/start-contract?contract_status=success&contract_id=${savedContractId}`,
@@ -335,15 +343,8 @@ const StartContract = () => {
         },
       });
 
-      if (checkoutResponse.error) throw new Error(await getFunctionErrorMessage(checkoutResponse.error, "Please try again. If this keeps happening, copy the browser console error and the exact step where it failed."));
+      if (checkoutResponse.error) throw new Error(await getFunctionErrorMessage(checkoutResponse.error, GENERIC_ERROR));
       if (!checkoutResponse.data?.checkoutUrl) throw new Error("Hosted payment link was not returned.");
-
-      setSubmittedSummary({
-        clientName: data.clientName.trim(),
-        lovedOneName: data.lovedOneName.trim(),
-        finalAmountCents: resolvedFinalAmountCents,
-        discountCode: resolvedDiscountCode,
-      });
 
       // Leave the button disabled while the browser navigates to Square, so a
       // second click can't create a duplicate contract / payment link.
@@ -352,21 +353,93 @@ const StartContract = () => {
       console.error("Contract checkout error:", error);
       toast({
         title: "Couldn’t start checkout",
-        description: error instanceof Error ? error.message : "Please try again. If this keeps happening, copy the browser console error and the exact step where it failed.",
+        description: error instanceof Error ? error.message : GENERIC_ERROR,
         variant: "destructive",
       });
       setIsLaunching(false);
     }
   };
 
+  const seo = (
+    <SEOHead
+      title="Start Your Agreement | Freedom Interventions"
+      description="Review and sign the Freedom Interventions agreement online, apply an approved discount code, and complete payment securely through Square checkout."
+      canonical="https://freedominterventions.com/start-contract"
+      noindex
+    />
+  );
+
+  // Back from Square: show one clear answer instead of the empty form.
+  if (paymentReturn) {
+    const returnedContractId = new URLSearchParams(window.location.search).get("contract_id");
+    return (
+      <div className="min-h-screen bg-background">
+        {seo}
+        <Navbar />
+        <main id="main-content">
+          <section className="bg-card pb-24 pt-36">
+            <div className="container px-6">
+              <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-background p-8 text-center shadow-sm md:p-12" role="status" aria-live="polite">
+                {paymentReturn === "verifying" ? (
+                  <>
+                    <Loader2 className="mx-auto mb-5 h-10 w-10 animate-spin text-primary" aria-hidden="true" />
+                    <h1 className="mb-3 font-serif text-3xl font-bold text-foreground">Confirming your payment…</h1>
+                    <p className="text-muted-foreground">This usually takes a few seconds. Please keep this page open.</p>
+                  </>
+                ) : paymentReturn === "paid" ? (
+                  <>
+                    <CheckCircle2 className="mx-auto mb-5 h-12 w-12 text-emerald-600" aria-hidden="true" />
+                    <h1 className="mb-3 font-serif text-3xl font-bold text-foreground">Agreement signed and payment received</h1>
+                    <p className="text-muted-foreground">
+                      Thank you. Your signed agreement is on file, and a copy is on its way to your email.
+                      Freedom Interventions will contact you about next steps.
+                    </p>
+                    <p className="mt-6 text-sm text-muted-foreground">
+                      Questions? Call <a className="font-medium text-primary underline" href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE_DISPLAY}</a>.
+                    </p>
+                  </>
+                ) : paymentReturn === "pending" ? (
+                  <>
+                    <TriangleAlert className="mx-auto mb-5 h-12 w-12 text-amber-600" aria-hidden="true" />
+                    <h1 className="mb-3 font-serif text-3xl font-bold text-foreground">We’re still confirming your payment</h1>
+                    <p className="text-muted-foreground">
+                      Your agreement is signed. If you completed checkout on Square, please do not pay again: your
+                      payment is safe and we will confirm it by email. If you did not finish paying, call us and we
+                      will help you complete it.
+                    </p>
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                      {returnedContractId ? (
+                        <Button onClick={() => void verifyPayment(returnedContractId)}>Check again</Button>
+                      ) : null}
+                      <Button variant="outline" asChild>
+                        <a href={SUPPORT_PHONE_HREF}>Call {SUPPORT_PHONE_DISPLAY}</a>
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <TriangleAlert className="mx-auto mb-5 h-12 w-12 text-amber-600" aria-hidden="true" />
+                    <h1 className="mb-3 font-serif text-3xl font-bold text-foreground">Please contact us about this agreement</h1>
+                    <p className="text-muted-foreground">{paymentMessage ?? "This agreement is no longer active."} Please do not pay again.</p>
+                    <div className="mt-6">
+                      <Button variant="outline" asChild>
+                        <a href={SUPPORT_PHONE_HREF}>Call {SUPPORT_PHONE_DISPLAY}</a>
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead
-        title="Start Your Agreement | Freedom Interventions"
-        description="Review and sign the Freedom Interventions agreement online, apply an approved discount code, and complete payment securely through Square checkout."
-        canonical="https://freedominterventions.com/start-contract"
-        noindex
-      />
+      {seo}
       <OrganizationSchema />
       <ServiceSchema
         name="Freedom Interventions Standard Agreement"
@@ -400,8 +473,10 @@ const StartContract = () => {
                 <div className="mt-8 grid gap-4 sm:grid-cols-3">
                   <div className="rounded-2xl border border-border bg-background p-5">
                     <BadgeDollarSign className="mb-3 h-5 w-5 text-primary" />
-                    <p className="font-semibold text-foreground">Standard fee</p>
-                    <p className="text-sm text-muted-foreground">{formatUsdFromCents(STANDARD_INTERVENTION_FEE_CENTS)}</p>
+                    <p className="font-semibold text-foreground">{codeEntered ? "Your agreement amount" : "Standard fee"}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {amounts ? formatUsdFromCents(amounts.finalAmountCents) : codeChecking ? "Checking your code…" : "Shown once your code is confirmed"}
+                    </p>
                   </div>
                   <div className="rounded-2xl border border-border bg-background p-5">
                     <ShieldCheck className="mb-3 h-5 w-5 text-primary" />
@@ -508,16 +583,32 @@ const StartContract = () => {
                           <FormLabel>Private code (if provided)</FormLabel>
                           <FormControl><Input placeholder="Enter code" {...field} /></FormControl>
                           <p className="text-xs text-muted-foreground">Leave blank unless you were given a code directly.</p>
+                          {codeProblem ? (
+                            <p className="text-sm font-medium text-destructive" role="alert">{codeProblem}</p>
+                          ) : hasPrivateAmount ? (
+                            <p className="text-sm font-medium text-emerald-700">Code applied.</p>
+                          ) : null}
                           <FormMessage />
                         </FormItem>
                       )} />
                       <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
                         <p className="mb-2 text-sm font-medium uppercase tracking-[0.18em] text-primary">Amount due</p>
-                        <p className="text-3xl font-bold text-foreground">{formatUsdFromCents(finalAmountCents)}</p>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                          Standard fee {formatUsdFromCents(baseAmountCents)}
-                          {discountCents > 0 ? ` adjusted to ${formatUsdFromCents(finalAmountCents)}.` : "."}
-                        </p>
+                        {amounts ? (
+                          <>
+                            <p className="text-3xl font-bold text-foreground">{formatUsdFromCents(amounts.finalAmountCents)}</p>
+                            <p className="mt-2 text-sm text-muted-foreground">
+                              {amounts.discountCents > 0
+                                ? `${formatUsdFromCents(amounts.baseAmountCents)} less your ${formatUsdFromCents(amounts.discountCents)} adjustment.`
+                                : hasPrivateAmount
+                                ? "The amount on your personal agreement."
+                                : "Standard intervention fee."}
+                            </p>
+                          </>
+                        ) : codeChecking ? (
+                          <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking your code…</p>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">The amount will show here once your code is confirmed.</p>
+                        )}
                       </div>
                     </div>
 
@@ -548,7 +639,18 @@ const StartContract = () => {
                           <p className="text-sm text-muted-foreground">Version {INTERVENTION_CONTRACT_VERSION}</p>
                         </div>
                       </div>
-                      <Textarea value={buildAgreementText(form.getValues(), baseAmountCents, finalAmountCents, discountCents, normalizedDiscountCode)} readOnly className="min-h-[420px] resize-none text-sm leading-6 bg-muted/40" />
+                      {amounts ? (
+                        <Textarea
+                          value={buildAgreementText(values, amounts, hasPrivateAmount ? normalizedDiscountCode : "")}
+                          readOnly
+                          aria-label="Agreement text"
+                          className="min-h-[420px] resize-none text-sm leading-6 bg-muted/40"
+                        />
+                      ) : (
+                        <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">
+                          {codeProblem ?? "Your agreement will appear here as soon as your code is confirmed."}
+                        </p>
+                      )}
                     </div>
 
                     <div className="rounded-2xl border border-border bg-background p-5 text-sm text-muted-foreground">
@@ -580,8 +682,18 @@ const StartContract = () => {
                       </FormItem>
                     )} />
 
-                    <Button type="submit" size="lg" className="w-full md:w-auto" disabled={isLaunching}>
-                      {isLaunching ? "Opening Square checkout..." : "Continue to secure signature + payment"}
+                    {codeProblem ? (
+                      <p className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm font-medium text-destructive" role="alert">
+                        {codeProblem}
+                      </p>
+                    ) : null}
+
+                    <Button type="submit" size="lg" className="w-full md:w-auto" disabled={isLaunching || !amounts}>
+                      {isLaunching
+                        ? "Opening Square checkout..."
+                        : amounts
+                        ? `Sign and continue to pay ${formatUsdFromCents(amounts.finalAmountCents)}`
+                        : "Continue to secure signature + payment"}
                       <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                     </Button>
                   </form>
@@ -592,7 +704,7 @@ const StartContract = () => {
                 <div className="rounded-3xl border border-border bg-card p-8">
                   <h2 className="mb-5 font-serif text-2xl font-semibold text-foreground">Agreement summary</h2>
                   <ul className="space-y-3 text-muted-foreground">
-                    <li>• Standard intervention fee: {formatUsdFromCents(baseAmountCents)}</li>
+                    <li>• {codeEntered ? "Your agreement amount" : "Standard intervention fee"}: {amounts ? formatUsdFromCents(amounts.finalAmountCents) : "shown once your code is confirmed"}</li>
                     <li>• The full agreement is reviewed before signature and payment</li>
                     <li>• Agreement becomes part of the stored contract record after signing</li>
                     <li>• Payment is completed on secure Square-hosted checkout</li>
@@ -612,26 +724,6 @@ const StartContract = () => {
                   </p>
                 </div>
 
-                {paymentComplete ? (
-                  <div className="rounded-3xl border border-emerald-300 bg-emerald-50 p-8">
-                    <p className="mb-2 text-lg font-semibold text-emerald-900">Payment received</p>
-                    <p className="text-sm text-emerald-800">
-                      The agreement was signed and the payment flow completed successfully. The contract record is now stored in the admin dashboard.
-                    </p>
-                  </div>
-                ) : null}
-
-                {submittedSummary ? (
-                  <div className="rounded-3xl border border-primary/20 bg-primary/5 p-8">
-                    <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-primary">Last handoff preview</p>
-                    <div className="space-y-2 text-sm text-muted-foreground">
-                      <p><span className="font-semibold text-foreground">Client:</span> {submittedSummary.clientName}</p>
-                      <p><span className="font-semibold text-foreground">Loved one:</span> {submittedSummary.lovedOneName}</p>
-                      <p><span className="font-semibold text-foreground">Discount code:</span> {submittedSummary.discountCode || "None"}</p>
-                      <p><span className="font-semibold text-foreground">Final amount:</span> {formatUsdFromCents(submittedSummary.finalAmountCents)}</p>
-                    </div>
-                  </div>
-                ) : null}
               </div>
             </div>
           </div>

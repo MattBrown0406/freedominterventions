@@ -9,6 +9,13 @@ import { upsertCrmContact } from "../_shared/crm.ts";
 import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { escapeHtml, sendSystemEmail } from "../_shared/resend.ts";
 import { sendOwnerAlert } from "../_shared/ownerAlert.ts";
+import {
+  CLIENT_TERMS_MARKER,
+  formatUsdFromCents,
+  INTERVENTION_CONTRACT_VERSION,
+  verifyInterventionAgreementText,
+} from "../_shared/interventionAgreement.ts";
+import { buildSignedContractPdf, sha256Hex } from "../_shared/contractPdf.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +36,12 @@ const SITE_URL = "https://freedominterventions.com";
 // 'signed' is the column default). A 'paid' or 'cancelled' contract is never flipped.
 const UNPAID_CONTRACT_STATUSES = ["signed", "signed-awaiting-payment"];
 const CHECKOUT_TRACKING_ERROR = "We could not start checkout. Please try again, or call (458) 298-8000.";
+const SUPPORT_PHONE = "(458) 298-8000";
+const AGREEMENT_OUTDATED_ERROR = "This page is showing an out-of-date copy of the agreement. Please refresh the page and try again.";
+const AGREEMENT_AMOUNT_ERROR = "The amount on this agreement no longer matches your approved amount. Please refresh the page and try again.";
+const MAX_CONTRACT_METADATA_CHARS = 10000;
+const SIGNATURE_CONSENT_STATEMENT =
+  "The signer typed their full legal name and confirmed that they reviewed this agreement and agree to its terms, adopting the typed name as their electronic signature.";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}(:\d{2})?$/;
 const PACIFIC_TZ = "America/Los_Angeles";
@@ -475,80 +488,119 @@ function normalizeDiscountCode(code: unknown): string {
   return typeof code === "string" ? code.trim().toUpperCase() : "";
 }
 
+export type CodeStatus = "none" | "valid" | "invalid" | "expired" | "used" | "email_mismatch";
+
+// "j***@e***.com": enough for the right person to recognise their address, nothing more.
+function maskEmail(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return "";
+  const dot = domain.lastIndexOf(".");
+  const host = dot > 0 ? domain.slice(0, dot) : domain;
+  const tld = dot > 0 ? domain.slice(dot) : "";
+  return `${local[0]}***@${host[0]}***${tld}`;
+}
+
+// What the family sees when a private code can't be applied. A code that was entered but is
+// not valid must stop the flow with one of these; it must never fall back to the standard fee.
+function codeStatusMessage(status: CodeStatus, emailHint?: string | null): string | null {
+  switch (status) {
+    case "invalid":
+      return `We don't recognize that code. Please check it against your email from Freedom Interventions, or call ${SUPPORT_PHONE}.`;
+    case "expired":
+      return `This code has expired. Please contact Freedom Interventions at ${SUPPORT_PHONE} for a new agreement link.`;
+    case "used":
+      return `This code has already been used. If you already signed and paid, you're all set. Otherwise please call ${SUPPORT_PHONE}.`;
+    case "email_mismatch":
+      return `This code was issued to a different email address${emailHint ? ` (${emailHint})` : ""}. Please enter the email address your agreement was sent to, or call ${SUPPORT_PHONE}.`;
+    default:
+      return null;
+  }
+}
+
 async function resolveContractAmount(supabase: any, contractType: string, discountCode: unknown, clientEmail?: string) {
+  const standard = (codeStatus: CodeStatus, emailHint: string | null = null) => ({
+    amountCents: STANDARD_INTERVENTION_FEE_CENTS,
+    baseAmountCents: STANDARD_INTERVENTION_FEE_CENTS,
+    discountCode: null as string | null,
+    discountCents: 0,
+    discountCodeId: null as string | null,
+    reusedFromContractId: null as string | null,
+    codeStatus,
+    emailHint,
+  });
+
   if (contractType === "readiness-intensive") {
     return {
+      ...standard("none"),
       amountCents: READINESS_INTENSIVE_FEE_CENTS,
       baseAmountCents: READINESS_INTENSIVE_FEE_CENTS,
-      discountCode: null,
-      discountCents: 0,
-      discountCodeId: null,
-      reusedFromContractId: null as string | null,
     };
   }
 
   const normalizedDiscountCode = normalizeDiscountCode(discountCode);
   const normalizedEmail = typeof clientEmail === "string" ? clientEmail.toLowerCase().trim() : "";
-  if (normalizedDiscountCode) {
-    const { data: dynamicCode } = await supabase
-      .from("discount_codes")
-      .select("id, code, base_amount_cents, amount_cents, issued_to_email, expires_at, used_at, used_by_email, used_by_contract_id")
-      .eq("code", normalizedDiscountCode)
-      .maybeSingle();
+  if (!normalizedDiscountCode) return standard("none");
 
-    // A one-time code stays usable by the same email while the contract it was
-    // claimed for is still unpaid (abandoned / failed checkout, then resubmit).
+  const { data: dynamicCode, error: codeLookupError } = await supabase
+    .from("discount_codes")
+    .select("id, code, base_amount_cents, amount_cents, issued_to_email, expires_at, used_at, used_by_email, used_by_contract_id")
+    .eq("code", normalizedDiscountCode)
+    .maybeSingle();
+  // A lookup failure must not silently turn a quoted price into the standard fee.
+  if (codeLookupError) throw new Error(`We couldn't check that code right now. Please try again, or call ${SUPPORT_PHONE}.`);
+
+  if (dynamicCode) {
+    const issuedTo = String(dynamicCode.issued_to_email ?? "").toLowerCase().trim();
+    const usedBy = String(dynamicCode.used_by_email ?? "").toLowerCase().trim();
+    const emailMismatch = Boolean(issuedTo && normalizedEmail && issuedTo !== normalizedEmail);
+    const emailHint = emailMismatch ? maskEmail(issuedTo) : null;
+
+    // A one-time code stays usable by the same email while the contract it was claimed for
+    // is still unpaid (abandoned / failed checkout, then resubmit).
     let reusedFromContractId: string | null = null;
-    let usable = Boolean(dynamicCode && !dynamicCode.used_at);
-    if (dynamicCode?.used_at && normalizedEmail && dynamicCode.used_by_contract_id &&
-        String(dynamicCode.used_by_email ?? "").toLowerCase().trim() === normalizedEmail) {
-      const { data: priorContract } = await supabase
-        .from("contracts")
-        .select("id, status")
-        .eq("id", dynamicCode.used_by_contract_id)
-        .maybeSingle();
-      if (!priorContract || priorContract.status !== "paid") {
-        usable = true;
-        reusedFromContractId = dynamicCode.used_by_contract_id;
+    if (dynamicCode.used_at) {
+      let claimIsUnpaid = false;
+      if (dynamicCode.used_by_contract_id) {
+        const { data: priorContract } = await supabase
+          .from("contracts")
+          .select("id, status")
+          .eq("id", dynamicCode.used_by_contract_id)
+          .maybeSingle();
+        claimIsUnpaid = !priorContract || priorContract.status !== "paid";
       }
+      if (!claimIsUnpaid) return standard("used");
+      // Before an email is typed we can still show the quote; the email is checked at signing.
+      if (normalizedEmail && usedBy !== normalizedEmail) return standard(emailMismatch ? "email_mismatch" : "used", emailHint);
+      reusedFromContractId = dynamicCode.used_by_contract_id;
     }
 
-    if (dynamicCode && usable) {
-      const isExpired = dynamicCode.expires_at && new Date(dynamicCode.expires_at).getTime() < Date.now();
-      const emailMatches = !dynamicCode.issued_to_email || !normalizedEmail || dynamicCode.issued_to_email.toLowerCase().trim() === normalizedEmail;
-      if (!isExpired && emailMatches) {
-        const baseAmountCents = typeof dynamicCode.base_amount_cents === "number" ? dynamicCode.base_amount_cents : STANDARD_INTERVENTION_FEE_CENTS;
-        // amount_cents may be 0 for a custom-price quote code (no discount, custom base).
-        const discountCents = Math.max(Math.min(dynamicCode.amount_cents ?? 0, baseAmountCents - 1), 0);
-        return {
-          amountCents: Math.max(baseAmountCents - discountCents, 0),
-          baseAmountCents,
-          discountCode: dynamicCode.code,
-          discountCents,
-          discountCodeId: dynamicCode.id,
-          reusedFromContractId,
-        };
-      }
-    }
+    const isExpired = dynamicCode.expires_at && new Date(dynamicCode.expires_at).getTime() < Date.now();
+    if (isExpired) return standard("expired");
+    if (emailMismatch) return standard("email_mismatch", emailHint);
+
+    const baseAmountCents = typeof dynamicCode.base_amount_cents === "number" ? dynamicCode.base_amount_cents : STANDARD_INTERVENTION_FEE_CENTS;
+    // amount_cents may be 0 for a custom-price quote code (no discount, custom base).
+    const discountCents = Math.max(Math.min(dynamicCode.amount_cents ?? 0, baseAmountCents - 1), 0);
+    return {
+      amountCents: Math.max(baseAmountCents - discountCents, 0),
+      baseAmountCents,
+      discountCode: dynamicCode.code as string | null,
+      discountCents,
+      discountCodeId: dynamicCode.id as string | null,
+      reusedFromContractId,
+      codeStatus: "valid" as CodeStatus,
+      emailHint: null as string | null,
+    };
   }
 
   const discountCents = INTERVENTION_DISCOUNT_CODES[normalizedDiscountCode] ?? 0;
+  if (discountCents <= 0) return standard("invalid");
   return {
+    ...standard("valid"),
     amountCents: Math.max(STANDARD_INTERVENTION_FEE_CENTS - discountCents, 0),
-    baseAmountCents: STANDARD_INTERVENTION_FEE_CENTS,
-    discountCode: discountCents > 0 ? normalizedDiscountCode : null,
+    discountCode: normalizedDiscountCode as string | null,
     discountCents,
-    discountCodeId: null,
-    reusedFromContractId: null as string | null,
   };
-}
-
-function formatUsdFromCents(cents: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
 }
 
 async function verifySquareOrderPaid(orderId: string, expectedAmountCents: number) {
@@ -654,15 +706,49 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         if (!validateString(agreementText, 30000)) throw new Error("Agreement text is required");
         if (!validateString(agreementVersion, 50)) throw new Error("Agreement version is required");
         const resolvedAmount = await resolveContractAmount(supabase, contractType, discountCode, clientEmail);
-        if (contractType === "intervention" && !agreementText.includes(`Base Intervention Fee: ${formatUsdFromCents(resolvedAmount.baseAmountCents)}`)) {
-          throw new Error("Agreement base amount does not match approved contract amount");
+        // A code that was entered but can't be applied stops here with the reason. It must never
+        // quietly become a contract (and a Square charge) at the standard fee.
+        if (resolvedAmount.codeStatus !== "none" && resolvedAmount.codeStatus !== "valid") {
+          throw new Error(codeStatusMessage(resolvedAmount.codeStatus, resolvedAmount.emailHint) ?? "That code could not be applied.");
         }
-        if (contractType === "intervention" && !agreementText.includes(`Final Intervention Fee Due: ${formatUsdFromCents(resolvedAmount.amountCents)}`)) {
-          throw new Error("Agreement amount does not match approved contract amount");
+
+        // The stored agreement is the server's own wording plus this client's terms: the body
+        // must be untouched and the fee lines must be the approved amounts.
+        let storedAgreementText = agreementText.trim();
+        let agreementTerms: Record<string, string> = {};
+        if (contractType === "intervention") {
+          if (agreementVersion.trim() !== INTERVENTION_CONTRACT_VERSION) throw new Error(AGREEMENT_OUTDATED_ERROR);
+          const verification = verifyInterventionAgreementText(agreementText, {
+            clientName,
+            clientEmail,
+            signerName,
+            baseAmountCents: resolvedAmount.baseAmountCents,
+            discountCode: resolvedAmount.discountCode,
+            discountCents: resolvedAmount.discountCents,
+            finalAmountCents: resolvedAmount.amountCents,
+          });
+          if (!verification.ok) {
+            console.error("Intervention agreement failed verification:", verification.reason);
+            throw new Error(/fee|discount/.test(verification.reason) ? AGREEMENT_AMOUNT_ERROR : AGREEMENT_OUTDATED_ERROR);
+          }
+          storedAgreementText = verification.text;
+          agreementTerms = verification.terms;
         }
 
         const normalizedClientEmail = clientEmail.toLowerCase().trim();
-        const contractMetadata = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {};
+        const submittedMetadata = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata as Record<string, unknown> : {};
+        if (JSON.stringify(submittedMetadata).length > MAX_CONTRACT_METADATA_CHARS) throw new Error("Contract details are too long");
+        // Signing record, set by the server only (a client-supplied `audit` key is discarded).
+        const signedAtIso = new Date().toISOString();
+        const audit: Record<string, unknown> = {
+          signed_at: signedAtIso,
+          ip: clientIP,
+          user_agent: (req.headers.get("user-agent") ?? "").slice(0, 400) || "unknown",
+          signature_method: "typed-name-with-consent",
+          agreement_sha256: await sha256Hex(storedAgreementText),
+          pdf_source: "none",
+        };
+        const contractMetadata: Record<string, unknown> = { ...submittedMetadata, audit };
 
         // The Readiness Intensive books a session slot: validate it server-side.
         if (contractType === "readiness-intensive") {
@@ -683,14 +769,54 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         const contractId = crypto.randomUUID();
         let resolvedPdfPath: string | null = null;
 
-        if (typeof contractPdfBase64 === "string" && contractPdfBase64.trim()) {
-          const bytes = decodeContractPdf(contractPdfBase64);
+        // Intervention agreements get a server-built PDF (verified text + signing record). If
+        // that ever fails, fall back to the browser's copy rather than losing the document.
+        let pdfBytes: Uint8Array | null = null;
+        if (contractType === "intervention") {
+          try {
+            const details: Array<[string, string]> = [
+              ["Client", sanitizeString(clientName)],
+              ["Email", normalizedClientEmail],
+              ["Phone", clientPhone ? sanitizeString(clientPhone).slice(0, 25) : "Not provided"],
+              ["Loved one", agreementTerms["Loved One Name"] ?? "Not provided"],
+              ["Relationship", agreementTerms["Relationship to Loved One"] ?? "Not provided"],
+              ["Agreement amount", formatUsdFromCents(resolvedAmount.amountCents)],
+            ];
+            if (resolvedAmount.discountCode) details.push(["Private code", resolvedAmount.discountCode]);
+            pdfBytes = await buildSignedContractPdf({
+              title: "Freedom Interventions Services Agreement",
+              version: INTERVENTION_CONTRACT_VERSION,
+              contractId,
+              details,
+              agreementText: storedAgreementText,
+              signerName: sanitizeString(signerName),
+              signedAtIso,
+              consentStatement: SIGNATURE_CONSENT_STATEMENT,
+              audit: [
+                ["IP address", String(audit.ip)],
+                ["Browser", String(audit.user_agent)],
+                ["Agreement SHA-256", String(audit.agreement_sha256)],
+              ],
+              plainAfterMarker: CLIENT_TERMS_MARKER,
+            });
+            audit.pdf_source = "server";
+          } catch (pdfError) {
+            console.error("Server-side contract PDF generation failed; using the uploaded copy:", pdfError);
+          }
+        }
+        if (!pdfBytes && typeof contractPdfBase64 === "string" && contractPdfBase64.trim()) {
+          pdfBytes = decodeContractPdf(contractPdfBase64);
+          audit.pdf_source = "browser";
+        }
+
+        if (pdfBytes) {
+          audit.pdf_sha256 = await sha256Hex(pdfBytes);
           // Server-built path; never a client-chosen storage location.
           resolvedPdfPath = `${contractType}/${contractId}.pdf`;
 
           const { error: uploadError } = await supabase.storage
             .from("contracts")
-            .upload(resolvedPdfPath, bytes, {
+            .upload(resolvedPdfPath, pdfBytes, {
               contentType: "application/pdf",
               upsert: false,
             });
@@ -708,8 +834,8 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
             client_phone: clientPhone ? sanitizeString(clientPhone).slice(0, 25) : null,
             client_notes: clientNotes,
             signer_name: sanitizeString(signerName),
-            signed_at: new Date().toISOString(),
-            agreement_text: agreementText.trim(),
+            signed_at: signedAtIso,
+            agreement_text: storedAgreementText,
             agreement_version: agreementVersion.trim(),
             amount_cents: resolvedAmount.amountCents,
             discount_code: resolvedAmount.discountCode,
@@ -791,6 +917,13 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         const { contractType = "intervention", discountCode, clientEmail } = params;
         if (!["intervention", "readiness-intensive"].includes(contractType)) throw new Error("Valid contract type is required");
         if (clientEmail && !validateEmail(clientEmail)) throw new Error("Invalid email address");
+        const codeCheckAllowed = await checkRateLimit(supabase, `contract-code:${getClientIp(req)}`, 120, 600);
+        if (!codeCheckAllowed) {
+          return new Response(JSON.stringify({ error: "Too many attempts. Please wait a few minutes and try again." }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "600" },
+          });
+        }
         const resolvedAmount = await resolveContractAmount(supabase, contractType, discountCode, clientEmail);
         return new Response(JSON.stringify({
           success: true,
@@ -798,6 +931,9 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
           discountCode: resolvedAmount.discountCode,
           discountCents: resolvedAmount.discountCents,
           finalAmountCents: resolvedAmount.amountCents,
+          // "none" | "valid" | "invalid" | "expired" | "used" | "email_mismatch"
+          codeStatus: resolvedAmount.codeStatus,
+          codeMessage: codeStatusMessage(resolvedAmount.codeStatus, resolvedAmount.emailHint),
         }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });

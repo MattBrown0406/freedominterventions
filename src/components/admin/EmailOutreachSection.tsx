@@ -28,6 +28,10 @@ type DiscountCode = {
 const formatUsd = (cents: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
+// Agreements normally fall in this range; anything outside asks for confirmation before sending.
+const USUAL_MIN_CONTRACT_CENTS = 250000;
+const USUAL_MAX_CONTRACT_CENTS = 950000;
+
 export default function EmailOutreachSection() {
   const { toast } = useToast();
   const [prospectName, setProspectName] = useState("");
@@ -96,6 +100,24 @@ export default function EmailOutreachSection() {
   }, [previewCount]);
 
   const sendProspect = async (previewOnly: boolean) => {
+    const enteredBaseCents = Math.round(Number.parseFloat(baseAmount || "0") * 100);
+    const enteredDiscountCents = Math.round(Number.parseFloat(discountAmount || "0") * 100);
+    const enteredFinalCents = enteredBaseCents - enteredDiscountCents;
+    if (!Number.isFinite(enteredFinalCents) || enteredBaseCents <= 0 || enteredDiscountCents < 0 || enteredFinalCents <= 0) {
+      toast({ title: "Check the amounts", description: "Enter a contract amount, and a discount smaller than it.", variant: "destructive" });
+      return;
+    }
+    if (enteredBaseCents % 100 !== 0 || enteredDiscountCents % 100 !== 0) {
+      toast({ title: "Use whole dollars", description: "The agreement states the fee in whole dollars, so amounts can't include cents.", variant: "destructive" });
+      return;
+    }
+    // Guard against a typo (95000 instead of 9500) before a family is emailed a price.
+    if (!previewOnly && (enteredFinalCents < USUAL_MIN_CONTRACT_CENTS || enteredFinalCents > USUAL_MAX_CONTRACT_CENTS)) {
+      const proceed = window.confirm(
+        `This agreement is for ${formatUsd(enteredFinalCents)}, which is outside your usual ${formatUsd(USUAL_MIN_CONTRACT_CENTS)} to ${formatUsd(USUAL_MAX_CONTRACT_CENTS)} range.\n\nSend it to ${prospectEmail} anyway?`,
+      );
+      if (!proceed) return;
+    }
     setSendingProspect(true);
     try {
       const { data, error } = await supabase.functions.invoke("send-prospect-contract", {
@@ -204,11 +226,11 @@ export default function EmailOutreachSection() {
               </div>
               <div className="space-y-2">
                 <Label>Contract amount ($)</Label>
-                <Input type="number" value={baseAmount} onChange={(event) => setBaseAmount(event.target.value)} />
+                <Input type="number" min={1} step={1} value={baseAmount} onChange={(event) => setBaseAmount(event.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label>Discount amount ($)</Label>
-                <Input type="number" value={discountAmount} onChange={(event) => setDiscountAmount(event.target.value)} />
+                <Input type="number" min={0} step={1} value={discountAmount} onChange={(event) => setDiscountAmount(event.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label>Code expires in days</Label>

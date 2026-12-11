@@ -16,11 +16,6 @@ export type ContractPdfPayload = {
   agreementText: string;
 };
 
-const addWrappedText = (doc: jsPDF, text: string, x: number, y: number, maxWidth: number, lineHeight = 6) => {
-  const lines = doc.splitTextToSize(text, maxWidth);
-  doc.text(lines, x, y);
-  return y + lines.length * lineHeight;
-};
 
 export const generateContractPdf = (payload: ContractPdfPayload): Blob => {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
@@ -35,6 +30,18 @@ export const generateContractPdf = (payload: ContractPdfPayload): Blob => {
       doc.addPage();
       y = margin;
     }
+  };
+
+  // Writes wrapped text one line at a time, starting a new page whenever the next line would
+  // not fit, so long text can never run off the bottom of a page. The first line is drawn at
+  // the current y (callers reserve its space); returns nothing, `y` ends below the last line.
+  const addWrappedText = (text: string, x: number, maxWidth: number, lineHeight: number) => {
+    const lines: string[] = doc.splitTextToSize(text, maxWidth);
+    lines.forEach((line, index) => {
+      if (index > 0) ensureSpace(lineHeight);
+      doc.text(line, x, y);
+      y += lineHeight;
+    });
   };
 
   doc.setFont("helvetica", "bold");
@@ -74,7 +81,7 @@ export const generateContractPdf = (payload: ContractPdfPayload): Blob => {
     doc.setFontSize(10);
     doc.text(`${label}:`, margin, y);
     doc.setFont("helvetica", "normal");
-    y = addWrappedText(doc, value, margin + 88, y, maxWidth - 88, 14);
+    addWrappedText(value, margin + 88, maxWidth - 88, 14);
     y += 2;
   });
 
@@ -91,11 +98,15 @@ export const generateContractPdf = (payload: ContractPdfPayload): Blob => {
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  const paragraphs = payload.agreementText.split(/\n{2,}/);
-  for (const paragraph of paragraphs) {
-    ensureSpace(32);
-    y = addWrappedText(doc, paragraph.replace(/\n/g, " "), margin, y, maxWidth, 14);
-    y += 8;
+  // Keep the agreement's own line breaks (headings, numbered clauses, the client's terms);
+  // a blank line is a paragraph gap.
+  for (const line of payload.agreementText.replace(/\r\n?/g, "\n").split("\n")) {
+    if (!line.trim()) {
+      y += 8;
+      continue;
+    }
+    ensureSpace(14);
+    addWrappedText(line, margin, maxWidth, 14);
   }
 
   ensureSpace(70);

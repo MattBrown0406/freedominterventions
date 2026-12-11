@@ -1,0 +1,52 @@
+# Private agreement flow (send, sign, pay)
+
+How a family signs the Intervention Services Agreement at a price set for them, and pays that
+exact amount through Square.
+
+1. **Send.** Admin dashboard, Outreach tab, "Send to Prospect": name, email, contract amount
+   (whole dollars), optional discount, note, expiry. `send-prospect-contract` stores a one-time
+   personal code holding the amount and emails a link to `/start-contract?code=...`.
+2. **Sign.** The page asks the `contracts` function what the code is worth
+   (`validate-discount-code`). The family reviews the agreement, types their legal name and
+   accepts. `create-contract` verifies the text, builds the signed PDF, stores both and claims
+   the code.
+3. **Pay.** `create-payment-link` asks Square for a checkout of the stored amount.
+4. **Confirm.** The `square-webhook` function and the family's return to the page
+   (`mark-paid`) each check the payment with Square; whichever arrives first marks the
+   contract paid and emails the signed PDF. The other does nothing.
+
+Where to look: admin dashboard, Contracts tab. "Sent - waiting for signature" lists agreements
+that were emailed and not yet signed; "Signed Contracts" shows each one as awaiting payment or
+paid, with its PDF and signing record.
+
+## Rules the code enforces
+
+- **A code that can't be applied stops the flow.** Unknown, expired, already used, or issued to
+  a different email: the page says which and the family cannot sign. It never falls back to the
+  standard fee.
+- **The agreement wording has one source**, `supabase/functions/_shared/interventionAgreement.ts`,
+  used by the page and the function. The function rejects any submitted text that is not that
+  wording plus the expected client lines and the approved fee. Change the wording there and bump
+  `INTERVENTION_CONTRACT_VERSION`.
+- **The signed PDF is built on the server** (`_shared/contractPdf.ts`) from the verified text,
+  with a signing record: time, IP address, browser, and a SHA-256 fingerprint of the text. The
+  same record, plus a fingerprint of the PDF, is saved under `contracts.metadata.audit`. The
+  browser still uploads its own copy; it is only used if server generation fails.
+- **Amounts are whole dollars**, so the fee written in the agreement always equals the charge.
+- No database changes are needed for any of this.
+
+## Release order
+
+The page and the functions can go live in either order: the new function accepts pages
+published before this change, and the new page works against the previous function.
+
+## Tests (nothing real is created)
+
+```sh
+# Function flow: quote, sign, pay, webhook, tampering, older pages (in-memory database, fake Square)
+deno test --allow-all supabase/functions/contracts/contract_flow_test.ts
+
+# Page behaviour in a browser, with every outside request intercepted
+npm run build:client && npm run preview -- --host 127.0.0.1 --port 4377
+ORIGIN=http://127.0.0.1:4377 node tests/contract-browser.mjs
+```

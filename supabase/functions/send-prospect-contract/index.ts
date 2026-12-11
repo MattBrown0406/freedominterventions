@@ -98,6 +98,10 @@ Deno.serve(async (req) => {
     if (!Number.isFinite(discountAmountCents) || discountAmountCents < 0 || discountAmountCents >= baseAmountCents) {
       return json({ error: "Discount must be at least $0 and less than the contract amount" }, 400);
     }
+    // The agreement states the fee in whole dollars, so the amount Square collects must be too.
+    if (baseAmountCents % 100 !== 0 || discountAmountCents % 100 !== 0) {
+      return json({ error: "Use whole-dollar amounts (no cents) for the contract amount and discount" }, 400);
+    }
     if (expiresInDays < 1 || expiresInDays > 365) return json({ error: "Expiration must be 1-365 days" }, 400);
     if (personalNote.length > 1000) return json({ error: "Personal note is too long" }, 400);
     if (previewEmail && !emailRegex.test(previewEmail)) return json({ error: "Preview email is invalid" }, 400);
@@ -199,6 +203,11 @@ Deno.serve(async (req) => {
       const detail = await response.text().catch(() => "");
       if (codeId && !previewOnly) await admin.from("discount_codes").delete().eq("id", codeId);
       return json({ error: "Failed to send email", detail }, 502);
+    }
+
+    // A preview only emails the admin: it must not create or change the prospect's CRM record.
+    if (previewOnly) {
+      return json({ success: true, sentTo: sendTo, preview: true, code: null, expiresAt: null, finalAmountCents });
     }
 
     const nameParts = recipientName.split(/\s+/);

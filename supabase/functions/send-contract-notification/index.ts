@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { escapeHtml } from "../_shared/resend.ts";
 import { isServiceRoleRequest, unauthorized } from "../_shared/auth.ts";
+import { formatUsdFromCents } from "../_shared/interventionAgreement.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -90,7 +91,7 @@ serve(async (req) => {
     }
 
     const displayType = contract.contract_type === "intervention" ? "Intervention Contract" : "Family Readiness Intensive";
-    const amountLabel = typeof contract.amount_cents === "number" ? `$${(contract.amount_cents / 100).toLocaleString()}` : "Unspecified";
+    const amountLabel = typeof contract.amount_cents === "number" ? formatUsdFromCents(contract.amount_cents) : "Unspecified";
 
     const signerNameForSubject = String(contract.signer_name ?? "").replace(/[\r\n]+/g, " ");
     const adminSubject = event === "signed"
