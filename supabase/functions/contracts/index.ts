@@ -13,8 +13,14 @@ import {
   CLIENT_TERMS_MARKER,
   formatUsdFromCents,
   INTERVENTION_CONTRACT_VERSION,
+  LEGACY_INTERVENTION_CONTRACT_VERSION,
   verifyInterventionAgreementText,
 } from "../_shared/interventionAgreement.ts";
+import {
+  formatSessionLabel,
+  READINESS_INTENSIVE_FEE_CENTS,
+  verifyReadinessIntensiveAgreementText,
+} from "../_shared/readinessIntensiveAgreement.ts";
 import { buildSignedContractPdf, sha256Hex } from "../_shared/contractPdf.ts";
 
 const corsHeaders = {
@@ -28,7 +34,6 @@ const SQUARE_ACCESS_TOKEN = Deno.env.get("SQUARE_ACCESS_TOKEN");
 const SQUARE_LOCATION_ID = Deno.env.get("SQUARE_LOCATION_ID");
 const SQUARE_BASE_URL = "https://connect.squareup.com/v2";
 const STANDARD_INTERVENTION_FEE_CENTS = 950000;
-const READINESS_INTENSIVE_FEE_CENTS = 250000;
 const READINESS_INTENSIVE_DURATION_MINUTES = 90;
 const MAX_CONTRACT_PDF_BYTES = 10 * 1024 * 1024;
 const SITE_URL = "https://freedominterventions.com";
@@ -716,8 +721,13 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         // must be untouched and the fee lines must be the approved amounts.
         let storedAgreementText = agreementText.trim();
         let agreementTerms: Record<string, string> = {};
+        const signedVersion = agreementVersion.trim();
         if (contractType === "intervention") {
-          if (agreementVersion.trim() !== INTERVENTION_CONTRACT_VERSION) throw new Error(AGREEMENT_OUTDATED_ERROR);
+          // Current wording (this family's fee written into the fee clause), or the wording a
+          // page published before that change still shows.
+          if (![INTERVENTION_CONTRACT_VERSION, LEGACY_INTERVENTION_CONTRACT_VERSION].includes(signedVersion)) {
+            throw new Error(AGREEMENT_OUTDATED_ERROR);
+          }
           const verification = verifyInterventionAgreementText(agreementText, {
             clientName,
             clientEmail,
@@ -726,13 +736,32 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
             discountCode: resolvedAmount.discountCode,
             discountCents: resolvedAmount.discountCents,
             finalAmountCents: resolvedAmount.amountCents,
-          });
+          }, signedVersion);
           if (!verification.ok) {
             console.error("Intervention agreement failed verification:", verification.reason);
             throw new Error(/fee|discount/.test(verification.reason) ? AGREEMENT_AMOUNT_ERROR : AGREEMENT_OUTDATED_ERROR);
           }
           storedAgreementText = verification.text;
           agreementTerms = verification.terms;
+        } else {
+          // Family Readiness Intensive: the agreement names the client, signer and session, so
+          // the server rebuilds it from its own values and accepts only an exact match.
+          const booking = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata as Record<string, unknown> : {};
+          if (typeof booking.bookingDate !== "string" || !DATE_RE.test(booking.bookingDate) || typeof booking.bookingTime !== "string" || !TIME_RE.test(booking.bookingTime)) {
+            throw new Error("A valid session date and time are required");
+          }
+          const verification = verifyReadinessIntensiveAgreementText(agreementText, signedVersion, {
+            clientName,
+            clientEmail,
+            signerName,
+            sessionDate: booking.bookingDate,
+            sessionTime: booking.bookingTime,
+          });
+          if (!verification.ok) {
+            console.error("Readiness Intensive agreement failed verification:", verification.reason);
+            throw new Error(AGREEMENT_OUTDATED_ERROR);
+          }
+          storedAgreementText = verification.text;
         }
 
         const normalizedClientEmail = clientEmail.toLowerCase().trim();
@@ -769,23 +798,27 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         const contractId = crypto.randomUUID();
         let resolvedPdfPath: string | null = null;
 
-        // Intervention agreements get a server-built PDF (verified text + signing record). If
-        // that ever fails, fall back to the browser's copy rather than losing the document.
+        // Every agreement gets a server-built PDF (verified text + signing record). If that
+        // ever fails, fall back to the browser's copy rather than losing the document.
         let pdfBytes: Uint8Array | null = null;
-        if (contractType === "intervention") {
+        {
           try {
             const details: Array<[string, string]> = [
               ["Client", sanitizeString(clientName)],
               ["Email", normalizedClientEmail],
               ["Phone", clientPhone ? sanitizeString(clientPhone).slice(0, 25) : "Not provided"],
-              ["Loved one", agreementTerms["Loved One Name"] ?? "Not provided"],
-              ["Relationship", agreementTerms["Relationship to Loved One"] ?? "Not provided"],
-              ["Agreement amount", formatUsdFromCents(resolvedAmount.amountCents)],
             ];
+            if (contractType === "intervention") {
+              details.push(["Loved one", agreementTerms["Loved One Name"] ?? "Not provided"]);
+              details.push(["Relationship", agreementTerms["Relationship to Loved One"] ?? "Not provided"]);
+            } else {
+              details.push(["Session", formatSessionLabel(String(contractMetadata.bookingDate), String(contractMetadata.bookingTime))]);
+            }
+            details.push(["Agreement amount", formatUsdFromCents(resolvedAmount.amountCents)]);
             if (resolvedAmount.discountCode) details.push(["Private code", resolvedAmount.discountCode]);
             pdfBytes = await buildSignedContractPdf({
-              title: "Freedom Interventions Services Agreement",
-              version: INTERVENTION_CONTRACT_VERSION,
+              title: contractType === "intervention" ? "Freedom Interventions Services Agreement" : "Family Readiness Intensive Agreement",
+              version: signedVersion,
               contractId,
               details,
               agreementText: storedAgreementText,
@@ -836,7 +869,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
             signer_name: sanitizeString(signerName),
             signed_at: signedAtIso,
             agreement_text: storedAgreementText,
-            agreement_version: agreementVersion.trim(),
+            agreement_version: signedVersion,
             amount_cents: resolvedAmount.amountCents,
             discount_code: resolvedAmount.discountCode,
             discount_cents: resolvedAmount.discountCents,

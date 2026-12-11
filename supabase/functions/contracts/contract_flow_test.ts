@@ -5,11 +5,22 @@
 import { assert, assertEquals, assertMatch } from "https://deno.land/std@0.190.0/testing/asserts.ts";
 import {
   buildInterventionAgreementText,
+  buildInterventionContractBody,
   formatUsdFromCents,
-  INTERVENTION_CONTRACT_TEXT,
+  interventionFeeClause,
   INTERVENTION_CONTRACT_VERSION,
+  LEGACY_INTERVENTION_CONTRACT_TEXT,
+  LEGACY_INTERVENTION_CONTRACT_VERSION,
   verifyInterventionAgreementText,
 } from "../_shared/interventionAgreement.ts";
+import {
+  buildReadinessIntensiveAgreementText,
+  formatSessionLabel,
+  LEGACY_READINESS_INTENSIVE_AGREEMENT_TEXT,
+  LEGACY_READINESS_INTENSIVE_AGREEMENT_VERSION,
+  READINESS_INTENSIVE_AGREEMENT_VERSION,
+  READINESS_INTENSIVE_FEE_CENTS,
+} from "../_shared/readinessIntensiveAgreement.ts";
 
 // The functions read their settings when they load, so set them first and import after.
 Deno.env.set("SUPABASE_URL", "https://test.invalid");
@@ -117,6 +128,8 @@ function fakeBackend() {
           const response = await contracts(call(options.body, { authorization: "Bearer test-service" }), factory);
           return response.ok ? { data: await response.json(), error: null } : { data: null, error: { message: "failed" } };
         }
+        // The session-slot check for the Readiness Intensive: the slot is free.
+        if (name === "square-booking" && options.body?.action === "check-slot") return { data: { available: true }, error: null };
         return { data: {}, error: null };
       },
     },
@@ -181,7 +194,11 @@ const CLIENT = {
   signerName: "Jane Q. Doe",
 };
 
-function agreementFor(amounts: { base: number; discount: number; final: number; code: string | null }, overrides: Row = {}) {
+function agreementFor(
+  amounts: { base: number; discount: number; final: number; code: string | null },
+  overrides: Row = {},
+  version: string = INTERVENTION_CONTRACT_VERSION,
+) {
   return buildInterventionAgreementText({
     ...CLIENT,
     lovedOneName: "John Doe",
@@ -194,7 +211,7 @@ function agreementFor(amounts: { base: number; discount: number; final: number; 
     finalAmountCents: amounts.final,
     notes: "",
     ...overrides,
-  });
+  }, version);
 }
 
 const QUOTE_5000 = { base: 500000, discount: 0, final: 500000, code: "FREEDOM-TEST-CODE" };
@@ -282,7 +299,11 @@ Deno.test("full flow: sign at the quoted price, Square is asked for exactly that
     assertEquals(row.amount_cents, 500000);
     assertEquals(row.status, "signed-awaiting-payment");
     assertEquals(row.agreement_text, agreementFor(QUOTE_5000));
-    assert(row.agreement_text.startsWith(INTERVENTION_CONTRACT_TEXT));
+    // The family's own fee is written into the fee clause, and it is the amount charged.
+    assert(row.agreement_text.startsWith(buildInterventionContractBody({ baseAmountCents: 500000, discountCents: 0, finalAmountCents: 500000 })));
+    assert(row.agreement_text.includes('1. The fee for the intervention services under this Agreement is $5,000.00 (the "Intervention Fee").'));
+    assert(!row.agreement_text.includes("9,500"));
+    assertEquals(row.agreement_version, INTERVENTION_CONTRACT_VERSION);
     // Signing record
     assertEquals(row.metadata.audit.ip, "203.0.113.7");
     assertEquals(row.metadata.audit.user_agent, "TestBrowser/1.0");
@@ -399,7 +420,13 @@ Deno.test("signing: edited clauses, edited amounts and smuggled lines are all re
     "amount with extra digits": good.replace("Final Intervention Fee Due: $5,000", "Final Intervention Fee Due: $5,000.50"),
     "extra term smuggled in": good.replace("Signed By: Jane Q. Doe", "Special Term: fee refundable\nSigned By: Jane Q. Doe"),
     "different signer": good.replace("Signed By: Jane Q. Doe", "Signed By: Somebody Else"),
-    "client terms removed": INTERVENTION_CONTRACT_TEXT,
+    "client terms removed": buildInterventionContractBody({ baseAmountCents: 500000, discountCents: 0, finalAmountCents: 500000 }),
+    "lower fee written into the fee clause": good.replace("this Agreement is $5,000.00", "this Agreement is $500.00"),
+    "another family's wording (their fee, this family's lines)": agreementFor(QUOTE_5000).replace(
+      buildInterventionContractBody({ baseAmountCents: 500000, discountCents: 0, finalAmountCents: 500000 }),
+      buildInterventionContractBody({ baseAmountCents: 250000, discountCents: 0, finalAmountCents: 250000 }),
+    ),
+    "earlier wording passed off as the current version": agreementFor(QUOTE_5000, {}, LEGACY_INTERVENTION_CONTRACT_VERSION),
   };
   for (const [name, text] of Object.entries(tampered)) {
     const backend = fakeBackend();
@@ -427,11 +454,141 @@ Deno.test("signing: pages published before this change still sign successfully",
   // The previous page capitalised the email exactly as typed and sent a browser-made PDF.
   const backend = fakeBackend();
   seedCode(backend);
-  const text = agreementFor(QUOTE_5000, { clientEmail: "Jane@Example.com", notes: "First line\nSecond line" });
-  const response = await contracts(signRequest(text, { contractPdfBase64: btoa("%PDF-1.4 legacy") }), backend.factory);
+  // It also showed the earlier wording, which is stored exactly as that family read it.
+  const text = agreementFor(QUOTE_5000, { clientEmail: "Jane@Example.com", notes: "First line\nSecond line" }, LEGACY_INTERVENTION_CONTRACT_VERSION);
+  const response = await contracts(signRequest(text, {
+    agreementVersion: LEGACY_INTERVENTION_CONTRACT_VERSION,
+    contractPdfBase64: btoa("%PDF-1.4 legacy"),
+  }), backend.factory);
   assertEquals(response.status, 200);
-  assertEquals(backend.tables.contracts[0].client_email, "jane@example.com");
-  assertEquals(backend.tables.contracts[0].metadata.audit.pdf_source, "server");
+  const row = backend.tables.contracts[0];
+  assertEquals(row.client_email, "jane@example.com");
+  assertEquals(row.metadata.audit.pdf_source, "server");
+  assertEquals(row.agreement_version, LEGACY_INTERVENTION_CONTRACT_VERSION);
+  assert(row.agreement_text.startsWith(LEGACY_INTERVENTION_CONTRACT_TEXT));
+  assertEquals(row.amount_cents, 500000);
+});
+
+Deno.test("fee clause: states the family's own fee, and spells out a discount when there is one", () => {
+  assertEquals(
+    interventionFeeClause({ baseAmountCents: 250000, discountCents: 0, finalAmountCents: 250000 }),
+    'The fee for the intervention services under this Agreement is $2,500.00 (the "Intervention Fee").',
+  );
+  assertEquals(
+    interventionFeeClause({ baseAmountCents: 950000, discountCents: 200000, finalAmountCents: 750000 }),
+    'The fee for the intervention services is $9,500.00. A discount of $2,000.00 has been applied, so the total fee due under this Agreement is $7,500.00 (the "Intervention Fee").',
+  );
+  // Nothing about a "standard" fee is left in the current wording.
+  const body = buildInterventionContractBody({ baseAmountCents: 250000, discountCents: 0, finalAmountCents: 250000 });
+  assert(!/standard intervention fee/i.test(body));
+  assert(!body.includes("9,500"));
+});
+
+Deno.test("signing: a discounted quote is written into the agreement and charged at the reduced fee", async () => {
+  const backend = fakeBackend();
+  seedCode(backend, { base_amount_cents: 950000, amount_cents: 200000 });
+  const quoted = { base: 950000, discount: 200000, final: 750000, code: "FREEDOM-TEST-CODE" };
+  const response = await contracts(signRequest(agreementFor(quoted)), backend.factory);
+  assertEquals(response.status, 200);
+  const row = backend.tables.contracts[0];
+  assertEquals(row.amount_cents, 750000);
+  assert(row.agreement_text.includes("so the total fee due under this Agreement is $7,500.00"));
+});
+
+// ---- Family Readiness Intensive ----
+
+const SESSION = { bookingDate: "2027-01-05", bookingTime: "14:30" };
+
+function intensiveText(overrides: Row = {}) {
+  return buildReadinessIntensiveAgreementText({
+    clientName: CLIENT.clientName,
+    clientEmail: CLIENT.clientEmail,
+    signerName: CLIENT.signerName,
+    sessionDate: SESSION.bookingDate,
+    sessionTime: SESSION.bookingTime,
+    ...overrides,
+  });
+}
+
+function intensiveRequest(agreementText: string, extra: Row = {}) {
+  return call({
+    action: "create-contract",
+    contractType: "readiness-intensive",
+    ...CLIENT,
+    agreementText,
+    agreementVersion: READINESS_INTENSIVE_AGREEMENT_VERSION,
+    metadata: { ...SESSION, durationMinutes: 90 },
+    ...extra,
+  });
+}
+
+Deno.test("intensive: the agreement names the client, session and fee, and lists what is and is not included", () => {
+  const text = intensiveText();
+  assertEquals(formatSessionLabel("2027-01-05", "14:30"), "January 5, 2027 at 2:30 PM Pacific Time");
+  assertEquals(formatSessionLabel("2027-12-31", "00:05:00"), "December 31, 2027 at 12:05 AM Pacific Time");
+  assertEquals(READINESS_INTENSIVE_FEE_CENTS, 250000);
+  for (const expected of [
+    "2. What Is Included",
+    "3. What Is Not Included",
+    "7. What Consultant Expects From Client and the Family",
+    "The fee for the Family Readiness Intensive is $2,500.00",
+    "Client Name: Jane Doe",
+    "Client Email: jane@example.com",
+    "Session Selected at Signing: January 5, 2027 at 2:30 PM Pacific Time",
+    "Fee: $2,500.00",
+    "Signed By: Jane Q. Doe",
+  ]) assert(text.includes(expected), expected);
+});
+
+Deno.test("intensive: signing stores the verified agreement, a server-built PDF and the fixed fee", async () => {
+  const backend = fakeBackend();
+  const response = await contracts(intensiveRequest(intensiveText()), backend.factory);
+  assertEquals(response.status, 200);
+  const row = backend.tables.contracts[0];
+  assertEquals(row.contract_type, "readiness-intensive");
+  assertEquals(row.amount_cents, 250000);
+  assertEquals(row.agreement_text, intensiveText());
+  assertEquals(row.agreement_version, READINESS_INTENSIVE_AGREEMENT_VERSION);
+  assertEquals(row.metadata.audit.pdf_source, "server");
+  assertMatch(row.metadata.audit.agreement_sha256, /^[0-9a-f]{64}$/);
+  assertEquals(backend.files.size, 1);
+});
+
+Deno.test("intensive: edited clauses, a different fee, session or signer are all rejected", async () => {
+  const good = intensiveText();
+  const tampered: Record<string, string> = {
+    "refund clause rewritten": good.replace("is nonrefundable once this Agreement is signed", "is refundable at any time"),
+    "lower fee": good.replaceAll("$2,500.00", "$25.00"),
+    "extra support promised": good.replace("7 consecutive calendar days", "90 consecutive calendar days"),
+    "different session": intensiveText({ sessionTime: "09:00" }),
+    "different signer": intensiveText({ signerName: "Somebody Else" }),
+    "extra term smuggled in": `${good}\nSpecial Term: fee refundable`,
+    "client lines removed": good.slice(0, good.indexOf("--- CLIENT-SPECIFIC TERMS ---")).trim(),
+    "earlier wording passed off as the current version": LEGACY_READINESS_INTENSIVE_AGREEMENT_TEXT,
+  };
+  for (const [name, text] of Object.entries(tampered)) {
+    assert(text !== good, name);
+    const backend = fakeBackend();
+    const response = await contracts(intensiveRequest(text), backend.factory);
+    assertEquals(response.status, 400, name);
+    assertEquals(backend.tables.contracts.length, 0, name);
+    assertEquals(backend.files.size, 0, name);
+  }
+});
+
+Deno.test("intensive: a page published before this change still signs, and only with the exact earlier wording", async () => {
+  const backend = fakeBackend();
+  const legacy = { agreementVersion: LEGACY_READINESS_INTENSIVE_AGREEMENT_VERSION, contractPdfBase64: btoa("%PDF-1.4 legacy") };
+  const ok = await contracts(intensiveRequest(LEGACY_READINESS_INTENSIVE_AGREEMENT_TEXT, legacy), backend.factory);
+  assertEquals(ok.status, 200);
+  assertEquals(backend.tables.contracts[0].agreement_text, LEGACY_READINESS_INTENSIVE_AGREEMENT_TEXT);
+  assertEquals(backend.tables.contracts[0].agreement_version, LEGACY_READINESS_INTENSIVE_AGREEMENT_VERSION);
+
+  const edited = LEGACY_READINESS_INTENSIVE_AGREEMENT_TEXT.replace("are nonrefundable", "are refundable");
+  assert(edited !== LEGACY_READINESS_INTENSIVE_AGREEMENT_TEXT);
+  const refused = await contracts(intensiveRequest(edited, legacy), backend.factory);
+  assertEquals(refused.status, 400);
+  assertEquals(backend.tables.contracts.length, 1);
 });
 
 Deno.test("signing: an abandoned checkout can be signed again with the same code; a paid one cannot", async () => {

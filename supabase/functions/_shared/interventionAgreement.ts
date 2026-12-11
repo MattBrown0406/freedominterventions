@@ -5,12 +5,63 @@
 // so the wording a family reviews on the page is the wording that gets stored and put in the
 // signed PDF. Keep this file free of imports and of browser/Deno-only APIs so both sides can
 // load it. If the legal wording changes, bump INTERVENTION_CONTRACT_VERSION.
+//
+// The fee each family was quoted is written into the "Fees and Payment" clause itself, so the
+// body is built per family (buildInterventionContractBody) rather than being one fixed text.
 
-export const INTERVENTION_CONTRACT_VERSION = "2026.04.25";
+export const INTERVENTION_CONTRACT_VERSION = "2026.12.11";
 
-export const INTERVENTION_CONTRACT_TEXT = `INTERVENTION SERVICES AGREEMENT
+// The wording used before the fee was written into the clause ("The standard intervention fee
+// is $9,500.00"). A page published before this change still sends it, and what a family read
+// is what must be stored, so the server keeps accepting it under its own version.
+export const LEGACY_INTERVENTION_CONTRACT_VERSION = "2026.04.25";
 
-Version: ${INTERVENTION_CONTRACT_VERSION}
+export type AgreementAmounts = {
+  baseAmountCents: number;
+  discountCents: number;
+  finalAmountCents: number;
+};
+
+/** "$9,500" for whole-dollar amounts, "$4,999.50" when there are cents (never rounds). */
+export function formatUsdFromCents(cents: number): string {
+  const whole = Number.isInteger(cents) && cents % 100 === 0;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(cents / 100);
+}
+
+/** "$9,500.00": how amounts are written inside the agreement's clauses. */
+export function formatUsdWithCents(cents: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}
+
+/** The sentence in "Fees and Payment" that states this family's fee. */
+export function interventionFeeClause(amounts: AgreementAmounts): string {
+  const fee = formatUsdWithCents(amounts.finalAmountCents);
+  if (amounts.discountCents > 0) {
+    return `The fee for the intervention services is ${formatUsdWithCents(amounts.baseAmountCents)}. A discount of ${formatUsdWithCents(amounts.discountCents)} has been applied, so the total fee due under this Agreement is ${fee} (the "Intervention Fee").`;
+  }
+  return `The fee for the intervention services under this Agreement is ${fee} (the "Intervention Fee").`;
+}
+
+const CHECKOUT_CLAUSE = "The Intervention Fee is the amount presented to Client for payment at checkout when this Agreement is signed.";
+
+const LEGACY_FEE_CLAUSES: [string, string] = [
+  "The standard intervention fee is $9,500.00.",
+  "If a valid discount code is applied and accepted by Interventionist's system, the discount amount reduces the fee shown in this Agreement and at checkout.",
+];
+
+const contractBody = (version: string, feeClauses: [string, string]) => `INTERVENTION SERVICES AGREEMENT
+
+Version: ${version}
 
 Parties
 This Intervention Services Agreement (the "Agreement") is entered into between Freedom Interventions ("Interventionist") and the financially responsible party who signs this Agreement ("Client"). The person for whom intervention-related services are being sought is referred to as the "Participant." The Participant is not a signatory unless separately identified as Client.
@@ -39,8 +90,8 @@ Client agrees to:
 5. Remain financially responsible for all fees and approved expenses under this Agreement.
 
 Fees and Payment
-1. The standard intervention fee is $9,500.00.
-2. If a valid discount code is applied and accepted by Interventionist's system, the discount amount reduces the fee shown in this Agreement and at checkout.
+1. ${feeClauses[0]}
+2. ${feeClauses[1]}
 3. The intervention fee is earned in exchange for reserving availability, planning, consultation, preparation, and intervention-related professional services, and is non-refundable once this Agreement is signed.
 4. Full payment is due before substantive planning begins unless Interventionist agrees otherwise in writing.
 5. Additional in-person days or services outside the included scope may be billed separately at rates disclosed in writing.
@@ -81,19 +132,21 @@ General Terms
 Acknowledgment
 By signing, Client confirms that Client has read this Agreement, understands it, had the opportunity to ask questions, and voluntarily agrees to its terms.`;
 
+/** The agreement body for one family, with their fee written into the fee clause. */
+export function buildInterventionContractBody(amounts: AgreementAmounts): string {
+  return contractBody(INTERVENTION_CONTRACT_VERSION, [interventionFeeClause(amounts), CHECKOUT_CLAUSE]);
+}
+
+export const LEGACY_INTERVENTION_CONTRACT_TEXT = contractBody(LEGACY_INTERVENTION_CONTRACT_VERSION, LEGACY_FEE_CLAUSES);
+
+const bodyForVersion = (version: string, amounts: AgreementAmounts): string | null => {
+  if (version === INTERVENTION_CONTRACT_VERSION) return buildInterventionContractBody(amounts);
+  if (version === LEGACY_INTERVENTION_CONTRACT_VERSION) return LEGACY_INTERVENTION_CONTRACT_TEXT;
+  return null;
+};
+
 export const CLIENT_TERMS_MARKER = "--- CLIENT-SPECIFIC TERMS ---";
 export const MAX_CASE_NOTES_LENGTH = 1200;
-
-/** "$9,500" for whole-dollar amounts, "$4,999.50" when there are cents (never rounds). */
-export function formatUsdFromCents(cents: number): string {
-  const whole = Number.isInteger(cents) && cents % 100 === 0;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(cents / 100);
-}
 
 export type InterventionAgreementFields = {
   clientName: string;
@@ -131,9 +184,14 @@ const TERM_LABELS = [
 const clean = (value: string | null | undefined) => (value ?? "").trim();
 
 /** The complete text a client reviews and signs: the agreement body plus their own terms. */
-export function buildInterventionAgreementText(fields: InterventionAgreementFields): string {
+export function buildInterventionAgreementText(
+  fields: InterventionAgreementFields,
+  version: string = INTERVENTION_CONTRACT_VERSION,
+): string {
+  const body = bodyForVersion(version, fields);
+  if (body === null) throw new Error(`Unknown agreement version: ${version}`);
   return [
-    INTERVENTION_CONTRACT_TEXT,
+    body,
     "",
     CLIENT_TERMS_MARKER,
     `Client Name: ${fields.clientName}`,
@@ -167,18 +225,22 @@ export type AgreementVerification =
   | { ok: false; reason: string };
 
 /**
- * Checks that a submitted agreement is the unmodified agreement body followed by exactly the
- * expected client-specific lines, with the server-approved fee, code and signer. Anything else
- * (edited clauses, extra lines, a different amount) is rejected, so the stored record can only
- * ever be the real agreement.
+ * Checks that a submitted agreement is the unmodified agreement body for its version (with
+ * the server-approved fee written into the fee clause) followed by exactly the expected
+ * client-specific lines, with the approved fee, code and signer. Anything else (edited
+ * clauses, extra lines, a different amount) is rejected, so the stored record can only ever
+ * be the real agreement.
  */
 export function verifyInterventionAgreementText(
   submitted: unknown,
   expected: AgreementExpectation,
+  version: string = INTERVENTION_CONTRACT_VERSION,
 ): AgreementVerification {
   if (typeof submitted !== "string") return { ok: false, reason: "missing agreement text" };
+  const body = bodyForVersion(version, expected);
+  if (body === null) return { ok: false, reason: "unknown agreement version" };
   const text = submitted.replace(/\r\n?/g, "\n").trim();
-  const prefix = `${INTERVENTION_CONTRACT_TEXT}\n\n${CLIENT_TERMS_MARKER}\n`;
+  const prefix = `${body}\n\n${CLIENT_TERMS_MARKER}\n`;
   if (!text.startsWith(prefix)) return { ok: false, reason: "agreement body was changed" };
 
   const lines = text.slice(prefix.length).split("\n");

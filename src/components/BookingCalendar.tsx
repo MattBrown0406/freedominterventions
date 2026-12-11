@@ -18,6 +18,7 @@ import { z } from "zod";
 import { trackEvent } from "@/lib/analytics";
 import { getFunnelAttribution } from "@/lib/funnelAttribution";
 import { bookingDateTime } from "@/lib/bookingTime";
+import { buildReadinessIntensiveAgreementText, READINESS_INTENSIVE_AGREEMENT_VERSION } from "@/lib/contracts";
 
 // Square credentials
 const SQUARE_APPLICATION_ID = 'sq0idp-34je5bVBSLY-rwjmh47qrw';
@@ -95,73 +96,6 @@ const getFunctionErrorMessage = async (error: unknown, fallback: string): Promis
   return getErrorMessage(error, fallback);
 };
 
-const FRI_AGREEMENT_VERSION = "fri-v1";
-const FRI_AGREEMENT_TEXT = `FAMILY READINESS INTENSIVE AGREEMENT
-
-Freedom Interventions
-Matt Brown
-FreedomInterventions.com
-(458) 298-8000
-
-This Family Readiness Intensive Agreement ("Agreement") is entered into by and between Freedom Interventions ("Consultant") and the undersigned client ("Client").
-
-1. Services
-Client is engaging Consultant for a Family Readiness Intensive focused on evaluating the family system, current crisis dynamics, intervention readiness, communication strategy, boundary guidance, and immediate next-step recommendations relating to a loved one struggling with substance use or related behavioral health concerns.
-
-The Family Readiness Intensive includes:
-• one 90-minute consultation session, typically by Zoom unless otherwise arranged
-• review of the family situation and relevant background shared by Client
-• strategic guidance and recommendations
-• up to 7 days of reasonable follow-up support by phone, Zoom, text, or email, at Consultant’s discretion and subject to scheduling availability
-
-2. Fee
-The fee for the Family Readiness Intensive is $2,500.00.
-
-Client understands and agrees that this fee is earned in exchange for Consultant reserving time, providing specialized professional guidance, and making availability and follow-up support available to Client.
-
-3. Payment Terms
-Payment is due in full at the time of signing unless otherwise stated in writing by Consultant.
-
-No services are guaranteed to begin until this Agreement is signed and payment has been successfully processed.
-
-4. No Guarantee of Outcome
-Client understands that Consultant does not and cannot guarantee any specific outcome, including but not limited to:
-• that a loved one will accept help
-• that a loved one will enter treatment
-• that a family intervention will occur
-• that any particular relationship, treatment, or recovery result will follow
-
-Consultant agrees only to provide professional guidance, experience-based recommendations, and agreed support services.
-
-5. Nonrefundable Fee
-Client acknowledges that the Family Readiness Intensive requires Consultant to reserve time, prepare for the matter, provide specialized advisory services, and make follow-up availability available.
-
-Accordingly, all fees paid under this Agreement are nonrefundable once the Agreement is signed and payment is processed, including in circumstances where:
-• Client later decides not to proceed
-• Client does not attend or fully participate
-• Client believes the family is not ready
-• the loved one refuses help or treatment
-• the family elects not to move forward with any further services
-
-Client agrees not to initiate a chargeback, payment dispute, or reversal based on dissatisfaction with outcome alone where Consultant has made the agreed professional time, guidance, and support available.
-
-6. Scheduling and Rescheduling
-Consultant will make reasonable efforts to schedule the session promptly. If Client needs to reschedule, Client agrees to provide as much notice as possible. Consultant will make reasonable efforts to accommodate a rescheduled session, but availability is not guaranteed on Client’s preferred timeline.
-
-7. Client Responsibility
-Client agrees to provide accurate information to the best of their knowledge and to participate honestly and in good faith. Client understands that the quality of strategic guidance may depend in part on the completeness and accuracy of the information provided.
-
-8. Not Medical or Legal Advice
-Consultant does not provide medical care, psychiatric treatment, legal advice, or emergency services. If there is an immediate safety risk, medical emergency, overdose concern, or psychiatric crisis, Client should contact 911 or appropriate emergency services immediately.
-
-9. Confidentiality
-Consultant will use reasonable discretion regarding information shared by Client, subject to legal, ethical, safety, and practical limitations. Electronic communications and virtual meetings carry inherent privacy and security risks that cannot be entirely eliminated.
-
-10. Entire Agreement
-This Agreement reflects the entire understanding between the parties regarding the Family Readiness Intensive and supersedes prior discussions relating to this specific service, unless modified in writing.
-
-11. Acceptance
-By signing below, Client acknowledges that Client has read this Agreement, understands it, and agrees to its terms, including the nonrefundable nature of the fee.`;
 
 type Step = 'type' | 'date' | 'time' | 'details' | 'agreement' | 'payment' | 'confirmation';
 
@@ -636,10 +570,19 @@ export const BookingCalendar = ({ defaultBookingType }: BookingCalendarProps) =>
       let error;
 
       if (bookingType === 'readiness-intensive') {
+        // The agreement names this client, signer and session; the server rebuilds it from
+        // the same values and only stores a copy that matches.
+        const friAgreementText = buildReadinessIntensiveAgreementText({
+          clientName: customerInfo.name,
+          clientEmail: customerInfo.email,
+          signerName: friSignerName,
+          sessionDate: bookingDate,
+          sessionTime: selectedTime,
+        });
         const { generateContractPdf } = await import("@/utils/generateContractPdf");
         const pdfBlob = generateContractPdf({
           contractTitle: 'Family Readiness Intensive Agreement',
-          contractVersion: FRI_AGREEMENT_VERSION,
+          contractVersion: READINESS_INTENSIVE_AGREEMENT_VERSION,
           clientName: customerInfo.name,
           clientEmail: customerInfo.email,
           clientPhone: customerInfo.phone || '',
@@ -651,7 +594,7 @@ export const BookingCalendar = ({ defaultBookingType }: BookingCalendarProps) =>
             'Your Appointment': formatTimeInUserTz(selectedTime, selectedDate),
             'Provider Appointment': bookingDateTime(format(selectedDate, 'yyyy-MM-dd'), selectedTime, 'America/Los_Angeles'),
           },
-          agreementText: FRI_AGREEMENT_TEXT,
+          agreementText: friAgreementText,
         });
 
         const pdfBase64 = await new Promise<string>((resolve, reject) => {
@@ -673,8 +616,8 @@ export const BookingCalendar = ({ defaultBookingType }: BookingCalendarProps) =>
             clientEmail: customerInfo.email,
             clientPhone: customerInfo.phone || null,
             signerName: friSignerName.trim(),
-            agreementText: FRI_AGREEMENT_TEXT,
-            agreementVersion: FRI_AGREEMENT_VERSION,
+            agreementText: friAgreementText,
+            agreementVersion: READINESS_INTENSIVE_AGREEMENT_VERSION,
             amountCents: offer.priceCents,
             contractPdfBase64: pdfBase64,
           metadata: {
@@ -966,7 +909,7 @@ export const BookingCalendar = ({ defaultBookingType }: BookingCalendarProps) =>
                   </div>
                   <div className="rounded-lg border bg-background p-5 space-y-4">
                     <h4 className="font-semibold text-lg">Family Readiness Intensive Agreement</h4>
-                    <Textarea value={FRI_AGREEMENT_TEXT} readOnly className="min-h-[360px] text-sm leading-6 bg-muted/40" />
+                    <Textarea value={buildReadinessIntensiveAgreementText({ clientName: customerInfo.name, clientEmail: customerInfo.email, signerName: friSignerName, sessionDate: format(selectedDate, 'yyyy-MM-dd'), sessionTime: selectedTime })} readOnly aria-label="Agreement text" className="min-h-[360px] text-sm leading-6 bg-muted/40" />
                     <div className="space-y-2"><Label htmlFor="fri-signer-name">Type your full legal name</Label><Input id="fri-signer-name" value={friSignerName} onChange={(e) => { setFriSignerName(e.target.value); if (friAgreementError) setFriAgreementError(null); }} placeholder="Full legal name" maxLength={100} /></div>
                     <div className="flex items-start gap-3 rounded-lg border p-4"><Checkbox id="fri-agreement-accepted" checked={friAgreementAccepted} onCheckedChange={(checked) => { setFriAgreementAccepted(checked === true); if (friAgreementError) setFriAgreementError(null); }} /><Label htmlFor="fri-agreement-accepted" className="leading-6 font-normal">I have read this agreement, understand it, and agree to its terms, including the nonrefundable nature of the fee.</Label></div>
                     {friAgreementError && <p className="text-sm text-destructive">{friAgreementError}</p>}

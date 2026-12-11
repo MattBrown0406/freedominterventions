@@ -1,15 +1,20 @@
-// The agreement wording, version and text builder live in one file that the website and the
+// The agreement wording, versions and text builders live in files that the website and the
 // `contracts` Edge Function both import, so the two can never drift apart. Edit the wording
-// there (supabase/functions/_shared/interventionAgreement.ts), not here.
+// there (supabase/functions/_shared/interventionAgreement.ts and
+// readinessIntensiveAgreement.ts), not here.
 export {
   buildInterventionAgreementText,
   CLIENT_TERMS_MARKER,
   formatUsdFromCents,
-  INTERVENTION_CONTRACT_TEXT,
+  interventionFeeClause,
   INTERVENTION_CONTRACT_VERSION,
   MAX_CASE_NOTES_LENGTH,
 } from "../../supabase/functions/_shared/interventionAgreement";
 export type { InterventionAgreementFields } from "../../supabase/functions/_shared/interventionAgreement";
+export {
+  buildReadinessIntensiveAgreementText,
+  READINESS_INTENSIVE_AGREEMENT_VERSION,
+} from "../../supabase/functions/_shared/readinessIntensiveAgreement";
 
 export const STANDARD_INTERVENTION_FEE_CENTS = 950000;
 export const STANDARD_INTERVENTION_FEE_DOLLARS = STANDARD_INTERVENTION_FEE_CENTS / 100;

@@ -44,11 +44,12 @@ export async function sha256Hex(data: string | Uint8Array): Promise<string> {
 }
 
 // A short line with no closing punctuation, followed by body text, is a section heading
-// ("Fees and Payment", "Termination", ...).
+// ("Fees and Payment", "7. What Consultant Expects From Client and the Family", ...). List
+// items ("a. ...", "• ...") never are.
 function isHeading(line: string): boolean {
   const trimmed = line.trim();
   if (!trimmed || trimmed.length > 60) return false;
-  if (/^\d+\./.test(trimmed)) return false;
+  if (/^(?:[a-z]\.|[•*-])\s/.test(trimmed)) return false;
   return !/[.;:,]$/.test(trimmed);
 }
 

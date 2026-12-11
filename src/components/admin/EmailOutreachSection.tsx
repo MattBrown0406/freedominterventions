@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { interventionFeeClause } from "@/lib/contracts";
 
 type DiscountCode = {
   id: string;
@@ -36,7 +37,7 @@ export default function EmailOutreachSection() {
   const { toast } = useToast();
   const [prospectName, setProspectName] = useState("");
   const [prospectEmail, setProspectEmail] = useState("");
-  const [baseAmount, setBaseAmount] = useState("9500");
+  const [baseAmount, setBaseAmount] = useState("");
   const [discountAmount, setDiscountAmount] = useState("0");
   const [expiresDays, setExpiresDays] = useState("30");
   const [personalNote, setPersonalNote] = useState("");
@@ -145,6 +146,8 @@ export default function EmailOutreachSection() {
       if (!previewOnly) {
         setProspectName("");
         setProspectEmail("");
+        // Each family's amount is typed fresh, so the last family's figure can't be reused by accident.
+        setBaseAmount("");
         setDiscountAmount("0");
         setPersonalNote("");
         loadCodes();
@@ -197,6 +200,7 @@ export default function EmailOutreachSection() {
   const baseCents = Math.round(Number.parseFloat(baseAmount || "0") * 100);
   const discountCents = Math.round(Number.parseFloat(discountAmount || "0") * 100);
   const finalCents = Math.max(baseCents - discountCents, 0);
+  const amountsReady = Number.isFinite(baseCents) && Number.isFinite(discountCents) && baseCents > 0 && discountCents >= 0 && finalCents > 0;
 
   return (
     <Card>
@@ -226,7 +230,7 @@ export default function EmailOutreachSection() {
               </div>
               <div className="space-y-2">
                 <Label>Contract amount ($)</Label>
-                <Input type="number" min={1} step={1} value={baseAmount} onChange={(event) => setBaseAmount(event.target.value)} />
+                <Input type="number" min={1} step={1} value={baseAmount} onChange={(event) => setBaseAmount(event.target.value)} placeholder="e.g. 7500" />
               </div>
               <div className="space-y-2">
                 <Label>Discount amount ($)</Label>
@@ -245,14 +249,23 @@ export default function EmailOutreachSection() {
               <Label>Personal note</Label>
               <Textarea value={personalNote} onChange={(event) => setPersonalNote(event.target.value)} rows={3} placeholder="A short note that appears in the email..." />
             </div>
-            <p className="text-sm text-muted-foreground">
-              Final amount: <strong>{formatUsd(finalCents)}</strong>
-            </p>
+            {amountsReady ? (
+              <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground space-y-1">
+                <p>
+                  Final amount: <strong className="text-foreground">{formatUsd(finalCents)}</strong> (this is what Square will collect)
+                </p>
+                <p>
+                  The agreement this family signs will read: <span className="text-foreground">"{interventionFeeClause({ baseAmountCents: baseCents, discountCents, finalAmountCents: finalCents })}"</span>
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Enter the contract amount for this family. It is written into their agreement and is the amount Square collects.</p>
+            )}
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => sendProspect(true)} disabled={sendingProspect || !prospectName || !prospectEmail}>
+              <Button variant="outline" onClick={() => sendProspect(true)} disabled={sendingProspect || !prospectName || !prospectEmail || !amountsReady}>
                 {sendingProspect ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Send Preview
               </Button>
-              <Button onClick={() => sendProspect(false)} disabled={sendingProspect || !prospectName || !prospectEmail}>
+              <Button onClick={() => sendProspect(false)} disabled={sendingProspect || !prospectName || !prospectEmail || !amountsReady}>
                 <Send className="mr-2 h-4 w-4" /> Send to Prospect
               </Button>
             </div>

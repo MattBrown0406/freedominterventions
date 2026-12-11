@@ -82,6 +82,9 @@ try {
     assert.match(agreement, /Client Name: Jane Doe\n/);
     assert.match(agreement, /Loved One Name: John Doe\n/);
     assert.match(agreement, /Final Intervention Fee Due: \$5,000\n/);
+    // This family's fee is written into the agreement's own fee clause, not just listed below it.
+    assert(agreement.includes('1. The fee for the intervention services under this Agreement is $5,000.00 (the "Intervention Fee").'));
+    assert.doesNotMatch(agreement, /9,500/);
     assert.match(agreement, /Signed By: Jane Q\. Doe\n/);
 
     await page.getByRole('button', { name: 'Sign and continue to pay $5,000' }).click();
@@ -170,6 +173,7 @@ try {
     const created = calls.find((c) => c.action === 'create-contract');
     assert.equal(created.discountCode, null);
     assert.match(created.agreementText, /Discount Code: None\n/);
+    assert(created.agreementText.includes('under this Agreement is $9,500.00 (the "Intervention Fee").'));
     assert(!calls.some((c) => c.action === 'validate-discount-code'));
     console.log('PASS no code: standard agreement at $9,500');
     await close();

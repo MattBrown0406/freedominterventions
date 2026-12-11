@@ -28,12 +28,33 @@ paid, with its PDF and signing record.
   used by the page and the function. The function rejects any submitted text that is not that
   wording plus the expected client lines and the approved fee. Change the wording there and bump
   `INTERVENTION_CONTRACT_VERSION`.
+- **Each family's fee is written into the agreement itself.** The amount typed in "Send to
+  Prospect" becomes the first sentence of "Fees and Payment" ("The fee for the intervention
+  services under this Agreement is $5,000.00 ..."; with a discount, the fee, the discount and the
+  total are all stated). The admin form shows that sentence before sending. The amount field
+  starts empty for every family.
 - **The signed PDF is built on the server** (`_shared/contractPdf.ts`) from the verified text,
   with a signing record: time, IP address, browser, and a SHA-256 fingerprint of the text. The
   same record, plus a fingerprint of the PDF, is saved under `contracts.metadata.audit`. The
   browser still uploads its own copy; it is only used if server generation fails.
 - **Amounts are whole dollars**, so the fee written in the agreement always equals the charge.
 - No database changes are needed for any of this.
+
+## Family Readiness Intensive
+
+Booked and signed inside the booking calendar (`/?type=readiness-intensive#booking`), at the
+fixed $2,500 fee. Its wording lives in `supabase/functions/_shared/readinessIntensiveAgreement.ts`
+and follows the same rules: the signed text names the client, the signer and the session chosen,
+the function rebuilds it from its own values and stores only an exact match, and the signed PDF
+with its signing record is built on the server. Change the wording there and bump
+`READINESS_INTENSIVE_AGREEMENT_VERSION`.
+
+## Earlier wording
+
+Both files keep the wording that was live before (`2026.04.25` and `fri-v1`). A page published
+before this change still shows it, and what a family read is what gets stored, under that
+version. Once the new page has been published for a while, those two legacy entries can be
+removed.
 
 ## Release order
 
@@ -49,4 +70,5 @@ deno test --allow-all supabase/functions/contracts/contract_flow_test.ts
 # Page behaviour in a browser, with every outside request intercepted
 npm run build:client && npm run preview -- --host 127.0.0.1 --port 4377
 ORIGIN=http://127.0.0.1:4377 node tests/contract-browser.mjs
+ORIGIN=http://127.0.0.1:4377 node tests/intensive-agreement-browser.mjs
 ```
