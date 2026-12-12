@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { escapeHtml, sendResendEmail, sendSystemEmail } from "../_shared/resend.ts";
 import { isServiceRoleRequest, unauthorized } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { intensiveAssessmentEmailBlock } from "../_shared/intensiveAssessment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -413,7 +414,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
             For 7 days following your 90-minute Zoom session, you'll have direct access to Matt by
             <strong>Zoom, phone, text, or email</strong> as you put your family's plan into action.
           </p>
-        </div>`
+        </div>${intensiveAssessmentEmailBlock()}`
       : '';
 
     // Send confirmation email

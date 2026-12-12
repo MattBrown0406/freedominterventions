@@ -49,6 +49,21 @@ the function rebuilds it from its own values and stores only an exact match, and
 with its signing record is built on the server. Change the wording there and bump
 `READINESS_INTENSIVE_AGREEMENT_VERSION`.
 
+### Pre-session family assessment
+
+Once an intensive is paid for, the client is sent a link to the family assessment
+(`/assessment?for=intensive`): in the Zoom confirmation (`send-booking-confirmation`) and in the
+payment receipt (`send-contract-notification`). The link and its email wording live in
+`supabase/functions/_shared/intensiveAssessment.ts`; it never carries a name or email.
+
+The assessment is the existing intake with two planning sections (13 and 14) whose answers feed
+the agreement's deliverables: the action plan, the bottom lines / boundaries / leverage
+worksheet, treatment options, and communication scripts. Those answers are saved as labelled
+lines on columns the `assessments` table already had, so the admin Assessments tab and PDF show
+them with no database change. `submit-assessment` treats a submission as session prep when it
+came from that link or a paid intensive exists for the email: the family gets a "reviewing this
+before your session" confirmation and is not put in the consultation follow-up sequence.
+
 ## Earlier wording
 
 Both files keep the wording that was live before (`2026.04.25` and `fri-v1`). A page published
@@ -71,4 +86,8 @@ deno test --allow-all supabase/functions/contracts/contract_flow_test.ts
 npm run build:client && npm run preview -- --host 127.0.0.1 --port 4377
 ORIGIN=http://127.0.0.1:4377 node tests/contract-browser.mjs
 ORIGIN=http://127.0.0.1:4377 node tests/intensive-agreement-browser.mjs
+ORIGIN=http://127.0.0.1:4377 node tests/assessment-intensive-browser.mjs
+
+# Assessment link in the purchase emails, and how an intensive client's assessment is handled
+deno test --allow-all supabase/functions/intensive-assessment_test.ts
 ```

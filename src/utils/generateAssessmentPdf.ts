@@ -420,7 +420,7 @@ export const generateAssessmentPdf = async (assessment: Assessment): Promise<voi
     
     const labelWidth = doc.getTextWidth(labelText) + 2;
     
-    if (options?.inline !== false && displayValue.length < 60) {
+    if (options?.inline !== false && displayValue.length < 60 && !displayValue.includes("\n")) {
       doc.text(displayValue, margin + labelWidth, yPos);
       yPos += 5;
     } else {

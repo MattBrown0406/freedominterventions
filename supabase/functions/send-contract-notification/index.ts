@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { escapeHtml } from "../_shared/resend.ts";
 import { isServiceRoleRequest, unauthorized } from "../_shared/auth.ts";
 import { formatUsdFromCents } from "../_shared/interventionAgreement.ts";
+import { intensiveAssessmentReceiptHtml } from "../_shared/intensiveAssessment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -37,7 +38,7 @@ async function sendEmail(payload: Record<string, unknown>) {
   }
 }
 
-serve(async (req) => {
+export const handler = async (req: Request, clientFactory = createClient): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -51,7 +52,7 @@ serve(async (req) => {
     const { contractId, event }: ContractNotificationRequest = await req.json();
     if (!contractId || (event !== "signed" && event !== "paid")) throw new Error("contractId and a valid event are required");
 
-    const supabase = createClient(
+    const supabase = clientFactory(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
@@ -165,6 +166,7 @@ serve(async (req) => {
           ? "<p>Attached is a copy of your signed PDF document for your records.</p>"
           : "<p>If you would like a copy of your signed agreement, just reply to this email.</p>"}
         <p><strong>Amount paid:</strong> ${escapeHtml(amountLabel)}</p>
+        ${contract.contract_type === "readiness-intensive" ? intensiveAssessmentReceiptHtml() : ""}
         <p>If you need anything, reply to this email or contact Freedom Interventions.</p>
       `;
 
@@ -190,4 +192,6 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) serve((req) => handler(req));

@@ -21,6 +21,14 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Plus, Trash2, ChevronLeft, ChevronRight, AlertTriangle, CheckCircle, ShieldCheck } from "lucide-react";
 import { DSM_CRITERIA, MENTAL_HEALTH_SYMPTOMS, RELAPSE_TRIGGERS, ENABLING_BEHAVIORS, SUBSTANCES_LIST, ROUTES_OF_ADMINISTRATION, PHYSICAL_WITHDRAWAL_SYMPTOMS, PSYCHOLOGICAL_WITHDRAWAL_SYMPTOMS } from "@/components/assessment/types";
 import InsuranceCardUpload from "@/components/assessment/InsuranceCardUpload";
+import {
+  BoundariesLeverageSection,
+  EMPTY_FAMILY_PLAN_ANSWERS,
+  labeledAnswers,
+  LOVED_ONE_AWARE_LABELS,
+  NextStepsSection,
+  TREATMENT_LOCATION_LABELS,
+} from "@/components/assessment/sections/FamilyPlanSections";
 import { trackEvent } from "@/lib/analytics";
 import { getFunnelAttribution } from "@/lib/funnelAttribution";
 
@@ -73,7 +81,7 @@ const REQUIRED_FIELDS: Record<number, { field: string; label: string; email?: bo
     { field: "age", label: "Age" },
   ],
   3: [{ field: "primarySubstances", label: "Primary Substance(s) of Concern" }],
-  12: [{ field: "familySignature", label: "Electronic Signature" }],
+  14: [{ field: "familySignature", label: "Electronic Signature" }],
 };
 
 // In-progress answers are saved on this device so a refresh, a locked phone, or
@@ -118,6 +126,17 @@ const clearDraft = () => {
 
 const draftArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
+// Family Readiness Intensive clients arrive from their confirmation email with
+// ?for=intensive. The page then explains that this prepares Matt for their session.
+const INTAKE_FOR_INTENSIVE = "readiness-intensive";
+const arrivedForIntensive = (): boolean => {
+  try {
+    return new URLSearchParams(window.location.search).get("for") === "intensive";
+  } catch {
+    return false;
+  }
+};
+
 /** Defaults plus any saved values for known fields (nested objects merged one level). */
 const restoreFormData = <T extends Record<string, unknown>>(defaults: T, saved?: Record<string, unknown>): T => {
   if (!saved || typeof saved !== "object") return defaults;
@@ -141,7 +160,7 @@ const Assessment = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const totalSections = 12;
+  const totalSections = 14;
   const [initialDraft] = useState(readDraft);
   const [restoredFromDraft, setRestoredFromDraft] = useState(Boolean(initialDraft));
   const [currentSection, setCurrentSection] = useState(() => {
@@ -327,11 +346,32 @@ const Assessment = () => {
     urgencyLevel: "",
     immediateSafetyConcerns: "",
     additionalInformation: "",
+
+    // Sections 13-14: boundaries, communication, treatment planning and next steps
+    ...EMPTY_FAMILY_PLAN_ANSWERS,
+
+    // Kept with the saved answers so a client who returns without the emailed
+    // link is still recognized as preparing for their intensive session.
+    intakeFor: arrivedForIntensive() ? INTAKE_FOR_INTENSIVE : "",
+
     familySignature: "",
-  }, initialDraft?.formData));
+  }, arrivedForIntensive() ? { ...initialDraft?.formData, intakeFor: INTAKE_FOR_INTENSIVE } : initialDraft?.formData));
+  const forIntensive = formData.intakeFor === INTAKE_FOR_INTENSIVE;
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Check-all-that-apply questions in the family plan sections.
+  const handleListToggle = (
+    field: "familyProvides" | "reactionsWhenConfronted" | "levelsOfCareOpen" | "followUpContact",
+    option: string,
+    checked: boolean,
+  ) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: checked ? [...prev[field].filter(o => o !== option), option] : prev[field].filter(o => o !== option),
+    }));
   };
 
   const handleDsmChange = (criterionId: string, checked: boolean) => {
@@ -555,7 +595,10 @@ const Assessment = () => {
         willingness_to_change: formData.willingnessToChange || null,
         what_worked_before: formData.whatWorkedBefore || null,
         what_didnt_work: formData.whatDidntWork || null,
-        treatment_goals: formData.treatmentGoals || null,
+        treatment_goals: labeledAnswers([
+          ["Wants from the session", formData.sessionGoals],
+          ["Top questions", formData.topQuestions],
+        ]),
         resistance_factors: formData.resistanceFactors || null,
         relapse_triggers: formData.relapseTriggers.length > 0 ? formData.relapseTriggers : null,
         high_risk_situations: formData.highRiskSituations || null,
@@ -580,14 +623,26 @@ const Assessment = () => {
         dui_history: formData.duiHistory || null,
         family_members_participating: familyMembers.length > 0 ? familyMembers : null,
         family_unity_level: formData.familyUnityLevel || null,
-        family_communication_patterns: formData.familyCommunicationPatterns || null,
+        family_communication_patterns: labeledAnswers([
+          ["Reacts to the subject with", formData.reactionsWhenConfronted],
+          ["Listens to / respects", formData.trustedVoices],
+          ["People or topics that make it worse", formData.peopleToExclude],
+          ["Current contact", formData.howFamilyCommunicates],
+        ]),
         family_conflicts: formData.familyConflicts || null,
         family_conflicts_details: formData.familyConflictsDetails || null,
         divorced_parents: formData.divorcedParents || null,
         estranged_family_members: formData.estrangedFamilyMembers || null,
         estranged_details: formData.estrangedDetails || null,
         codependency_patterns: formData.codependencyPatterns || null,
-        boundaries_assessment: formData.boundariesAssessment || null,
+        boundaries_assessment: labeledAnswers([
+          ["Family currently provides", formData.familyProvides],
+          ["Who provides what", formData.familyProvidesDetails],
+          ["Boundaries tried and what happened", formData.boundariesTried],
+          ["Willing to change or stop", formData.willingToChange],
+          ["Not willing to do", formData.notWillingToDo],
+          ["Worries about holding a boundary", formData.boundaryFears],
+        ]),
         family_enabling: formData.familyEnabling || null,
         enabling_details: formData.enablingDetails || null,
         family_secrets: formData.familySecrets || null,
@@ -605,7 +660,7 @@ const Assessment = () => {
         violence_history: formData.violenceHistory || null,
         violence_details: formData.violenceDetails || null,
         financial_impact: formData.financialImpact || null,
-        financial_details: formData.financialDetails || null,
+        financial_details: labeledAnswers([["Who would pay for treatment, and how", formData.financialDetails]]),
         job_loss_due_to_use: formData.jobLossDueToUse || null,
         relationship_losses: formData.relationshipLosses || null,
         stolen_from_family: formData.stolenFromFamily || null,
@@ -613,10 +668,20 @@ const Assessment = () => {
         arrests_details: formData.arrestsDetails || null,
         child_welfare_involvement: formData.childWelfareInvolvement || null,
         family_ready_intervention: formData.familyReadyIntervention || null,
-        intervention_barriers: formData.interventionBarriers || null,
+        intervention_barriers: labeledAnswers([
+          ["Already tried, and the response", formData.helpAlreadyTried],
+          ["What has kept the family from acting", formData.interventionBarriers],
+        ]),
         what_motivates_individual: formData.whatMotivatesIndividual || null,
-        treatment_preferences: formData.treatmentPreferences || null,
-        geographic_preferences: formData.geographicPreferences || null,
+        treatment_preferences: labeledAnswers([
+          ["Preferences or requirements", formData.treatmentPreferences],
+          ["Open to", formData.levelsOfCareOpen],
+          ["Would make leaving for treatment hard", formData.treatmentObstacles],
+        ]),
+        geographic_preferences: labeledAnswers([
+          ["Where treatment could happen", TREATMENT_LOCATION_LABELS[formData.treatmentLocation] ?? ""],
+          ["Places preferred or to avoid", formData.geographicPreferences],
+        ]),
         insurance_information: [
           formData.insuranceInformation.trim(),
           formData.insuranceProvider.trim() && `Provider: ${formData.insuranceProvider.trim()}`,
@@ -629,9 +694,17 @@ const Assessment = () => {
         budget_for_treatment: formData.budgetForTreatment || null,
         urgency_level: formData.urgencyLevel || null,
         immediate_safety_concerns: formData.immediateSafetyConcerns || null,
-        additional_information: formData.additionalInformation || null,
+        additional_information: labeledAnswers([
+          ["Completed for", forIntensive ? "Family Readiness Intensive session" : ""],
+          ["Additional information", formData.additionalInformation],
+          ["Loved one knows the family is seeking help", LOVED_ONE_AWARE_LABELS[formData.lovedOneAware] ?? ""],
+          ["Dates or deadlines", formData.upcomingDeadlines],
+          ["Joining the session", formData.sessionAttendees],
+          ["Prefers follow-up by", formData.followUpContact],
+        ]),
         family_signature: formData.familySignature || null,
         source_attribution: getFunnelAttribution(),
+        intake_for: forIntensive ? INTAKE_FOR_INTENSIVE : null,
       };
 
       const { error } = await supabase.functions.invoke("submit-assessment", { body: assessmentData });
@@ -648,7 +721,7 @@ const Assessment = () => {
         throw new Error(message);
       }
 
-      trackEvent("assessment_submitted");
+      trackEvent("assessment_submitted", forIntensive ? { intake_for: INTAKE_FOR_INTENSIVE } : undefined);
 
       setIsSubmitted(true);
       clearDraft();
@@ -656,7 +729,9 @@ const Assessment = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       toast({
         title: "Assessment Submitted Successfully",
-        description: "Thank you. Matt will review your intake and contact you, usually within 4 hours.",
+        description: forIntensive
+          ? "Thank you. Matt will review your answers before your session."
+          : "Thank you. Matt will review your intake and contact you, usually within 4 hours.",
       });
     } catch (error) {
       toast({
@@ -681,7 +756,9 @@ const Assessment = () => {
     "Recovery Environment",
     "Family System Dynamics",
     "Family History",
-    "Consequences & Planning"
+    "Consequences & Planning",
+    "Boundaries, Support & Communication",
+    "Treatment Options & Next Steps"
   ];
 
   const nextSection = () => {
@@ -715,10 +792,12 @@ const Assessment = () => {
         <section className="bg-primary/10 py-12">
           <div className="container mx-auto px-4 text-center">
             <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Confidential Intervention Intake
+              {forIntensive ? "Family Readiness Intensive: Pre-Session Assessment" : "Confidential Intervention Intake"}
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              Background information for professional intervention planning
+              {forIntensive
+                ? "What Matt needs to know to build your family's plan before your 90-minute session"
+                : "Background information for professional intervention planning"}
             </p>
           </div>
         </section>
@@ -730,9 +809,20 @@ const Assessment = () => {
                 <CardContent className="pt-8 pb-8 text-center space-y-4">
                   <CheckCircle className="h-12 w-12 text-primary mx-auto" />
                   <h2 className="text-2xl font-bold text-foreground">Thank you — your assessment was received</h2>
-                  <p className="text-muted-foreground">
-                    Matt will review your information confidentially and contact you. {RESPONSE_PROMISE} If this is an emergency, call 911.
-                  </p>
+                  {forIntensive ? (
+                    <>
+                      <p className="text-muted-foreground">
+                        Matt will review your answers before your Family Readiness Intensive session and use them to build your family's plan. You do not need to do anything else before you meet; your Zoom link is in your confirmation email.
+                      </p>
+                      <p className="text-muted-foreground">
+                        If something important changes before your session, reply to your confirmation email. If this is an emergency, call 911.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Matt will review your information confidentially and contact you. {RESPONSE_PROMISE} If this is an emergency, call 911.
+                    </p>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -755,15 +845,37 @@ const Assessment = () => {
 
         <section className="py-8">
           <div className="container mx-auto px-4 max-w-4xl">
+            {forIntensive && currentSection === 1 && (
+              <Card className="mb-6 border-primary/40 bg-primary/5">
+                <CardContent className="pt-6 space-y-3 text-sm">
+                  <h2 className="text-lg font-semibold text-foreground">Thank you for booking your Family Readiness Intensive</h2>
+                  <p className="text-foreground">
+                    Matt reads every answer before your session and uses them to prepare your family's plan: clear action steps, your bottom lines and boundaries, treatment options that fit your situation and budget, and the words to use with your loved one.
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                    <li>Plan on 20 to 30 minutes. You can stop and come back; your answers are saved on this device.</li>
+                    <li>Please finish at least 24 hours before your session so Matt has time to review it.</li>
+                    <li>One person can fill this out for the family. Answer what you know and skip what you don't; "not sure" is a useful answer.</li>
+                    <li>Be candid. The more honest the picture, the more useful your plan will be.</li>
+                  </ul>
+                </CardContent>
+              </Card>
+            )}
+
             <Card className="mb-6">
               <CardContent className="pt-6">
                 <p className="text-muted-foreground text-sm">
                   This intake gathers background information for intervention preparation and treatment-planning conversations. It is not a diagnosis, clinical evaluation, or substitute for assessment by a licensed healthcare professional. All information is handled confidentially.
                 </p>
                 <p className="text-muted-foreground text-sm mt-3">
-                  <strong className="text-foreground">This is the detailed intake (12 sections).</strong> Your answers are saved on this device as you go, so you can stop and come back to finish within 7 days. Answer what you can; only a few fields are required. Not ready for all of this?{" "}
-                  <Link to="/self-assessment" className="font-medium text-primary underline underline-offset-2">Take the 20-question self-check first</Link>{" "}
-                  or simply <Link to="/book" className="font-medium text-primary underline underline-offset-2">book a call</Link>.
+                  <strong className="text-foreground">This is the detailed intake (14 sections).</strong> Your answers are saved on this device as you go, so you can stop and come back to finish within 7 days. Answer what you can; only a few fields are required.
+                  {!forIntensive && (
+                    <>
+                      {" "}Not ready for all of this?{" "}
+                      <Link to="/self-assessment" className="font-medium text-primary underline underline-offset-2">Take the 20-question self-check first</Link>{" "}
+                      or simply <Link to="/book" className="font-medium text-primary underline underline-offset-2">book a call</Link>.
+                    </>
+                  )}
                 </p>
                 <p className="text-muted-foreground text-sm mt-3">
                   On a shared or public computer,{" "}
@@ -1974,6 +2086,13 @@ const Assessment = () => {
                       </div>
                     </div>
 
+                    {formData.violenceHistory === "yes" && (
+                      <div>
+                        <Label htmlFor="violenceDetails">What happened, and how recently?</Label>
+                        <Textarea id="violenceDetails" placeholder="Who was involved, whether anyone was hurt, whether police were called, any weapons in the home..." maxLength={1500} value={formData.violenceDetails} onChange={(e) => handleInputChange("violenceDetails", e.target.value)} />
+                      </div>
+                    )}
+
                     <div>
                       <Label>Financial impact (job loss, debt, bankruptcy)?</Label>
                       <RadioGroup value={formData.financialImpact} onValueChange={(v) => handleInputChange("financialImpact", v)} className="flex gap-4 mt-2">
@@ -2025,23 +2144,34 @@ const Assessment = () => {
                       <Textarea id="additionalInformation" placeholder="Anything else that would help us understand the situation..." value={formData.additionalInformation} onChange={(e) => handleInputChange("additionalInformation", e.target.value)} className="min-h-[120px]" />
                     </div>
 
-                    <Separator />
-
-                    <div>
-                      <Label htmlFor="familySignature">Your Full Name (Electronic Signature) *</Label>
-                      <Input id="familySignature" value={formData.familySignature} onChange={(e) => handleInputChange("familySignature", e.target.value)} required />
-                      <p className="text-sm text-muted-foreground mt-2">Date: {new Date().toLocaleDateString()}</p>
-                    </div>
-
-                    <Card className="bg-muted/50">
-                      <CardContent className="pt-4">
-                        <p className="text-xs text-muted-foreground">
-                          <strong>Confidentiality:</strong> All information is protected per HIPAA requirements and used solely for treatment planning.
-                        </p>
-                      </CardContent>
-                    </Card>
                   </CardContent>
                 </Card>
+              )}
+
+              {/* Section 13: Boundaries, Support & Communication */}
+              {currentSection === 13 && (
+                <BoundariesLeverageSection number={13} answers={formData} onChange={handleInputChange} onToggle={handleListToggle} />
+              )}
+
+              {/* Section 14: Treatment Options & Next Steps (ends with the signature) */}
+              {currentSection === 14 && (
+                <NextStepsSection number={14} answers={formData} onChange={handleInputChange} onToggle={handleListToggle}>
+                  <Separator />
+
+                  <div>
+                    <Label htmlFor="familySignature">Your Full Name (Electronic Signature) *</Label>
+                    <Input id="familySignature" value={formData.familySignature} onChange={(e) => handleInputChange("familySignature", e.target.value)} required />
+                    <p className="text-sm text-muted-foreground mt-2">Date: {new Date().toLocaleDateString()}</p>
+                  </div>
+
+                  <Card className="bg-muted/50">
+                    <CardContent className="pt-4">
+                      <p className="text-xs text-muted-foreground">
+                        <strong>Confidentiality:</strong> All information is protected per HIPAA requirements and used solely for treatment planning.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </NextStepsSection>
               )}
 
               {/* Navigation */}

@@ -4,6 +4,7 @@ import { escapeHtml, sendResendEmail, sendSystemEmail } from "../_shared/resend.
 import { enqueueSpineEvent, extractUtm } from "../_shared/spine.ts";
 import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { upsertCrmContact } from "../_shared/crm.ts";
+import { INTENSIVE_ASSESSMENT_FLAG, intensiveAssessmentConfirmationHtml } from "../_shared/intensiveAssessment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,7 +41,42 @@ function scoreAssessment(data: Record<string, any>) {
   return Math.min(score, 100);
 }
 
-async function queueAssessmentFollowups(supabase: any, assessmentId: string, assessmentData: Record<string, any>) {
+// Several answers arrive as "Label: answer" lines; keep the line breaks in email.
+function multilineHtml(value: unknown, fallback: string): string {
+  const text = typeof value === "string" && value.trim() ? value : fallback;
+  return escapeHtml(text).replace(/\r?\n/g, "<br>");
+}
+
+// A family preparing for a Family Readiness Intensive they have already bought: they
+// arrived from the link in their confirmation email, or a paid intensive agreement
+// exists for the email they entered.
+async function isIntensiveClient(supabase: any, body: Record<string, any>, email: string): Promise<boolean> {
+  if (body.intake_for === INTENSIVE_ASSESSMENT_FLAG) return true;
+  try {
+    const { data, error } = await supabase
+      .from("contracts")
+      .select("id")
+      .eq("contract_type", "readiness-intensive")
+      .eq("status", "paid")
+      .eq("client_email", email)
+      .limit(1);
+    if (error) {
+      console.error("Paid-intensive lookup failed:", error);
+      return false;
+    }
+    return Array.isArray(data) && data.length > 0;
+  } catch (lookupError) {
+    console.error("Paid-intensive lookup threw:", lookupError);
+    return false;
+  }
+}
+
+async function queueAssessmentFollowups(
+  supabase: any,
+  assessmentId: string,
+  assessmentData: Record<string, any>,
+  intensiveClient = false,
+) {
   const sourceAttribution = assessmentData.source_attribution && typeof assessmentData.source_attribution === "object"
     ? assessmentData.source_attribution
     : {};
@@ -60,13 +96,23 @@ async function queueAssessmentFollowups(supabase: any, assessmentId: string, ass
     source_id: assessmentId,
     source_attribution: sourceAttribution,
     lead_score: leadScore,
-    revenue_path: leadScore >= 75 ? "intervention_or_readiness" : "consultation_or_coaching",
+    revenue_path: intensiveClient
+      ? "readiness_intensive"
+      : leadScore >= 75 ? "intervention_or_readiness" : "consultation_or_coaching",
     pipeline_status: "new",
-    next_action: leadScore >= 75 ? "Call this assessment lead first" : "Review assessment and invite to consultation",
+    next_action: intensiveClient
+      ? (leadScore >= 75
+        ? "Intensive client's assessment shows high risk: review it now"
+        : "Review assessment before the Family Readiness Intensive session")
+      : leadScore >= 75 ? "Call this assessment lead first" : "Review assessment and invite to consultation",
     next_action_due_at: new Date(Date.now() + (leadScore >= 75 ? 30 : 180) * 60 * 1000).toISOString(),
     urgent: leadScore >= 75,
   });
   if (crmError) console.error("Failed to upsert assessment CRM contact:", crmError);
+
+  // The follow-up sequence below invites a lead to book a free consultation. A family
+  // that has already paid for an intensive should not receive it.
+  if (intensiveClient) return;
 
   // Step 1 (the confirmation) is sent immediately by the handler below, so only
   // the later sequence steps are queued here.
@@ -142,7 +188,7 @@ async function queueAssessmentFollowups(supabase: any, assessmentId: string, ass
   if (error) console.error("Failed to queue assessment followups:", error);
 }
 
-serve(async (req) => {
+export const handler = async (req: Request, clientFactory = createClient): Promise<Response> => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -157,7 +203,7 @@ serve(async (req) => {
     // Build service-role client up front (used by rate limiter and insert)
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = clientFactory(supabaseUrl, supabaseServiceKey);
 
     // Durable rate limit: 3 per hour per IP
     const allowed = await checkRateLimit(supabase, `assessment:${clientIP}`, 3, 3600);
@@ -379,8 +425,10 @@ serve(async (req) => {
 
     console.log(`Assessment saved successfully with ID: ${data.id}`);
 
+    const intensiveClient = await isIntensiveClient(supabase, body, assessmentData.contact_email);
+
     try {
-      await queueAssessmentFollowups(supabase, data.id, assessmentData);
+      await queueAssessmentFollowups(supabase, data.id, assessmentData, intensiveClient);
     } catch (followupError) {
       console.error("Assessment followup queue failed:", followupError);
     }
@@ -412,7 +460,10 @@ serve(async (req) => {
           phone: assessmentData.contact_phone ?? null,
           name: assessmentData.contact_name ?? null,
           utm: extractUtm(assessmentData.source_attribution as Record<string, any>),
-          props: { score: scoreAssessment(body) },
+          props: {
+            score: scoreAssessment(body),
+            ...(intensiveClient ? { intake_for: INTENSIVE_ASSESSMENT_FLAG } : {}),
+          },
         },
         supabase,
       );
@@ -471,7 +522,7 @@ serve(async (req) => {
           </head>
           <body>
             <div class="header">
-              <h1>📋 New Comprehensive Assessment</h1>
+              <h1>📋 ${intensiveClient ? "Family Readiness Intensive: Pre-Session Assessment" : "New Comprehensive Assessment"}</h1>
               <p>Submitted ${new Date().toLocaleString('en-US', { timeZone: 'America/Denver' })}</p>
             </div>
             
@@ -537,24 +588,32 @@ serve(async (req) => {
               <h3>👨‍👩‍👧‍👦 Family Dynamics</h3>
               <p><span class="label">Family Unity:</span> <span class="value">${escapeHtml(assessmentData.family_unity_level || "Not assessed")}</span></p>
               <p><span class="label">Ready for Intervention:</span> <span class="value">${escapeHtml(assessmentData.family_ready_intervention || "Not specified")}</span></p>
-              <p><span class="label">Intervention Barriers:</span> <span class="value">${escapeHtml(assessmentData.intervention_barriers || "None noted")}</span></p>
               <p><span class="label">Who Holds Leverage:</span> <span class="value">${escapeHtml(assessmentData.who_holds_leverage || "Not specified")}</span></p>
+              <p><span class="label">What has been tried, and what holds the family back:</span><br>${multilineHtml(assessmentData.intervention_barriers, "None noted")}</p>
             </div>
-            
+
+            <div class="section">
+              <h3>🧭 Family Plan Preparation</h3>
+              <p><span class="label">What the family wants from the session:</span><br>${multilineHtml(assessmentData.treatment_goals, "Not provided")}</p>
+              <p><span class="label">Boundaries and support:</span><br>${multilineHtml(assessmentData.boundaries_assessment, "Not provided")}</p>
+              <p><span class="label">Communication:</span><br>${multilineHtml(assessmentData.family_communication_patterns, "Not provided")}</p>
+            </div>
+
             <div class="section">
               <h3>🎯 Intervention Planning</h3>
               <p><span class="label">Stage of Change:</span> <span class="value">${escapeHtml(assessmentData.stage_of_change || "Not assessed")}</span></p>
               <p><span class="label">Urgency Level:</span> <span class="value">${escapeHtml(assessmentData.urgency_level || "Not specified")}</span></p>
-              <p><span class="label">Treatment Preferences:</span> <span class="value">${escapeHtml(assessmentData.treatment_preferences || "None specified")}</span></p>
-              <p><span class="label">Geographic Preferences:</span> <span class="value">${escapeHtml(assessmentData.geographic_preferences || "None specified")}</span></p>
+              <p><span class="label">Treatment Preferences:</span><br>${multilineHtml(assessmentData.treatment_preferences, "None specified")}</p>
+              <p><span class="label">Where Treatment Could Happen:</span><br>${multilineHtml(assessmentData.geographic_preferences, "None specified")}</p>
               <p><span class="label">Budget:</span> <span class="value">${escapeHtml(assessmentData.budget_for_treatment || "Not specified")}</span></p>
+              <p><span class="label">Paying for Treatment:</span><br>${multilineHtml(assessmentData.financial_details, "Not provided")}</p>
               <p><span class="label">Insurance:</span> <span class="value">${escapeHtml(assessmentData.insurance_information || "Not provided")}</span></p>
             </div>
-            
+
             ${assessmentData.additional_information ? `
             <div class="section">
               <h3>📝 Additional Information</h3>
-              <p>${escapeHtml(assessmentData.additional_information)}</p>
+              <p>${multilineHtml(assessmentData.additional_information, "")}</p>
             </div>
             ` : ""}
             
@@ -568,7 +627,7 @@ serve(async (req) => {
           </html>
         `;
 
-        const emailSubject = `${isHighUrgency ? "⚠️ URGENT: " : ""}New Assessment: ${assessmentData.loved_one_name} (${assessmentData.severity_level || "Unassessed"})`;
+        const emailSubject = `${isHighUrgency ? "⚠️ URGENT: " : ""}${intensiveClient ? "Intensive prep assessment" : "New Assessment"}: ${assessmentData.loved_one_name} (${assessmentData.severity_level || "Unassessed"})`;
 
         // Owner notification failure must not stop the family's confirmation below.
         try {
@@ -584,7 +643,7 @@ serve(async (req) => {
 
         const firstName = String(assessmentData.contact_name || "there").trim().split(/\s+/)[0] || "there";
         const consultUrl = `${SITE_URL}/?type=consultation&name=${encodeURIComponent(assessmentData.contact_name || "")}&email=${encodeURIComponent(assessmentData.contact_email || "")}${assessmentData.contact_phone ? `&phone=${encodeURIComponent(assessmentData.contact_phone)}` : ""}#booking`;
-        const clientHtml = `
+        const clientHtml = intensiveClient ? intensiveAssessmentConfirmationHtml(escapeHtml(firstName)) : `
           <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; padding: 20px; color: #1f2937; line-height: 1.6;">
             <h1 style="color: #1e3a5f;">I received your family assessment</h1>
             <p>Hi ${escapeHtml(firstName)},</p>
@@ -622,4 +681,6 @@ serve(async (req) => {
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
-});
+};
+
+if (import.meta.main) serve((req) => handler(req));

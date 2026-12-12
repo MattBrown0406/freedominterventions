@@ -108,7 +108,7 @@ const Field = ({ label, value, highlight = false }: { label: string; value: any;
   return (
     <div className="py-1">
       <span className="text-muted-foreground text-sm">{label}: </span>
-      <span className={`text-sm ${highlight ? "text-destructive font-medium" : ""}`}>{displayValue}</span>
+      <span className={`text-sm whitespace-pre-line ${highlight ? "text-destructive font-medium" : ""}`}>{displayValue}</span>
     </div>
   );
 };
@@ -443,7 +443,7 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
         </div>
         <Field label="What Worked Before" value={assessment.what_worked_before} />
         <Field label="What Didn't Work" value={assessment.what_didnt_work} />
-        <Field label="Treatment Goals" value={assessment.treatment_goals} />
+        <Field label="Goals" value={assessment.treatment_goals} />
         <Field label="Resistance Factors" value={assessment.resistance_factors} />
       </div>
 
@@ -535,14 +535,14 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
         
         <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1 mb-4">
           <Field label="Family Unity Level" value={assessment.family_unity_level} />
-          <Field label="Communication Patterns" value={assessment.family_communication_patterns} />
+          <Field label="Communication" value={assessment.family_communication_patterns} />
           <YesNoField label="Family Conflicts" value={assessment.family_conflicts} details={assessment.family_conflicts_details} />
           <YesNoField label="Divorced Parents" value={assessment.divorced_parents} />
           <YesNoField label="Blended Family" value={assessment.blended_family} />
           <YesNoField label="Estranged Members" value={assessment.estranged_family_members} details={assessment.estranged_details} />
           <Field label="Family Roles" value={assessment.family_roles} />
           <Field label="Codependency Patterns" value={assessment.codependency_patterns} />
-          <Field label="Boundaries Assessment" value={assessment.boundaries_assessment} />
+          <Field label="Boundaries & Support" value={assessment.boundaries_assessment} />
           <Field label="Family Secrets" value={assessment.family_secrets} />
           <Field label="Family Trauma History" value={assessment.family_trauma_history} />
           <YesNoField label="Family in Recovery" value={assessment.family_in_recovery} />
@@ -723,7 +723,7 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
           <Separator />
           <div>
             <SectionHeader title="Additional Information" />
-            <p className="text-sm">{assessment.additional_information}</p>
+            <p className="text-sm whitespace-pre-line">{assessment.additional_information}</p>
           </div>
         </>
       )}
