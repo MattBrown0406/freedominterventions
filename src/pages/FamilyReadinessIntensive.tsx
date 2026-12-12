@@ -127,7 +127,7 @@ const FamilyReadinessIntensive = () => {
             <p>You've tried talking, asking, pleading. Nothing has worked. You need a real plan and someone to walk it through with you.</p>
             <p>Your family is divided on what to do — some want to push, others want to wait — and you need to get aligned before anything will change.</p>
             <p>You're considering an intervention but don't yet know whether it's the right move, what treatment to recommend, or how to handle the inevitable pushback.</p>
-            <p>You want unlimited access to Matt for a full week as you take the next step, not just a one-time meeting and a wave goodbye.</p>
+            <p>You want direct access to Matt for a full week as you take the next step, not just a one-time meeting and a wave goodbye.</p>
           </div>
         </div>
       </section>
