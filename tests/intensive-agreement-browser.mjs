@@ -80,7 +80,10 @@ try {
     '3. What Is Not Included',
     '5. Fee Is Nonrefundable',
     '7. What Consultant Expects From Client and the Family',
-    '12. Release and Limitation of Liability',
+    '11. Recording of the Session',
+    'Client consents to Consultant making an audio and video recording of the Session.',
+    'h. Access to a recording of the Session',
+    '13. Release and Limitation of Liability',
     'The fee for the Family Readiness Intensive is $2,500.00',
     'Client Name: Jane Doe\n',
     'Client Email: jane@example.com\n',
@@ -92,6 +95,7 @@ try {
   // Signing requires both the typed name and the consent box.
   await page.getByRole('button', { name: 'Continue to Payment', exact: true }).click();
   await page.getByText('Please type your full name and accept the agreement before continuing.').waitFor();
+  await page.getByText('I consent to the session being recorded.').waitFor();
   await page.locator('#fri-agreement-accepted').click();
   await page.getByRole('button', { name: 'Continue to Payment', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to Square Checkout' }).click();

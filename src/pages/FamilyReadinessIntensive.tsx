@@ -22,6 +22,7 @@ const FamilyReadinessIntensive = () => {
     "Treatment options matched to your situation and budget",
     "Communication scripts for the family team",
     "7 days of follow-up support by Zoom, phone, text, or email",
+    "A recording of your session to review later and keep the plan fresh",
   ];
 
   const supportChannels = [

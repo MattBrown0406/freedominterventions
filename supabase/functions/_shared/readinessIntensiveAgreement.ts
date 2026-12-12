@@ -34,7 +34,8 @@ c. A customized family action plan based on the information Client provides;
 d. A bottom lines, boundaries, and leverage worksheet;
 e. Treatment options for the family to consider, based on the situation and budget Client describes;
 f. Communication scripts or talking points for the family members involved;
-g. Follow-up support for 7 consecutive calendar days beginning the day after the Session (the "Support Period"), by Zoom, phone, text, or email.
+g. Follow-up support for 7 consecutive calendar days beginning the day after the Session (the "Support Period"), by Zoom, phone, text, or email;
+h. Access to a recording of the Session, so Client can review it later and use it as a reminder of the plan.
 Follow-up support means reasonable communication with Consultant about carrying out the family's plan. Consultant responds as promptly as scheduling reasonably allows. Follow-up support is not an on-call, emergency, or around-the-clock service. The Support Period ends after its seventh day whether or not Client has used it; unused support does not carry over and has no cash value.
 
 3. What Is Not Included
@@ -72,7 +73,7 @@ b. Attend the Session on time, from a private setting, and take part honestly an
 c. Decide which family members or other people take part, make sure they understand these terms, and be responsible for their participation;
 d. Follow Consultant's guidance about what to share with the Loved One, and when, so the plan is not undermined;
 e. Communicate respectfully. Consultant may end a Session or a conversation that becomes abusive or threatening;
-f. Not record the Session or any call without Consultant's prior consent;
+f. Not make Client's own recording of the Session or of any call without Consultant's prior consent;
 g. Use follow-up support during the Support Period, for matters related to the family's plan;
 h. Make the family's own decisions. Consultant gives recommendations; Client and the family decide whether and how to act on them and are responsible for those decisions and their results;
 i. Call 911 or the appropriate emergency or crisis service in any emergency, and not rely on Consultant for emergency help.
@@ -91,7 +92,10 @@ Under this Agreement, Consultant provides consulting and coaching only. Consulta
 10. Confidentiality and Communications
 Consultant will use reasonable discretion regarding information shared by Client, subject to legal, ethical, safety, and practical limitations. Consultant may disclose information when required by law, or when Consultant reasonably believes disclosure is necessary to prevent serious harm to any person. Consultant cannot obtain information about the Loved One from treatment providers or others without appropriate signed releases. Client agrees to communicate with Consultant by Zoom, phone, text, and email, and understands that electronic communications and virtual meetings carry privacy and security risks that cannot be entirely eliminated.
 
-11. Ending Services
+11. Recording of the Session
+Client consents to Consultant making an audio and video recording of the Session. After the Session, Consultant will give Client access to the recording so that Client can review it later and use it as a reminder of the plan. Client agrees to tell every person Client brings to the Session, before it begins, that the Session is recorded; anyone who takes part after being told consents to the recording. The recording is for the private use of Client and the family members who took part. Client will not post, publish, or share it with anyone else without Consultant's written consent. Consultant may keep the recording in its records, chooses how the recording is made available, and is not required to keep it available indefinitely.
+
+12. Ending Services
 Consultant may suspend or end services if, in Consultant's reasonable judgment:
 a. Safety concerns arise;
 b. Material information was withheld or misrepresented;
@@ -100,25 +104,25 @@ d. Client materially breaches this Agreement;
 e. Continuing would be unsafe, unethical, or impracticable.
 Except in the case of Consultant's gross negligence or willful misconduct, ending services for any of these reasons does not create liability for Consultant and does not make the fee refundable.
 
-12. Release and Limitation of Liability
+13. Release and Limitation of Liability
 To the fullest extent permitted by law:
 a. Client releases and agrees to hold harmless Consultant and Consultant's agents from claims, losses, or damages arising from the conduct of the Loved One, the family, or third parties, from treatment-provider decisions, or from decisions that Client or the family make, except to the extent caused by Consultant's gross negligence or willful misconduct;
 b. Consultant's total liability arising out of this Agreement or the services is limited to the fee Client paid under this Agreement;
 c. Consultant is not liable for indirect, incidental, special, or consequential damages;
 d. Client agrees to indemnify Consultant against third-party claims arising from the conduct of Client or of the family members and others Client involves, except to the extent caused by Consultant's gross negligence or willful misconduct.
 
-13. Governing Law and Disputes
+14. Governing Law and Disputes
 This Agreement is governed by Oregon law, without regard to conflict-of-law principles. Any dispute arising out of or relating to this Agreement or the services shall be resolved by binding arbitration before a single arbitrator under applicable AAA rules in Deschutes County, Oregon, unless the parties agree otherwise in writing. If the arbitration provision is found unenforceable, exclusive venue shall lie in the state or federal courts located in Oregon. The prevailing party is entitled to recover reasonable attorneys' fees and costs to the extent permitted by law.
 
-14. General Terms
+15. General Terms
 a. This Agreement is the entire agreement between the parties about the Family Readiness Intensive. It replaces prior discussions, website descriptions, and marketing materials about this service.
 b. Any change to this Agreement must be in writing.
 c. If any provision is held unenforceable, the remaining provisions remain in effect.
 d. Electronic signatures and records are binding.
 e. Client may not transfer this Agreement or the services to another person without Consultant's written consent.
 
-15. Acceptance
-By signing, Client confirms that Client has read this Agreement, had the opportunity to ask questions, understands it, and voluntarily agrees to its terms, including that the fee is nonrefundable.`;
+16. Acceptance
+By signing, Client confirms that Client has read this Agreement, had the opportunity to ask questions, understands it, and voluntarily agrees to its terms, including that the fee is nonrefundable and that the Session will be recorded.`;
 
 // The wording signed by pages published before fri-v2. A family on such a page read this text,
 // so it is what must be stored for them; the server keeps accepting it, unchanged, as fri-v1.
