@@ -23,6 +23,16 @@ interface AbandonedCart {
   created_at: string;
 }
 
+
+// "2026-12-15", "14:00:00" -> "Tuesday, December 15 at 2:00 PM" (values are Pacific wall-clock).
+function friendlyDateTime(date: string, time: string): string {
+  const day = new Date(`${date}T12:00:00Z`);
+  const [hour, minute] = String(time).split(":").map(Number);
+  if (Number.isNaN(day.getTime()) || !Number.isFinite(hour)) return `${date} at ${time}`;
+  const dayText = day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  return `${dayText} at ${((hour + 11) % 12) + 1}:${String(minute || 0).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 function getOfferMeta(bookingType: string) {
   if (bookingType === "readiness-intensive") {
     return {
@@ -77,7 +87,7 @@ async function sendRecoveryEmail(cart: AbandonedCart): Promise<void> {
         <h2 style="color: #1e40af; margin-top: 0; font-size: 18px;">${offer.label}</h2>
         <p style="margin: 4px 0;"><strong>What you get:</strong> ${offer.duration}</p>
         <p style="margin: 4px 0;"><strong>Investment:</strong> ${offer.price}</p>
-        ${cart.booking_date && cart.booking_time ? `<p style="margin: 4px 0;"><strong>Time you selected:</strong> ${escapeHtml(cart.booking_date)} at ${escapeHtml(cart.booking_time)} Pacific</p>` : ""}
+        ${cart.booking_date && cart.booking_time ? `<p style="margin: 4px 0;"><strong>Time you selected:</strong> ${escapeHtml(friendlyDateTime(cart.booking_date, cart.booking_time))} Pacific</p>` : ""}
       </div>
 
       <div style="text-align: center; margin: 32px 0;">

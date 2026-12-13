@@ -693,7 +693,7 @@ const WeeklyRevenueActionsManager = () => {
       }));
 
     const signedUnpaid = contracts
-      .filter((contract) => contract.status !== "paid")
+      .filter((contract) => contract.status === "signed-awaiting-payment" && !paidEmails.has(contract.client_email.toLowerCase()))
       .filter((contract) => differenceInCalendarDays(new Date(), parseISO(contract.signed_at || contract.created_at)) >= 1)
       .map((contract): RevenueAction => ({
         id: `contract-${contract.id}`,
@@ -840,7 +840,7 @@ const WeeklyRevenueActionsManager = () => {
       });
 
     contracts
-      .filter((contract) => contract.status !== "paid")
+      .filter((contract) => contract.status === "signed-awaiting-payment" && !paidEmails.has(contract.client_email.toLowerCase()))
       .forEach((contract) => {
         const daysSinceSignature = differenceInCalendarDays(new Date(), parseISO(contract.signed_at || contract.created_at));
         const contact = contactByEmail.get(normalizeEmail(contract.client_email));
@@ -925,7 +925,7 @@ const WeeklyRevenueActionsManager = () => {
     });
 
     return [...byEmail.values()].sort(actionSort).slice(0, 12);
-  }, [bookings, contacts, contractEmails, contracts, followups]);
+  }, [bookings, contacts, contractEmails, contracts, followups, paidEmails]);
 
   const totals = useMemo(() => ({
     callToday: callToday.length,

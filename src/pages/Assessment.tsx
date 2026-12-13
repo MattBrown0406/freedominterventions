@@ -501,6 +501,13 @@ const Assessment = () => {
     e.preventDefault();
     if (isSubmitting || isSubmitted) return;
 
+    // Pressing Enter in a text box submits the form in most browsers. Before the last
+    // section that must only move forward, never send a half-finished intake.
+    if (currentSection < totalSections) {
+      nextSection();
+      return;
+    }
+
     for (let section = 1; section <= totalSections; section++) {
       const sectionError = getSectionError(section);
       if (sectionError) {
@@ -683,6 +690,7 @@ const Assessment = () => {
           ["Places preferred or to avoid", formData.geographicPreferences],
         ]),
         insurance_information: [
+          formData.stateMedicaid === "yes" && "State Medicaid: yes",
           formData.insuranceInformation.trim(),
           formData.insuranceProvider.trim() && `Provider: ${formData.insuranceProvider.trim()}`,
           formData.insurancePolicyNumber.trim() && `Policy/Member ID: ${formData.insurancePolicyNumber.trim()}`,

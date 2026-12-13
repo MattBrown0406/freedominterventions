@@ -401,8 +401,14 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       ? "Your Appointment Has Been Rescheduled!"
       : "Your Appointment is Confirmed!";
 
+    // Payment arrived after the chosen time was taken or had passed (flagged by the
+    // payment step). The payment stands, but the client must not be told this time is set.
+    const needsNewTime = !isReschedule && existingNotes.includes(SLOT_CONFLICT_MARKER);
+
     const emailSubject = isReschedule
       ? `Rescheduled: Your ${meta.emailNoun} - Freedom Interventions`
+      : needsNewTime
+      ? `Payment received: please choose a new time for your ${meta.emailNoun} - Freedom Interventions`
       : `Your ${meta.emailNoun} is Confirmed - Freedom Interventions`;
 
     // Family Readiness Intensive special block
@@ -426,8 +432,16 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
     const safeTime = escapeHtml(formattedTime);
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h1 style="color: #1e40af;">${emailTitle}</h1>
+        <h1 style="color: #1e40af;">${needsNewTime ? "Payment Received: Please Choose a New Time" : emailTitle}</h1>
         <p>Hi ${safeCustomerName},</p>
+        ${needsNewTime ? `
+        <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 16px 20px; border-radius: 8px; margin: 20px 0;">
+          <p style="margin: 0 0 8px;"><strong>Your payment went through, but the time below is no longer open.</strong></p>
+          <p style="margin: 0;">It was taken, or had passed, before the payment reached us. You will not be charged again.
+          Please <a href="https://freedominterventions.com/reschedule?bookingId=${encodeURIComponent(bookingId)}">choose a new time here</a>
+          using your Booking ID and email, or call me at (458) 298-8000 and I will set it up with you.</p>
+        </div>
+        ` : ""}
         <p>${isReschedule
           ? "Your appointment with me has been successfully rescheduled."
           : "I’m looking forward to meeting with you. This call is a chance to slow things down, get clear about what is actually happening, and talk through the next right step for your family."}</p>

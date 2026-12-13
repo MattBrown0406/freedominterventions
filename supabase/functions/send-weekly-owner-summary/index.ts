@@ -46,6 +46,7 @@ interface BookingRow {
   booking_type: string;
   status: string;
   amount_cents: number | null;
+  contract_metadata?: JsonValue;
   source_attribution: JsonValue;
   created_at: string;
 }
@@ -265,7 +266,10 @@ function buildChannelStats(
   bookings.forEach((booking) => {
     const stats = get(sourceKey(booking.source_attribution, "booking"));
     if (booking.booking_type === "consultation") stats.consultations += 1;
-    if (booking.status === "confirmed" && booking.booking_type !== "consultation") {
+    // A booking created from a paid agreement (Family Readiness Intensive) is counted once,
+    // through that agreement below.
+    const fromContract = Boolean(asRecord(booking.contract_metadata ?? null).contract_id);
+    if (booking.status === "confirmed" && booking.booking_type !== "consultation" && !fromContract && (booking.amount_cents || 0) > 0) {
       stats.paidConversions += 1;
       stats.revenueCents += booking.amount_cents || 0;
     }
@@ -317,8 +321,17 @@ function buildAnswerPageStats(events: EventRow[], calls: CallRow[]) {
     }
   });
 
+  // Every tap on a phone number is recorded twice (a tracking event, counted above, and a
+  // call record), so take the larger of the two counts per page rather than adding them.
+  const callRecords = new Map<string, number>();
   calls.forEach((call) => {
-    if (call.page_path.startsWith("/intervention-answers/")) get(call.page_path).calls += 1;
+    if (call.page_path.startsWith("/intervention-answers/")) {
+      callRecords.set(call.page_path, (callRecords.get(call.page_path) || 0) + 1);
+    }
+  });
+  callRecords.forEach((count, pagePath) => {
+    const stats = get(pagePath);
+    stats.calls = Math.max(stats.calls, count);
   });
 
   return [...map.values()].sort((a, b) => {
@@ -580,7 +593,7 @@ serve(async (req: Request) => {
         "bookings",
         supabase
           .from("bookings")
-          .select("id,customer_name,customer_email,customer_phone,booking_type,status,amount_cents,source_attribution,created_at")
+          .select("id,customer_name,customer_email,customer_phone,booking_type,status,amount_cents,contract_metadata,source_attribution,created_at")
           .gte("created_at", since)
           .order("created_at", { ascending: false })
           .limit(500),

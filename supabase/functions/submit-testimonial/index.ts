@@ -128,7 +128,7 @@ serve(async (req) => {
           <body>
             <div class="header">
               <h1>⭐ New Testimonial Submitted</h1>
-              <p>Submitted ${new Date().toLocaleString('en-US', { timeZone: 'America/Denver' })}</p>
+              <p>Submitted ${new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })} Pacific</p>
             </div>
             
             <div class="content">

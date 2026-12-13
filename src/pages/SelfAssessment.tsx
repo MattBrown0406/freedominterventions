@@ -192,8 +192,8 @@ const SelfAssessment = () => {
       // Never block a family in crisis on a backend error — show results anyway.
       console.error("Self-assessment submission failed:", err);
       toast({
-        title: "We saved your results locally",
-        description: "There was a connection issue, but your results are below. Please call if you need help now.",
+        title: "Your results are below",
+        description: "A connection issue kept us from emailing them to you. Please call if you need help now.",
       });
     } finally {
       setSubmitting(false);

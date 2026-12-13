@@ -176,7 +176,10 @@ export default function FamilyPortalManager() {
       initial_update_title: "",
       initial_update_body: "",
     });
-  }, [selectedCase]);
+    // Only when a different case is opened. The case list is reloaded after "Mark read" or
+    // "Post update"; refilling the form then would throw away edits not yet saved.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCase?.id]);
 
   const invokePortal = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke("family-portal", {

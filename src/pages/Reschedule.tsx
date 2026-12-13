@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { format, addDays } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
@@ -70,6 +70,7 @@ const Reschedule = () => {
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [confirmationFailed, setConfirmationFailed] = useState(false);
+  const slotRequestRef = useRef(0);
 
   // Slots are Pacific wall-clock times, so compare against "now" in Pacific time,
   // not the visitor's local clock.
@@ -100,7 +101,7 @@ const Reschedule = () => {
 
       if (error) throw new Error(await getFunctionErrorMessage(error, "Failed to find booking. Please check your details."));
       
-      if (!data.booking) {
+      if (!data?.booking) {
         toast.error("No booking found with that ID and email");
         return;
       }
@@ -117,21 +118,35 @@ const Reschedule = () => {
   };
 
   const fetchAvailableSlots = async (date: Date) => {
+    // Never leave another date's times on screen, and ignore an answer that arrives after
+    // the visitor has already picked a different date.
+    const requestId = ++slotRequestRef.current;
+    setAvailableSlots([]);
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('square-booking', {
-        body: { action: 'get-available-slots', date: format(date, 'yyyy-MM-dd'), bookingType: booking?.booking_type }
+        body: {
+          action: 'get-available-slots',
+          date: format(date, 'yyyy-MM-dd'),
+          bookingType: booking?.booking_type,
+          // Lets the server ignore this booking's own time, so the hours next to it are offered.
+          bookingId: booking?.id,
+          email: email.trim().toLowerCase(),
+        }
       });
+      if (requestId !== slotRequestRef.current) return;
 
       if (error) throw new Error(await getFunctionErrorMessage(error, "Failed to load available times"));
-      
-      const filteredSlots = filterSameDaySlots(data.slots || [], date);
+      if (!Array.isArray(data?.slots)) throw new Error("Failed to load available times. Please try again.");
+
+      const filteredSlots = filterSameDaySlots(data.slots, date);
       setAvailableSlots(filteredSlots);
     } catch (error: unknown) {
+      if (requestId !== slotRequestRef.current) return;
       console.error('Error fetching slots:', error);
       toast.error(error instanceof Error ? error.message : "Failed to load available times");
     } finally {
-      setLoading(false);
+      if (requestId === slotRequestRef.current) setLoading(false);
     }
   };
 

@@ -157,7 +157,7 @@ export default function RevenuePathTriage({ source, className = "", compact = fa
 
           <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-5 md:flex md:items-center md:justify-between md:gap-6">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              The ladder is intentionally simple: free consultation, paid crisis coaching, Family Readiness Intensive, then full intervention engagement when the family is ready to retain.
+              The ladder is intentionally simple: free consultation, paid crisis coaching, Family Readiness Intensive, then a full intervention when the family is ready to move forward.
             </p>
             <Button asChild className="mt-4 md:mt-0" onClick={() => trackChoice("assessment")}>
               <Link to="/assessment">

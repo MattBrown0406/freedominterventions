@@ -13,6 +13,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import TawkToChat from "./components/TawkToChat";
 import DefaultSEO from "./components/DefaultSEO";
 import RouteAnalytics from "./components/RouteAnalytics";
+import AppErrorBoundary from "./components/AppErrorBoundary";
 import TrailingSlashRedirect from "./components/TrailingSlashRedirect";
 import MobileStickyCTA from "./components/MobileStickyCTA";
 import { legacyPageRedirects } from "@/lib/legacyRedirects";
@@ -679,9 +680,11 @@ const App = () => (
         <RouteAnalytics />
         <ScrollToTop />
         <DefaultSEO />
-        <Suspense fallback={<PageLoader />}>
-          <Routes>{routeElements}</Routes>
-        </Suspense>
+        <AppErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>{routeElements}</Routes>
+          </Suspense>
+        </AppErrorBoundary>
         {/* After the page in DOM order so keyboard users reach the skip link and
             page content first; these bars are position:fixed, so nothing moves. */}
         <PublicConversionChrome />

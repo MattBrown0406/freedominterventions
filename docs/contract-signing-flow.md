@@ -87,7 +87,14 @@ npm run build:client && npm run preview -- --host 127.0.0.1 --port 4377
 ORIGIN=http://127.0.0.1:4377 node tests/contract-browser.mjs
 ORIGIN=http://127.0.0.1:4377 node tests/intensive-agreement-browser.mjs
 ORIGIN=http://127.0.0.1:4377 node tests/assessment-intensive-browser.mjs
+ORIGIN=http://127.0.0.1:4377 node tests/site-resilience-browser.mjs   # blocked site data, Enter key, option buttons
 
 # Assessment link in the purchase emails, and how an intensive client's assessment is handled
 deno test --allow-all supabase/functions/intensive-assessment_test.ts
+
+# Follow-up emails: who still gets one, retries after a failed send
+deno test --allow-all supabase/functions/followup-processor_test.ts
+
+# Booking edge cases: paid slot already taken, rescheduling, two families choosing one time
+node scripts/test-booking-edge-cases.mjs
 ```

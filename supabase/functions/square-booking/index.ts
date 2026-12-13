@@ -162,6 +162,64 @@ async function markAbandonedCartsRecovered(supabase: any, email: string, booking
   if (error) console.error('Failed to mark abandoned carts recovered:', error);
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// What the payment-return page should tell the client: 'paid_needs_reschedule' when the
+// paid slot turned out to be taken or already past (see flagSlotConflict).
+const fulfillmentStateFromNotes = (notes: unknown) =>
+  String(notes ?? '').includes(SLOT_CONFLICT_MARKER) ? 'paid_needs_reschedule' : 'ready';
+
+// A session whose start time has passed cannot be moved by the client: otherwise one
+// payment could be rescheduled into new sessions forever. The exception is a paid booking
+// that landed in an unusable slot and is waiting for a new time.
+function sessionAlreadyStarted(booking: { booking_date: unknown; booking_time: unknown; notes?: unknown }): boolean {
+  if (String(booking.notes ?? '').includes(SLOT_CONFLICT_MARKER)) return false;
+  if (typeof booking.booking_date !== 'string' || !DATE_RE.test(booking.booking_date) ||
+      typeof booking.booking_time !== 'string' || !TIME_RE.test(booking.booking_time)) return false;
+  return pacificWallTimeToInstant(booking.booking_date, normalizeSlotTime(booking.booking_time)).getTime() <= Date.now();
+}
+const SESSION_PASSED_MESSAGE = 'This session\'s scheduled time has already passed, so it can no longer be rescheduled online. Please call Freedom Interventions at (458) 298-8000.';
+
+// Two people can pass the availability check for the same time within the same instant.
+// After writing a booking, look again: if another booking for an overlapping time was
+// there first, this one gives the time up.
+async function lostSlotRace(
+  supabase: any,
+  booking: { id: string; booking_type: string; booking_date: string; booking_time: string; duration_minutes: number | null; created_at?: string | null },
+  holderEmail: string,
+): Promise<boolean> {
+  const { data: others, error } = await supabase
+    .from('bookings')
+    .select('id, booking_type, booking_time, duration_minutes, status, created_at, customer_email')
+    .eq('booking_date', booking.booking_date)
+    .in('status', ['confirmed', 'pending'])
+    .neq('id', booking.id);
+  if (error) {
+    console.error('Post-booking slot check failed:', booking.id, error);
+    return false;
+  }
+  const range = (b: { booking_type: string; booking_time: string; duration_minutes: number | null }): [number, number] => {
+    const [h, m] = b.booking_time.split(':').map(Number);
+    const start = h * 60 + m;
+    return [start, start + Math.max(resolveBookingDurationMinutes(b.booking_type, b.duration_minutes), 1)];
+  };
+  const [start, end] = range(booking);
+  const mine = booking.created_at ? new Date(booking.created_at).getTime() : Date.now();
+  const holdCutoffMs = Date.now() - PENDING_HOLD_MS;
+  return ((others || []) as Array<{ id: string; booking_type: string; booking_time: string; duration_minutes: number | null; status: string; created_at: string; customer_email: string | null }>).some((other) => {
+    if (typeof other.booking_time !== 'string' || !TIME_RE.test(other.booking_time)) return false;
+    const created = new Date(other.created_at).getTime();
+    // Same rules as the availability check: an expired checkout hold, or this person's own
+    // unfinished checkout, does not take the time away from them.
+    if (other.status === 'pending' && (created < holdCutoffMs || other.customer_email?.toLowerCase() === holderEmail)) return false;
+    const [otherStart, otherEnd] = range(other);
+    if (!(otherStart < end && start < otherEnd)) return false;
+    // The earlier booking keeps the time; an exact tie goes to the lower id so that
+    // exactly one of the two gives way.
+    return created < mine || (created === mine && other.id < booking.id);
+  });
+}
+
 type SlotBooking = {
   id: string;
   booking_type: string;
@@ -279,7 +337,7 @@ async function fulfillPaidBooking(
 ): Promise<{ confirmationError: string | null }> {
   const { data: booking, error } = await supabase
     .from('bookings')
-    .select('id, booking_type, booking_date, booking_time, duration_minutes, customer_name, customer_email, customer_phone, amount_cents, status')
+    .select('id, booking_type, booking_date, booking_time, duration_minutes, customer_name, customer_email, customer_phone, amount_cents, status, notes')
     .eq('id', bookingId)
     .maybeSingle();
   if (error || !booking) {
@@ -291,7 +349,28 @@ async function fulfillPaidBooking(
     return { confirmationError: null };
   }
 
+  // Before the confirmation, so the conflict marker is on the row when the Zoom details are
+  // written. Never blocks fulfillment.
+  const checkSlotConflict = async () => {
+    try {
+      const conflict = await findSlotConflicts(supabase, booking as SlotBooking);
+      if (conflict.inPast || conflict.overlapping.length > 0) {
+        console.warn('Paid booking confirmed into a taken or past slot; flagging for reschedule:', booking.id, {
+          inPast: conflict.inPast,
+          overlapping: conflict.overlapping.map((b) => b.id),
+        });
+        await flagSlotConflict(supabase, booking as SlotBooking, conflict);
+      }
+    } catch (conflictError) {
+      console.error('Slot conflict check failed:', booking.id, conflictError);
+    }
+  };
+
   if (opts.idempotentOnly) {
+    // A first run that died before sending the confirmation (no Zoom details yet) may also
+    // have died before the slot check; a row that already has its Zoom details was checked.
+    const notes = String(booking.notes ?? '');
+    if (!notes.includes('Join URL:') && !notes.includes(SLOT_CONFLICT_MARKER)) await checkSlotConflict();
     let retryError: string | null = null;
     const { error: retryInvokeError } = await supabase.functions.invoke('send-booking-confirmation', {
       body: { bookingId: booking.id },
@@ -304,20 +383,7 @@ async function fulfillPaidBooking(
     return { confirmationError: retryError };
   }
 
-  // Before the confirmation, so the conflict marker is on the row when the Zoom details are
-  // written. Never blocks fulfillment.
-  try {
-    const conflict = await findSlotConflicts(supabase, booking as SlotBooking);
-    if (conflict.inPast || conflict.overlapping.length > 0) {
-      console.warn('Paid booking confirmed into a taken or past slot; flagging for reschedule:', booking.id, {
-        inPast: conflict.inPast,
-        overlapping: conflict.overlapping.map((b) => b.id),
-      });
-      await flagSlotConflict(supabase, booking as SlotBooking, conflict);
-    }
-  } catch (conflictError) {
-    console.error('Slot conflict check failed:', booking.id, conflictError);
-  }
+  await checkSlotConflict();
 
   let confirmationError: string | null = null;
   const { error: invokeError } = await supabase.functions.invoke('send-booking-confirmation', {
@@ -525,14 +591,30 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
 
     switch (action) {
       case 'get-available-slots': {
-        const { date, bookingType } = params;
+        const { date, bookingType, bookingId: ownBookingId, email: ownEmail } = params;
         if (!date || typeof date !== 'string' || !DATE_RE.test(date)) {
           throw new Error('Valid date is required');
         }
         // Optional: with a known session type, hide start times whose full length would
         // run into an already-taken hour.
-        const slotDuration = knownBookingDurationMinutes(bookingType);
-        const slots = await generateTimeSlots(date, supabase, { durationMinutes: slotDuration });
+        let slotDuration = knownBookingDurationMinutes(bookingType);
+        // Rescheduling: the client's own session must not hide the times next to it. Only
+        // honoured for a booking ID and email that match, as for the reschedule itself.
+        let excludeBookingId: string | undefined;
+        if (typeof ownBookingId === 'string' && UUID_RE.test(ownBookingId) && typeof ownEmail === 'string' && validateEmail(ownEmail)) {
+          const { data: own } = await supabase
+            .from('bookings')
+            .select('id, booking_type, duration_minutes')
+            .eq('id', ownBookingId)
+            .eq('customer_email', ownEmail.toLowerCase().trim())
+            .eq('status', 'confirmed')
+            .maybeSingle();
+          if (own) {
+            excludeBookingId = own.id;
+            slotDuration = resolveBookingDurationMinutes(own.booking_type, own.duration_minutes);
+          }
+        }
+        const slots = await generateTimeSlots(date, supabase, { durationMinutes: slotDuration, excludeBookingId });
         return new Response(JSON.stringify({ slots }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
@@ -550,10 +632,17 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
           throw new Error('Invalid booking ID or email format');
         }
 
-        const { data: booking, error } = await supabase
+        // A mistyped ID is "not found", not a server error.
+        if (!UUID_RE.test(String(bookingId).trim())) {
+          return new Response(JSON.stringify({ booking: null }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        const { data: found, error } = await supabase
           .from('bookings')
-          .select('id, booking_type, booking_date, booking_time, customer_name, customer_email, status')
-          .eq('id', bookingId)
+          .select('id, booking_type, booking_date, booking_time, customer_name, customer_email, status, notes')
+          .eq('id', String(bookingId).trim())
           .eq('customer_email', email.toLowerCase().trim())
           .eq('status', 'confirmed')
           .maybeSingle();
@@ -562,6 +651,9 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
           console.error('Error looking up booking:', error);
           throw new Error('Failed to lookup booking');
         }
+        if (found && sessionAlreadyStarted(found)) throw new Error(SESSION_PASSED_MESSAGE);
+        // Internal notes (Zoom details) are not part of the answer.
+        const booking = found ? (({ notes: _notes, ...rest }) => rest)(found) : null;
 
         return new Response(JSON.stringify({ booking }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -587,7 +679,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         // First verify the booking exists and email matches
         const { data: existingBooking, error: lookupError } = await supabase
           .from('bookings')
-          .select('id, customer_email, customer_name, booking_type, duration_minutes')
+          .select('id, customer_email, customer_name, booking_type, duration_minutes, booking_date, booking_time, notes')
           .eq('id', bookingId)
           .eq('customer_email', email.toLowerCase().trim())
           .eq('status', 'confirmed')
@@ -597,6 +689,8 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
           console.error('Booking not found or email mismatch:', lookupError);
           throw new Error('Booking not found or email does not match');
         }
+
+        if (sessionAlreadyStarted(existingBooking)) throw new Error(SESSION_PASSED_MESSAGE);
 
         // Server-side slot check: not in the past, inside availability, not held by someone else.
         await assertSlotAvailable(supabase, newDate, newTime, {
@@ -627,7 +721,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
 
         // Send reschedule confirmation email (moves the Zoom meeting). Don't fail the reschedule if it fails.
         let confirmationError = false;
-        const { error: emailError } = await supabase.functions.invoke('send-booking-confirmation', {
+        const { data: emailResult, error: emailError } = await supabase.functions.invoke('send-booking-confirmation', {
           body: {
             bookingId: updatedBooking.id,
             isReschedule: true,
@@ -636,6 +730,11 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         if (emailError) {
           confirmationError = true;
           console.error('Failed to send reschedule confirmation email:', updatedBooking.id, emailError);
+        } else if (emailResult?.pending === true) {
+          // Another confirmation for this booking was still being sent (a reschedule within
+          // moments of booking), so nothing went out for the new time.
+          confirmationError = true;
+          console.error('Reschedule confirmation skipped: an earlier confirmation was still in flight:', updatedBooking.id);
         }
 
         return new Response(JSON.stringify({
@@ -995,20 +1094,23 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         if (!validateString(bookingId, 100)) {
           throw new Error('Valid booking ID is required');
         }
+        if (!UUID_RE.test(bookingId.trim())) throw new Error('Booking not found');
 
         const { data: booking, error: bookingError } = await supabase
           .from('bookings')
           .select('id, booking_type, booking_date, booking_time, amount_cents, payment_id, square_order_id, status, notes')
-          .eq('id', bookingId)
-          .single();
-        if (bookingError || !booking) throw bookingError || new Error('Booking not found');
+          .eq('id', bookingId.trim())
+          .maybeSingle();
+        if (bookingError) throw bookingError;
+        if (!booking) throw new Error('Booking not found');
         // Only what the success page needs; never return customer PII or the Zoom link here.
-        const publicBooking = (b: { id: string; booking_type: string; booking_date: string; booking_time: string; status: string }) => ({
+        const publicBooking = (b: { id: string; booking_type: string; booking_date: string; booking_time: string; status: string; notes?: unknown }) => ({
           id: b.id,
           booking_type: b.booking_type,
           booking_date: b.booking_date,
           booking_time: b.booking_time,
           status: b.status,
+          fulfillmentState: fulfillmentStateFromNotes(b.notes),
         });
         if (booking.status === 'confirmed' && booking.payment_id) {
           let missingConfirmationError = false;
@@ -1080,10 +1182,18 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
           currentBooking = latest;
         }
 
+        // The slot check during fulfilment may have just flagged this booking as needing a
+        // new time, so read that fresh rather than from the row as it was before.
+        const { data: afterFulfilment } = await supabase
+          .from('bookings')
+          .select('notes')
+          .eq('id', booking.id)
+          .maybeSingle();
+
         return new Response(JSON.stringify({
           success: true,
           paid: true,
-          booking: publicBooking(currentBooking),
+          booking: publicBooking({ ...currentBooking, notes: afterFulfilment?.notes }),
           confirmationError,
         }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -1276,12 +1386,23 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         const { data: booking, error: bookingError } = await supabase
           .from('bookings')
           .insert(sanitizedData)
-          .select("id, booking_type, booking_date, booking_time, duration_minutes, status, amount_cents")
+          .select("id, booking_type, booking_date, booking_time, duration_minutes, status, amount_cents, created_at")
           .single();
 
         if (bookingError) {
           console.error('Error creating booking:', bookingError);
           throw new Error('Failed to create booking');
+        }
+
+        // Someone else took this time in the same instant: give it up before anything is
+        // sent, rather than confirm two families for one slot.
+        if (await lostSlotRace(supabase, booking, sanitizedData.customer_email)) {
+          const { error: backOutError } = await supabase
+            .from('bookings')
+            .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+            .eq('id', booking.id);
+          if (backOutError) console.error('Failed to back out a double booking:', booking.id, backOutError);
+          else throw new Error('That time is no longer available. Please choose another time.');
         }
 
         console.log('Booking created successfully:', { bookingId: booking.id });

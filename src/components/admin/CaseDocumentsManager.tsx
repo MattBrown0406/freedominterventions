@@ -47,8 +47,18 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const STORED_ONLY_LABELS: Record<string, string> = { contract: "Contract", notes: "Notes" };
+
 function docTypeLabel(value: string) {
-  return DOC_TYPES.find(d => d.value === value)?.label || value;
+  return DOC_TYPES.find(d => d.value === value)?.label || STORED_ONLY_LABELS[value] || value;
+}
+
+// Categories the database does not have a value for are stored as "other", with the
+// chosen category at the start of the notes: "[Type: treatment plan] rest of the notes".
+function describeDoc(doc: { doc_type: string; notes?: string }) {
+  const tagged = /^\[Type: ([^\]]+)\]\s*([\s\S]*)$/.exec(doc.notes || "");
+  if (!tagged) return { label: docTypeLabel(doc.doc_type), notes: doc.notes || "" };
+  return { label: docTypeLabel(tagged[1].trim().replace(/\s+/g, "_")), notes: tagged[2] };
 }
 
 export default function CaseDocumentsManager() {
@@ -286,12 +296,12 @@ export default function CaseDocumentsManager() {
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{doc.title}</p>
                       <div className="flex gap-2 flex-wrap mt-0.5 items-center">
-                        <Badge variant="secondary" className="text-xs">{docTypeLabel(doc.doc_type)}</Badge>
+                        <Badge variant="secondary" className="text-xs">{describeDoc(doc).label}</Badge>
                         <span className="text-xs text-muted-foreground">{formatBytes(doc.file_size)}</span>
                         <span className="text-xs text-muted-foreground">
                           {new Date(doc.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                         </span>
-                        {doc.notes && <span className="text-xs text-muted-foreground italic truncate max-w-[200px]">"{doc.notes}"</span>}
+                        {describeDoc(doc).notes && <span className="text-xs text-muted-foreground italic truncate max-w-[200px]">"{describeDoc(doc).notes}"</span>}
                       </div>
                     </div>
                   </div>

@@ -71,8 +71,12 @@ try {
   // An isolated real generator run checks pre-hydration output even after prerender rewrites dist.
   // The generator server-renders the full guide and service-areas pages with Vite,
   // so the fixture needs the whole source tree, build config and dependencies.
-  for (const f of ['package.json', 'scripts', 'src', 'index.html', 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tailwind.config.ts', 'postcss.config.js', 'components.json', '.env']) {
-    if (existsSync(f)) await cp(f, path.join(fixture, f), { recursive: true });
+  for (const f of ['package.json', 'scripts', 'src', 'index.html', 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tailwind.config.ts', 'postcss.config.js', 'components.json', '.env', 'supabase/functions/_shared']) {
+    if (existsSync(f)) {
+      // The booking pages import the shared agreement text from supabase/functions/_shared.
+      await mkdir(path.dirname(path.join(fixture, f)), { recursive: true });
+      await cp(f, path.join(fixture, f), { recursive: true });
+    }
   }
   await symlink(path.resolve('node_modules'), path.join(fixture, 'node_modules'), 'dir');
   await mkdir(path.join(fixture, 'dist')); await cp('index.html', path.join(fixture, 'dist/index.html'));

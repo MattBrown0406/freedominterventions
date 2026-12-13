@@ -86,7 +86,8 @@ export default function EmailOutreachSection() {
     if (days > 0) query = query.gte("created_at", new Date(Date.now() - days * 86400000).toISOString());
     const { count, error } = await query;
     if (error) {
-      setRecipientCount(0);
+      // Unknown, not zero: the send itself still goes to everyone who matches.
+      setRecipientCount(null);
       return;
     }
     setRecipientCount(count ?? 0);
@@ -327,7 +328,7 @@ export default function EmailOutreachSection() {
                 {sendingCampaign ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Send Test
               </Button>
               <Button onClick={() => sendCampaign(false)} disabled={sendingCampaign || !campaignSubject || !campaignBody}>
-                <Send className="mr-2 h-4 w-4" /> Send to {recipientCount ?? 0} Contacts
+                <Send className="mr-2 h-4 w-4" /> Send to {recipientCount ?? "All Matching"} Contacts
               </Button>
             </div>
           </TabsContent>
@@ -356,7 +357,11 @@ export default function EmailOutreachSection() {
                         {code.expires_at ? ` · expires ${format(new Date(code.expires_at), "MMM d, yyyy")}` : ""}
                       </p>
                     </div>
-                    {code.used_at ? <Badge variant="secondary">Used by {code.used_by_email}</Badge> : <Badge>Active</Badge>}
+                    {code.used_at
+                      ? <Badge variant="secondary">Used by {code.used_by_email}</Badge>
+                      : code.expires_at && new Date(code.expires_at).getTime() < Date.now()
+                        ? <Badge variant="outline">Expired</Badge>
+                        : <Badge>Active</Badge>}
                   </div>
                 ))}
               </div>

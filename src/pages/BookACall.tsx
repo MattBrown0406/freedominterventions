@@ -10,6 +10,7 @@ import { BookingCalendar } from "@/components/BookingCalendar";
 import TrackedPhoneLink from "@/components/TrackedPhoneLink";
 import WhatsAppChatButton from "@/components/WhatsAppChatButton";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Clock, Phone, ShieldCheck, Video } from "lucide-react";
 
@@ -130,7 +131,7 @@ const BookACall = () => {
                       <p className="text-sm text-muted-foreground">{option.best}</p>
                     </div>
                     <Button asChild variant="outline" className="mt-5">
-                      <a href="#booking">Select this option</a>
+                      <Link to={{ search: `?type=${option.anchor}`, hash: "#booking" }}>Select this option</Link>
                     </Button>
                   </div>
                 ))}

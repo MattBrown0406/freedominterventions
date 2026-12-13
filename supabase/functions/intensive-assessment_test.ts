@@ -65,6 +65,7 @@ function fakeBackend(seed: Record<string, Row[]> = {}) {
       neq: (key: string, value: any) => (filters.push((row) => row[key] !== value), q),
       in: (key: string, values: any[]) => (filters.push((row) => values.includes(row[key])), q),
       is: (key: string, value: any) => (filters.push((row) => (row[key] ?? null) === value), q),
+      gte: (key: string, value: any) => (filters.push((row) => row[key] >= value), q),
       or: () => q,
       lt: () => q,
       order: () => q,
@@ -150,9 +151,10 @@ function booking(type: string): Row {
   };
 }
 
-function contract(type: string, status: string): Row {
+function contract(type: string, status: string, daysAgo = 1): Row {
   return {
     id: crypto.randomUUID(),
+    created_at: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString(),
     contract_type: type,
     status,
     client_name: "Jane Doe",
@@ -331,6 +333,80 @@ Deno.test("assessment: a paid intensive on file is recognized without the link; 
     } finally {
       outside.restore();
     }
+  }
+});
+
+Deno.test("assessment: an intensive paid for long ago does not turn a new enquiry into session prep", async () => {
+  const outside = fakeOutside();
+  try {
+    const backend = fakeBackend({ contracts: [contract("readiness-intensive", "paid", 200)] });
+    const response = await submitAssessment(post(ANSWERS), backend.factory);
+    assertEquals(response.status, 200);
+    assertEquals(backend.tables.freedom_followup_queue.length, 3);
+    const toOwner = outside.emails.find((email) => email.to !== CLIENT_EMAIL);
+    assert(toOwner);
+    assertStringIncludes(toOwner.subject, "New Assessment: Sam Doe");
+  } finally {
+    outside.restore();
+  }
+});
+
+Deno.test("assessment: a family that already has a session booked is not invited to book a consultation", async () => {
+  const outside = fakeOutside();
+  try {
+    const upcoming = { ...booking("consultation"), booking_date: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10) };
+    const backend = fakeBackend({ bookings: [upcoming] });
+    const response = await submitAssessment(post(ANSWERS), backend.factory);
+    assertEquals(response.status, 200);
+    assertEquals(backend.tables.freedom_followup_queue.length, 0);
+    const toClient = outside.emails.find((email) => email.to === CLIENT_EMAIL);
+    assert(toClient);
+    assert(!toClient.html.includes("free consultation"));
+    assertStringIncludes(toClient.html, "when we next talk");
+    assertEquals(backend.tables.crm_contacts.length <= 1, true);
+  } finally {
+    outside.restore();
+  }
+});
+
+Deno.test("assessment: a cancelled or unpaid booking does not count as already being a client", async () => {
+  for (const status of ["pending", "cancelled"]) {
+    const outside = fakeOutside();
+    try {
+      const row = { ...booking("crisis-coaching"), status, booking_date: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10) };
+      const backend = fakeBackend({ bookings: [row] });
+      const response = await submitAssessment(post(ANSWERS), backend.factory);
+      assertEquals(response.status, 200);
+      assertEquals(backend.tables.freedom_followup_queue.length, 3, status);
+    } finally {
+      outside.restore();
+    }
+  }
+});
+
+Deno.test("assessment: answers in an unexpected shape are not stored where the admin screen expects lists", async () => {
+  const outside = fakeOutside();
+  try {
+    const backend = fakeBackend();
+    const response = await submitAssessment(
+      post({ ...ANSWERS, contact_email: "  Jane@Example.com ", substances_used: "x", treatment_history: { a: 1 }, dsm_behaviors: "yes", relapse_triggers: ["Stress"], homicidal_ideation: "yes" }),
+      backend.factory,
+    );
+    assertEquals(response.status, 200);
+    const saved = backend.tables.assessments[0];
+    assertEquals(saved.contact_email, CLIENT_EMAIL);
+    assertEquals(saved.substances_used, null);
+    assertEquals(saved.treatment_history, null);
+    assertEquals(saved.dsm_behaviors, {});
+    assertEquals(saved.relapse_triggers, ["Stress"]);
+    // Thoughts of harming others are flagged to the owner as high priority.
+    const toOwner = outside.emails.find((email) => email.to !== CLIENT_EMAIL);
+    assert(toOwner);
+    assertStringIncludes(toOwner.subject, "URGENT");
+    assertStringIncludes(toOwner.html, "Thoughts of harming others reported");
+    assertStringIncludes(toOwner.html, "Pacific</p>");
+  } finally {
+    outside.restore();
   }
 });
 

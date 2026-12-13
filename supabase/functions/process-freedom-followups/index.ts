@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { escapeHtml, sendResendEmail } from "../_shared/resend.ts";
 import { isServiceOrAdmin, unauthorized } from "../_shared/auth.ts";
+import { isCurrentClient } from "../_shared/clientStatus.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,6 +22,7 @@ interface FollowupRow {
   subject: string;
   body_html: string;
   created_at: string;
+  error_message?: string | null;
 }
 
 function openPixel(followupId: string) {
@@ -63,8 +65,24 @@ async function sendEmail(row: FollowupRow, unsubscribeToken: string | null) {
   });
 }
 
+// Emails the site told the visitor to expect ("we'll email your results", "your checklist is
+// on its way", "I received your message"). They go out even if the person has since booked.
+const PROMISED_EMAILS = new Set([
+  "assessment_confirmation",
+  "contact_message_confirmation",
+  "self_assessment_results",
+  "lead_magnet_checklist_confirmation",
+]);
+
+// Sequences that invite a lead to book. Someone who is already a client should not get them.
+const isSalesNurture = (reason: string) => /^(assessment|contact_message|lead_magnet|self_assessment)_/.test(reason);
+
+const MAX_SEND_ATTEMPTS = 4;
+const RETRY_MINUTES = 30;
+const attemptsSoFar = (row: FollowupRow) => Number(/^Retry (\d+) of /.exec(row.error_message ?? "")?.[1] ?? 0);
+
 async function shouldSkipBecauseConverted(supabase: any, row: FollowupRow) {
-  if (row.followup_reason === "assessment_confirmation" || row.followup_reason === "contact_message_confirmation") {
+  if (PROMISED_EMAILS.has(row.followup_reason)) {
     return false;
   }
 
@@ -80,43 +98,60 @@ async function shouldSkipBecauseConverted(supabase: any, row: FollowupRow) {
     return Boolean(data?.length);
   }
 
-  const [{ data: bookings, error: bookingsError }, { data: contracts, error: contractsError }] = await Promise.all([
+  // Took the next step after this was queued. An abandoned or cancelled checkout is not a
+  // conversion: those bookings stay "pending" or become "cancelled".
+  const checks = [
     supabase
       .from("bookings")
       .select("id")
       .eq("customer_email", row.contact_email)
+      .in("status", ["confirmed", "completed"])
       .gte("created_at", row.created_at)
       .limit(1),
     supabase
       .from("contracts")
       .select("id")
       .eq("client_email", row.contact_email)
+      .in("status", ["signed-awaiting-payment", "paid"])
       .gte("created_at", row.created_at)
       .limit(1),
-  ]);
-  if (bookingsError || contractsError) {
-    throw new Error(`Conversion check failed: ${(bookingsError || contractsError).message}`);
-  }
+  ];
+  const results = await Promise.all(checks);
+  const failed = results.find((result: any) => result.error);
+  // Fail closed: a failed lookup must not be read as "not converted".
+  if (failed) throw new Error(`Conversion check failed: ${failed.error.message}`);
+  if (results.some((result: any) => result.data?.length)) return true;
 
-  return Boolean(bookings?.length || contracts?.length);
+  // Already working with Matt before this was queued (for example, booked a consultation and
+  // then filled out the assessment): invitations to book would be wrong. A failed lookup
+  // throws, which also fails closed.
+  return isSalesNurture(row.followup_reason) && await isCurrentClient(supabase, row.contact_email);
 }
 
-/** Lead has replied to any follow-up in this lead's sequence (or, without a lead_id, to this address). */
+/**
+ * Lead has replied to a follow-up in this sequence, or in the last 30 days to any follow-up
+ * sent to this address (a person can be in two sequences at once, e.g. contact form and
+ * self-assessment; a reply to one means they are talking to Matt).
+ */
 async function leadHasReplied(supabase: any, row: FollowupRow) {
-  let query = supabase
+  const replied = () => supabase
     .from("freedom_followup_queue")
     .select("id")
     .not("replied_at", "is", null)
     .limit(1);
-  query = row.lead_id
-    ? query.eq("lead_type", row.lead_type).eq("lead_id", row.lead_id)
-    : query.eq("contact_email", row.contact_email);
-  const { data, error } = await query;
-  if (error) throw new Error(`Reply check failed: ${error.message}`);
-  return Boolean(data?.length);
+  const checks = [
+    replied()
+      .eq("contact_email", row.contact_email)
+      .gte("replied_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()),
+  ];
+  if (row.lead_id) checks.push(replied().eq("lead_type", row.lead_type).eq("lead_id", row.lead_id));
+  const results = await Promise.all(checks);
+  const failed = results.find((result: any) => result.error);
+  if (failed) throw new Error(`Reply check failed: ${failed.error.message}`);
+  return results.some((result: any) => result.data?.length);
 }
 
-serve(async (req: Request) => {
+export const handler = async (req: Request, clientFactory = createClient): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -129,7 +164,7 @@ serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = clientFactory(supabaseUrl, serviceKey);
 
     let followupId: string | null = null;
     try {
@@ -141,14 +176,15 @@ serve(async (req: Request) => {
 
     let query = supabase
       .from("freedom_followup_queue")
-      .select("*")
-      .eq("status", "pending");
+      .select("*");
 
+    // Manual "send now" from the admin screen ignores the scheduled due date and may also
+    // retry a follow-up that failed.
+    const claimable = followupId ? ["pending", "failed"] : ["pending"];
     if (followupId) {
-      // Manual "send now": ignore the scheduled due date
-      query = query.eq("id", followupId);
+      query = query.eq("id", followupId).in("status", claimable);
     } else {
-      query = query.lte("due_at", new Date().toISOString());
+      query = query.eq("status", "pending").lte("due_at", new Date().toISOString());
     }
 
     const { data: candidates, error } = await query
@@ -180,7 +216,7 @@ serve(async (req: Request) => {
         .from("freedom_followup_queue")
         .update({ status: "done", sent_at: new Date().toISOString(), error_message: null })
         .eq("id", row.id)
-        .eq("status", "pending")
+        .in("status", claimable)
         .select("id");
       if (claimError) {
         console.error(`Follow-up ${row.id} claim failed:`, claimError.message);
@@ -220,9 +256,20 @@ serve(async (req: Request) => {
       } catch (sendError) {
         const message = sendError instanceof Error ? sendError.message : "Unknown follow-up error";
         console.error(`Follow-up ${row.id} failed:`, message);
+        // A brief outage at the email provider or a failed lookup should not lose the email:
+        // put it back in the queue a few times before giving up.
+        const attempt = attemptsSoFar(row) + 1;
+        const retry = attempt < MAX_SEND_ATTEMPTS;
         await supabase
           .from("freedom_followup_queue")
-          .update({ status: "failed", sent_at: null, error_message: message })
+          .update(retry
+            ? {
+              status: "pending",
+              sent_at: null,
+              due_at: new Date(Date.now() + RETRY_MINUTES * attempt * 60 * 1000).toISOString(),
+              error_message: `Retry ${attempt} of ${MAX_SEND_ATTEMPTS - 1}: ${message}`.slice(0, 1000),
+            }
+            : { status: "failed", sent_at: null, error_message: message.slice(0, 1000) })
           .eq("id", row.id);
         results.failed++;
       }
@@ -240,4 +287,6 @@ serve(async (req: Request) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) serve((req) => handler(req));

@@ -2,17 +2,22 @@ import { useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { trackEvent } from '@/lib/analytics';
-import { getFunnelAttribution } from '@/lib/funnelAttribution';
+import { getFunnelAttribution, newSessionId } from '@/lib/funnelAttribution';
 import { getOpenClawCampaignKey, getOpenClawRoutingNumber, getOpenClawRoutingStatus, openClawSiteKey } from '@/config/callRouting';
 
 // Generate or retrieve session ID for grouping clicks
 const getSessionId = (): string => {
-  let sessionId = sessionStorage.getItem('call_session_id');
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    sessionStorage.setItem('call_session_id', sessionId);
+  // Reading sessionStorage throws when the browser blocks site data.
+  try {
+    let sessionId = sessionStorage.getItem('call_session_id');
+    if (!sessionId) {
+      sessionId = newSessionId();
+      sessionStorage.setItem('call_session_id', sessionId);
+    }
+    return sessionId;
+  } catch {
+    return newSessionId();
   }
-  return sessionId;
 };
 
 const getDeviceType = (): string => {

@@ -5,6 +5,7 @@ import { enqueueSpineEvent, extractUtm } from "../_shared/spine.ts";
 import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { upsertCrmContact } from "../_shared/crm.ts";
 import { INTENSIVE_ASSESSMENT_FLAG, intensiveAssessmentConfirmationHtml } from "../_shared/intensiveAssessment.ts";
+import { isCurrentClient } from "../_shared/clientStatus.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -53,12 +54,15 @@ function multilineHtml(value: unknown, fallback: string): string {
 async function isIntensiveClient(supabase: any, body: Record<string, any>, email: string): Promise<boolean> {
   if (body.intake_for === INTENSIVE_ASSESSMENT_FLAG) return true;
   try {
+    // Recent purchases only: a family whose intensive was long ago and who fills the
+    // assessment out again is a new enquiry, not session prep.
     const { data, error } = await supabase
       .from("contracts")
       .select("id")
       .eq("contract_type", "readiness-intensive")
       .eq("status", "paid")
       .eq("client_email", email)
+      .gte("created_at", new Date(Date.now() - 120 * 24 * 60 * 60 * 1000).toISOString())
       .limit(1);
     if (error) {
       console.error("Paid-intensive lookup failed:", error);
@@ -76,6 +80,7 @@ async function queueAssessmentFollowups(
   assessmentId: string,
   assessmentData: Record<string, any>,
   intensiveClient = false,
+  currentClient = false,
 ) {
   const sourceAttribution = assessmentData.source_attribution && typeof assessmentData.source_attribution === "object"
     ? assessmentData.source_attribution
@@ -104,6 +109,10 @@ async function queueAssessmentFollowups(
       ? (leadScore >= 75
         ? "Intensive client's assessment shows high risk: review it now"
         : "Review assessment before the Family Readiness Intensive session")
+      : currentClient
+      ? (leadScore >= 75
+        ? "Existing client's assessment shows high risk: review it now"
+        : "Review assessment before the next session with this family")
       : leadScore >= 75 ? "Call this assessment lead first" : "Review assessment and invite to consultation",
     next_action_due_at: new Date(Date.now() + (leadScore >= 75 ? 30 : 180) * 60 * 1000).toISOString(),
     urgent: leadScore >= 75,
@@ -111,8 +120,9 @@ async function queueAssessmentFollowups(
   if (crmError) console.error("Failed to upsert assessment CRM contact:", crmError);
 
   // The follow-up sequence below invites a lead to book a free consultation. A family
-  // that has already paid for an intensive should not receive it.
-  if (intensiveClient) return;
+  // that has already paid for an intensive, or already has a session booked or an
+  // agreement in place, should not receive it.
+  if (intensiveClient || currentClient) return;
 
   // Step 1 (the confirmation) is sent immediately by the handler below, so only
   // the later sequence steps are queued here.
@@ -205,18 +215,15 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = clientFactory(supabaseUrl, supabaseServiceKey);
 
-    // Durable rate limit: 3 per hour per IP
-    const allowed = await checkRateLimit(supabase, `assessment:${clientIP}`, 3, 3600);
-    if (!allowed) {
-      console.log(`Rate limit exceeded for IP: ${clientIP}`);
+    const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return new Response(
-        JSON.stringify({ error: "Too many submissions. Please try again later." }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Contact name is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+    if (typeof body.contact_email === "string") body.contact_email = body.contact_email.trim();
 
-    const body = await req.json();
-    
     // Validate required fields
     if (!body.contact_name || typeof body.contact_name !== "string" || body.contact_name.trim().length === 0) {
       return new Response(
@@ -248,7 +255,22 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       );
     }
 
-    // (Supabase client already initialized above for rate limiting)
+    // Durable rate limit: 3 per hour per IP. Checked after validation so a submission
+    // bounced for a missing field does not use up one of the family's three tries.
+    const allowed = await checkRateLimit(supabase, `assessment:${clientIP}`, 3, 3600);
+    if (!allowed) {
+      console.log(`Rate limit exceeded for IP: ${clientIP}`);
+      return new Response(
+        JSON.stringify({ error: "Too many submissions. Please try again later." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // The form sends these as lists (or, for the DSM answers, an object). Anything else
+    // would break the admin screens that display them, so it is dropped.
+    const listOrNull = (value: unknown) => Array.isArray(value) && value.length ? value : null;
+    const objectOr = (value: unknown, fallback: Record<string, unknown>) =>
+      value && typeof value === "object" && !Array.isArray(value) ? value : fallback;
 
     // Prepare assessment data - pass through all fields
     const assessmentData = {
@@ -272,7 +294,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       insurance_card_front_url: body.insurance_card_front_url || null,
       insurance_card_back_url: body.insurance_card_back_url || null,
       primary_substances: body.primary_substances || null,
-      substances_used: body.substances_used || null,
+      substances_used: listOrNull(body.substances_used),
       polysubstance_use: body.polysubstance_use || null,
       iv_drug_use: body.iv_drug_use || null,
       overdose_history: body.overdose_history || null,
@@ -289,7 +311,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       typical_daily_use: body.typical_daily_use || null,
       last_use_date: body.last_use_date || null,
       frequency: body.frequency || null,
-      dsm_behaviors: body.dsm_behaviors || {},
+      dsm_behaviors: objectOr(body.dsm_behaviors, {}),
       dsm_yes_count: body.dsm_yes_count || 0,
       severity_level: body.severity_level || null,
       withdrawal_symptoms: body.withdrawal_symptoms || null,
@@ -315,7 +337,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       mental_health_details: body.mental_health_details || null,
       psychiatric_history: body.psychiatric_history || null,
       psychiatric_details: body.psychiatric_details || null,
-      current_mental_health_symptoms: body.current_mental_health_symptoms || null,
+      current_mental_health_symptoms: listOrNull(body.current_mental_health_symptoms),
       suicide_ideation: body.suicide_ideation || null,
       suicide_ideation_details: body.suicide_ideation_details || null,
       suicide_attempts_history: body.suicide_attempts_history || null,
@@ -324,7 +346,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       trauma_history: body.trauma_history || null,
       trauma_details: body.trauma_details || null,
       ptsd_symptoms: body.ptsd_symptoms || null,
-      mental_health_diagnoses: body.mental_health_diagnoses || null,
+      mental_health_diagnoses: listOrNull(body.mental_health_diagnoses),
       current_mental_health_treatment: body.current_mental_health_treatment || null,
       stage_of_change: body.stage_of_change || null,
       acknowledges_problem: body.acknowledges_problem || null,
@@ -334,14 +356,14 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       what_didnt_work: body.what_didnt_work || null,
       treatment_goals: body.treatment_goals || null,
       resistance_factors: body.resistance_factors || null,
-      relapse_triggers: body.relapse_triggers || null,
+      relapse_triggers: listOrNull(body.relapse_triggers),
       high_risk_situations: body.high_risk_situations || null,
       coping_skills: body.coping_skills || null,
       relapse_warning_signs: body.relapse_warning_signs || null,
       peer_support_recovery: body.peer_support_recovery || null,
       twelve_step_involvement: body.twelve_step_involvement || null,
       prior_treatment: body.prior_treatment || null,
-      treatment_history: body.treatment_history || null,
+      treatment_history: listOrNull(body.treatment_history),
       current_triggers: body.current_triggers || null,
       stable_living: body.stable_living || null,
       homeless_unstable: body.homeless_unstable || null,
@@ -355,7 +377,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       pending_charges: body.pending_charges || null,
       probation_parole: body.probation_parole || null,
       dui_history: body.dui_history || null,
-      family_members_participating: body.family_members_participating || null,
+      family_members_participating: listOrNull(body.family_members_participating),
       family_unity_level: body.family_unity_level || null,
       family_communication_patterns: body.family_communication_patterns || null,
       family_conflicts: body.family_conflicts || null,
@@ -372,11 +394,11 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       children_present: body.children_present || null,
       children_impacted: body.children_impacted || null,
       who_holds_leverage: body.who_holds_leverage || null,
-      family_addiction_history: body.family_addiction_history || null,
+      family_addiction_history: listOrNull(body.family_addiction_history),
       generational_addiction_pattern: body.generational_addiction_pattern || null,
       family_recovery_history: body.family_recovery_history || null,
       family_overdose_deaths: body.family_overdose_deaths || null,
-      family_mental_health_history: body.family_mental_health_history || null,
+      family_mental_health_history: listOrNull(body.family_mental_health_history),
       family_suicide_history: body.family_suicide_history || null,
       family_psychiatric_hospitalizations: body.family_psychiatric_hospitalizations || null,
       violence_history: body.violence_history || null,
@@ -426,14 +448,27 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
     console.log(`Assessment saved successfully with ID: ${data.id}`);
 
     const intensiveClient = await isIntensiveClient(supabase, body, assessmentData.contact_email);
+    // Already has a session booked or an agreement in place (many families book a
+    // consultation first and are then asked to fill this out).
+    let currentClient = false;
+    if (!intensiveClient) {
+      try {
+        currentClient = await isCurrentClient(supabase, assessmentData.contact_email);
+      } catch (clientLookupError) {
+        console.error("Current-client lookup failed:", clientLookupError);
+      }
+    }
 
     try {
-      await queueAssessmentFollowups(supabase, data.id, assessmentData, intensiveClient);
+      await queueAssessmentFollowups(supabase, data.id, assessmentData, intensiveClient, currentClient);
     } catch (followupError) {
       console.error("Assessment followup queue failed:", followupError);
     }
 
-    // Notion CRM + Telegram alert (previously a DB trigger). Best-effort: never fails the submission.
+    // Notion CRM + Telegram alert (previously a DB trigger). Best-effort: never fails the
+    // submission. Started now and awaited at the end, so a slow Notion does not delay the
+    // owner notification or the family's confirmation.
+    const notionSync = (async () => {
     try {
       const { data: notionResult, error: notionInvokeError } = await supabase.functions.invoke("assessment-to-notion", {
         body: { record: data },
@@ -450,6 +485,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
     } catch (notionError) {
       console.error("assessment-to-notion invoke threw:", notionError);
     }
+    })();
 
     // Spine: forward NON-SENSITIVE summary to the hub (additive — never blocks).
     try {
@@ -500,6 +536,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
         const safetyConcern = hasSafetyConcern(assessmentData.immediate_safety_concerns);
         const isHighUrgency = TOP_URGENCY.test(String(assessmentData.urgency_level || "")) ||
                               assessmentData.suicide_ideation === "yes" ||
+                              assessmentData.homicidal_ideation === "yes" ||
                               safetyConcern;
         const urgencyColor = isHighUrgency ? "#dc2626" : "#059669";
         const urgencyText = isHighUrgency ? "⚠️ HIGH PRIORITY" : "Standard";
@@ -523,7 +560,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
           <body>
             <div class="header">
               <h1>📋 ${intensiveClient ? "Family Readiness Intensive: Pre-Session Assessment" : "New Comprehensive Assessment"}</h1>
-              <p>Submitted ${new Date().toLocaleString('en-US', { timeZone: 'America/Denver' })}</p>
+              <p>Submitted ${new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })} Pacific</p>
             </div>
             
             <div class="urgency">${urgencyText} - Severity: ${escapeHtml(assessmentData.severity_level || "Not assessed")} (${escapeHtml(assessmentData.dsm_yes_count)}/11 DSM criteria)</div>
@@ -532,6 +569,7 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
             <div class="warning">
               <strong>⚠️ Safety Concerns Noted:</strong><br>
               ${assessmentData.suicide_ideation === "yes" ? "• Suicidal ideation reported<br>" : ""}
+              ${assessmentData.homicidal_ideation === "yes" ? "• Thoughts of harming others reported<br>" : ""}
               ${safetyConcern ? `• ${escapeHtml(assessmentData.immediate_safety_concerns)}` : ""}
             </div>
             ` : ""}
@@ -649,8 +687,12 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
             <p>Hi ${escapeHtml(firstName)},</p>
             <p>I received your assessment. Thank you for taking the time to lay out what is happening. I’ll review it personally and look for the clearest next step for your family.</p>
             <p>This assessment helps me understand urgency, safety concerns, treatment history, family alignment, and where leverage may or may not exist.</p>
+            ${currentClient ? `
+            <p>I’ll have it in front of me when we next talk. If something changes before then, reply to this email.</p>
+            ` : `
             <p>If this is escalating or you need answers sooner, book a free consultation here:</p>
             <p><a href="${consultUrl}" style="display:inline-block;background:#1e3a5f;color:#fff;padding:12px 20px;text-decoration:none;border-radius:6px;">Book a free consultation</a></p>
+            `}
             <p>If there is immediate danger, call 911 or local emergency services. For intervention planning or family strategy, call or text me directly at <a href="tel:+14582988000">458-298-8000</a>.</p>
             <p>- Matt Brown<br>Freedom Interventions</p>
           </div>
@@ -668,6 +710,8 @@ export const handler = async (req: Request, clientFactory = createClient): Promi
       console.error("Email notification failed:", emailError);
       // Don't fail the request if email fails
     }
+
+    await notionSync;
 
     return new Response(
       JSON.stringify({ success: true, id: data.id }),

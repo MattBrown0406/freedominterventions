@@ -140,6 +140,8 @@ const priorityForLead = (lead: RevenueLead): FollowupInsert["priority"] => {
 
 const buildStageFollowups = (lead: RevenueLead, status: string): FollowupInsert[] => {
   const firstName = escapeHtml(getFirstName(lead));
+  // Subject lines are plain text: the escaped form would show "&amp;" or "&#39;" in a name.
+  const subjectName = getFirstName(lead);
   const contactName = getLeadName(lead);
   const priority = priorityForLead(lead);
   const leadType = leadTypeForStatus(status);
@@ -166,7 +168,7 @@ const buildStageFollowups = (lead: RevenueLead, status: string): FollowupInsert[
           ...base,
           sequence_step: 1,
           followup_reason: "pipeline_contacted_consult_invite",
-          subject: `${firstName}, the next step is a clear plan`,
+          subject: `${subjectName}, the next step is a clear plan`,
           body_html: `
             <p>Hi ${firstName},</p>
             <p>I wanted to follow up after your family reached out. The first goal is not to force a decision. It is to understand whether this calls for consultation, family readiness work, or full intervention planning.</p>
@@ -199,7 +201,7 @@ const buildStageFollowups = (lead: RevenueLead, status: string): FollowupInsert[
           lead_type: "consultation",
           sequence_step: 1,
           followup_reason: "pipeline_consultation_assessment_prompt",
-          subject: `${firstName}, one thing before our consultation`,
+          subject: `${subjectName}, one thing before our consultation`,
           body_html: `
             <p>Hi ${firstName},</p>
             <p>Before our consultation, please complete the family assessment if you have not already. It helps me understand urgency, safety, treatment history, leverage, and where the family may need to get aligned.</p>
@@ -230,7 +232,7 @@ const buildStageFollowups = (lead: RevenueLead, status: string): FollowupInsert[
           ...base,
           sequence_step: 1,
           followup_reason: "pipeline_readiness_intensive_prep",
-          subject: `${firstName}, what to gather before the Family Readiness Intensive`,
+          subject: `${subjectName}, what to gather before the Family Readiness Intensive`,
           body_html: `
             <p>Hi ${firstName},</p>
             <p>Before the intensive, gather the facts that usually matter most: recent incidents, treatment history, safety concerns, who has been enabling what, and who needs to participate in the family plan.</p>
@@ -260,7 +262,7 @@ const buildStageFollowups = (lead: RevenueLead, status: string): FollowupInsert[
           lead_type: "contract",
           sequence_step: 1,
           followup_reason: "pipeline_contract_sent_lead",
-          subject: `${firstName}, next step on the intervention agreement`,
+          subject: `${subjectName}, next step on the intervention agreement`,
           body_html: `
             <p>Hi ${firstName},</p>
             <p>I wanted to follow up on the intervention agreement. At this stage, the goal is to move from uncertainty into a clear plan: family preparation, treatment coordination, the intervention process, and follow-through.</p>
@@ -304,7 +306,7 @@ const buildStageFollowups = (lead: RevenueLead, status: string): FollowupInsert[
           lead_type: "contract",
           sequence_step: 2,
           followup_reason: "pipeline_contract_signed_lead",
-          subject: `${firstName}, next we organize the family plan`,
+          subject: `${subjectName}, next we organize the family plan`,
           body_html: `
             <p>Hi ${firstName},</p>
             <p>Now that the agreement is in motion, the next step is getting the family organized. We will clarify decision makers, treatment options, boundaries, logistics, and how we handle resistance.</p>

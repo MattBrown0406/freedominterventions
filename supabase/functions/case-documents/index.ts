@@ -82,6 +82,16 @@ Deno.serve(async (req) => {
         );
       }
 
+      // The table only accepts these categories. Any other category the admin screen offers
+      // (treatment plan, medical record, ...) is stored as "other" with the chosen category
+      // kept at the start of the notes, so the upload is not rejected after the file is saved.
+      const storedTypes = ["assessment", "contract", "insurance_card", "intervention_letter", "notes", "other"];
+      const requestedType = String(doc_type).trim().toLowerCase();
+      const storedType = storedTypes.includes(requestedType) ? requestedType : "other";
+      const storedNotes = storedType === requestedType
+        ? (notes || null)
+        : `[Type: ${requestedType.replace(/[_[\]]+/g, " ").slice(0, 60)}]${notes ? ` ${notes}` : ""}`;
+
       let file_url: string | null = null;
       let file_path: string | null = null;
       let file_size: number | null = null;
@@ -119,19 +129,24 @@ Deno.serve(async (req) => {
         .insert({
           notion_case_id,
           client_name,
-          doc_type,
+          doc_type: storedType,
           title,
           file_url,
           file_path,
           file_size,
           mime_type,
-          notes: notes || null,
+          notes: storedNotes,
           uploaded_by: uploaded_by || user.email || user.id,
         })
         .select()
         .single();
 
       if (insertErr) {
+        // Do not leave a stored file that no record points to.
+        if (file_path) {
+          const { error: cleanupErr } = await supabase.storage.from("case-documents").remove([file_path]);
+          if (cleanupErr) console.error("Could not remove the file of a failed upload:", file_path, cleanupErr.message);
+        }
         return error(`Insert failed: ${insertErr.message}`, 500);
       }
 

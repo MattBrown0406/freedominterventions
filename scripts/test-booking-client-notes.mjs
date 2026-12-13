@@ -46,7 +46,7 @@ function harness() {
         const table = tables[this.table] ??= [];
         let rows = table.filter(r => this.filters.every(f => f(r)));
         if (this.mode === 'insert') {
-          const row = { id: `fixture-${++sequence}`, created_at: new Date().toISOString(), notes: null, client_notes: null, ...structuredClone(this.payload) };
+          const row = { id: (++sequence, crypto.randomUUID()), created_at: new Date().toISOString(), notes: null, client_notes: null, ...structuredClone(this.payload) };
           table.push(row); rows = [row];
         } else if (this.mode === 'update') rows.forEach(r => Object.assign(r, structuredClone(this.payload)));
         else if (this.mode === 'delete') tables[this.table] = table.filter(r => !rows.includes(r));
@@ -108,7 +108,11 @@ function harness() {
 }
 
 const input = (action, clientNotes, bookingType = 'consultation') => ({ action, clientNotes, bookingType, customerName: 'Fixture Person', customerEmail: 'fixture@example.invalid', customerPhone: '5551234567', bookingDate: future, bookingTime: '10:00', amount: 15000 });
-const contractInput = clientNotes => ({ action: 'create-contract', contractType: 'readiness-intensive', clientName: 'Fixture Person', clientEmail: 'fixture@example.invalid', signerName: 'Fixture Person', agreementText: 'Fixture agreement', agreementVersion: 'test', clientNotes, metadata: { bookingDate: future, bookingTime: '10:00' } });
+// The contracts function only stores an agreement that matches its own wording for this
+// client, signer and session, so the fixture signs the real text.
+const friAgreement = {};
+new Function('exports', ts.transpileModule(read('supabase/functions/_shared/readinessIntensiveAgreement.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(friAgreement);
+const contractInput = clientNotes => ({ action: 'create-contract', contractType: 'readiness-intensive', clientName: 'Fixture Person', clientEmail: 'fixture@example.invalid', signerName: 'Fixture Person', agreementText: friAgreement.buildReadinessIntensiveAgreementText({ clientName: 'Fixture Person', clientEmail: 'fixture@example.invalid', signerName: 'Fixture Person', sessionDate: future, sessionTime: '10:00' }), agreementVersion: friAgreement.READINESS_INTENSIVE_AGREEMENT_VERSION, clientNotes, metadata: { bookingDate: future, bookingTime: '10:00' } });
 function privateOnly(h, body, stored) {
   assert.ok(!JSON.stringify(body).includes('client_notes'), 'public response exposes client_notes');
   if (stored) {

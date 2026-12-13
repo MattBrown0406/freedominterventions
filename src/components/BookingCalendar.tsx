@@ -170,6 +170,16 @@ export const BookingCalendar = ({ defaultBookingType }: BookingCalendarProps) =>
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // Pressing Back from Square can restore this page exactly as it was left, with the pay
+  // button still disabled on "Redirecting...". Make it usable again.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setLoading(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
   const slotRequestRef = useRef(0);
   const [availabilityError, setAvailabilityError] = useState(false);
   const [step, setStep] = useState<Step>("type");

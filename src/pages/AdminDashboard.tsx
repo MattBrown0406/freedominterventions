@@ -34,6 +34,7 @@ import {
 import { generateAssessmentPdf } from "@/utils/generateAssessmentPdf";
 import { format } from "date-fns";
 import AssessmentExpandedView from "@/components/admin/AssessmentExpandedView";
+import SectionErrorBoundary from "@/components/admin/SectionErrorBoundary";
 import TestimonialManager from "@/components/admin/TestimonialManager";
 import AvailabilityManager from "@/components/admin/AvailabilityManager";
 import CaseDocumentsManager from "@/components/admin/CaseDocumentsManager";
@@ -228,6 +229,18 @@ const AdminDashboard = () => {
           body: { action: "verify-admin" },
         },
       );
+
+      // A dropped connection is not a failed permission check: do not sign the owner out
+      // for it. (The data itself is protected on the server either way.)
+      const status = (error as { context?: { status?: number } } | null)?.context?.status;
+      if (error && status !== 401 && status !== 403) {
+        toast({
+          title: "Could not verify admin access",
+          description: "Check your connection and reload the page.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       if (error || !data?.isAdmin) {
         toast({
@@ -605,7 +618,7 @@ const AdminDashboard = () => {
                             </p>
                             <p className="text-sm">
                               {assessment.severity_level || "Not assessed"} (
-                              {assessment.dsm_yes_count || 0}/13 criteria)
+                              {assessment.dsm_yes_count || 0}/11 criteria)
                             </p>
                           </div>
                         </div>
@@ -728,7 +741,9 @@ const AdminDashboard = () => {
                         </div>
 
                         {expandedId === assessment.id && (
-                          <AssessmentExpandedView assessment={assessment} />
+                          <SectionErrorBoundary what="this assessment">
+                            <AssessmentExpandedView assessment={assessment} />
+                          </SectionErrorBoundary>
                         )}
                       </CardContent>
                     </Card>

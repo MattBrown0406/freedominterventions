@@ -95,6 +95,8 @@ const ServiceAreas = () => {
       <Navbar />
 
       <main id="service-areas-content">
+      {/* Target of the site-wide "Skip to main content" link (this main keeps its own id for the build check). */}
+      <span id="main-content" tabIndex={-1} />
       {/* Hero Section */}
       <section className="pt-32 pb-16 bg-gradient-to-b from-primary/5 to-background">
         <div className="container mx-auto px-6">

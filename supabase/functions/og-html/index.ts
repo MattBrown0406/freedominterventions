@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
 
     const { data: post, error } = await supabase
       .from("blog_posts")
-      .select("title, excerpt, image_url, slug")
+      .select("title, excerpt, image_url, slug, published_at, created_at")
       .eq("slug", slug)
       .eq("published", true)
       .maybeSingle();
@@ -64,6 +64,9 @@ Deno.serve(async (req) => {
     console.log("Final image URL:", imageUrl);
     
     const pageUrl = `${siteUrl}/blog/${post.slug}`;
+    // The article's own date, not the moment the preview was requested.
+    const publishedDate = new Date(post.published_at || post.created_at || "");
+    const publishedTime = Number.isNaN(publishedDate.getTime()) ? "" : publishedDate.toISOString();
     const escapedTitle = escapeHtml(post.title);
     const escapedExcerpt = escapeHtml(post.excerpt || "");
     const escapedPageUrl = escapeHtml(pageUrl);
@@ -141,7 +144,7 @@ Deno.serve(async (req) => {
   ${imageUrl ? `<meta name="twitter:image" content="${escapedImageUrl}">` : ""}
   
   <!-- LinkedIn specific -->
-  <meta property="article:published_time" content="${new Date().toISOString()}">
+  ${publishedTime ? `<meta property="article:published_time" content="${escapeHtml(publishedTime)}">` : ""}
 
   <style>
     body {

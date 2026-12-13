@@ -72,12 +72,13 @@ export default function Unsubscribe() {
             {!loading && !error && done ? (
               <p className="text-sm text-muted-foreground">{email || "This email"} has been unsubscribed.</p>
             ) : null}
-            {!loading && !error && !done ? (
+            {/* Stays available after a failed attempt (email is only known once the link loaded). */}
+            {!loading && !done && (email || !error) ? (
               <>
                 <p className="text-sm text-muted-foreground">
                   You are about to unsubscribe <strong>{email}</strong> from Freedom Interventions email updates.
                 </p>
-                <Button onClick={confirm}>Unsubscribe</Button>
+                <Button onClick={confirm}>{error ? "Try again" : "Unsubscribe"}</Button>
               </>
             ) : null}
           </CardContent>

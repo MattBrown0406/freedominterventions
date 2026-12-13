@@ -45,6 +45,7 @@ interface BookingRow {
   booking_type: string;
   status: string;
   amount_cents: number | null;
+  contract_metadata?: Json | null;
   source_attribution: Json;
   created_at: string;
 }
@@ -194,7 +195,7 @@ const RevenueAttributionManager = () => {
     ] = await Promise.all([
       supabase.from("crm_contacts").select("id,email,first_name,last_name,phone,source,source_attribution,lead_score,revenue_path,pipeline_status,next_action,next_action_due_at,last_engagement_at,created_at").order("created_at", { ascending: false }).limit(500),
       supabase.from("assessments").select("id,contact_email,source_attribution,created_at").order("created_at", { ascending: false }).limit(500),
-      supabase.from("bookings").select("id,customer_email,booking_type,status,amount_cents,source_attribution,created_at").order("created_at", { ascending: false }).limit(500),
+      supabase.from("bookings").select("id,customer_email,booking_type,status,amount_cents,contract_metadata,source_attribution,created_at").order("created_at", { ascending: false }).limit(500),
       supabase.from("contracts").select("id,client_email,contract_type,status,amount_cents,source_attribution,created_at").order("created_at", { ascending: false }).limit(500),
       supabase.from("call_analytics").select("id,source_attribution,metadata,page_path,phone_number,created_at").order("created_at", { ascending: false }).limit(500),
       supabase.from("contact_messages").select("id,source_attribution,created_at").order("created_at", { ascending: false }).limit(500),
@@ -266,11 +267,15 @@ const RevenueAttributionManager = () => {
 
     bookings.forEach((row) => {
       const stats = get(sourceFamily(sourceKey(row.source_attribution, "booking")));
+      // A booking created from a paid agreement (Family Readiness Intensive) is counted once,
+      // through that agreement below. Unpaid or cancelled checkouts are not paid bookings.
+      const meta = row.contract_metadata;
+      const fromContract = Boolean(meta && typeof meta === "object" && !Array.isArray(meta) && (meta as Record<string, Json>).contract_id);
       if (row.booking_type === "consultation") {
-        stats.consultations += 1;
-      } else {
+        if (row.status !== "cancelled") stats.consultations += 1;
+      } else if (row.status === "confirmed" && !fromContract && (row.amount_cents || 0) > 0) {
         stats.paidBookings += 1;
-        if (row.status === "confirmed") stats.bookedRevenueCents += row.amount_cents || 0;
+        stats.bookedRevenueCents += row.amount_cents || 0;
       }
     });
 

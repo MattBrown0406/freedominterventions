@@ -24,25 +24,42 @@ const SESSION_KEY = "freedom_funnel_session_id";
 
 const isBrowser = () => typeof window !== "undefined";
 
-const safeStorageGet = (storage: Storage, key: string) => {
+type StorageKind = "localStorage" | "sessionStorage";
+
+// When a browser is set to block site data, merely reading window.localStorage throws.
+// Resolve the storage object inside the try so tracking can never take the page down.
+const safeStorageGet = (kind: StorageKind, key: string) => {
   try {
-    return storage.getItem(key);
+    return window[kind].getItem(key);
   } catch {
     return null;
   }
 };
 
-const safeStorageSet = (storage: Storage, key: string, value: string) => {
+const safeStorageSet = (kind: StorageKind, key: string, value: string) => {
   try {
-    storage.setItem(key, value);
+    window[kind].setItem(key, value);
   } catch {
     // Attribution should never block a family from getting help.
   }
 };
 
+/** A random id; crypto.randomUUID is missing on older Safari and on non-secure origins. */
+export const newSessionId = () => {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  } catch {
+    // fall through
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+};
+
+// With storage blocked there is nowhere to keep the id, so keep one per page load.
+let memorySessionId: string | null = null;
+
 const readStoredAttribution = (): FunnelAttribution | null => {
   if (!isBrowser()) return null;
-  const raw = safeStorageGet(window.localStorage, ATTRIBUTION_KEY);
+  const raw = safeStorageGet("localStorage", ATTRIBUTION_KEY);
   if (!raw) return null;
 
   try {
@@ -54,12 +71,12 @@ const readStoredAttribution = (): FunnelAttribution | null => {
 
 const getSessionId = () => {
   if (!isBrowser()) return "server";
-  const stored = safeStorageGet(window.sessionStorage, SESSION_KEY);
+  const stored = safeStorageGet("sessionStorage", SESSION_KEY);
   if (stored) return stored;
 
-  const next = crypto.randomUUID();
-  safeStorageSet(window.sessionStorage, SESSION_KEY, next);
-  return next;
+  memorySessionId ??= newSessionId();
+  safeStorageSet("sessionStorage", SESSION_KEY, memorySessionId);
+  return memorySessionId;
 };
 
 const getParam = (params: URLSearchParams, key: string) => {
@@ -131,6 +148,16 @@ const resolveSource = (params: URLSearchParams, pathname: string, referrer: stri
 
 export const captureFunnelAttribution = (): FunnelAttribution | null => {
   if (!isBrowser()) return null;
+  try {
+    return captureAttribution();
+  } catch (error) {
+    // Tracking is never worth breaking the page for.
+    console.error("Attribution capture failed:", error);
+    return null;
+  }
+};
+
+const captureAttribution = (): FunnelAttribution => {
 
   const stored = readStoredAttribution();
   const params = new URLSearchParams(window.location.search);
@@ -158,7 +185,7 @@ export const captureFunnelAttribution = (): FunnelAttribution | null => {
     last_touch_at: now,
   };
 
-  safeStorageSet(window.localStorage, ATTRIBUTION_KEY, JSON.stringify(attribution));
+  safeStorageSet("localStorage", ATTRIBUTION_KEY, JSON.stringify(attribution));
   return attribution;
 };
 

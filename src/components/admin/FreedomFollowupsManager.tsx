@@ -32,8 +32,10 @@ interface FollowupRow {
 
 const followupTable = () => supabase.from("freedom_followup_queue" as never) as unknown as {
   select: (columns: string) => {
-    order: (column: string, options?: { ascending?: boolean }) => {
-      limit: (count: number) => Promise<{ data: FollowupRow[] | null; error: unknown }>;
+    in: (column: string, values: string[]) => {
+      order: (column: string, options?: { ascending?: boolean }) => {
+        limit: (count: number) => Promise<{ data: FollowupRow[] | null; error: unknown }>;
+      };
     };
   };
   update: (values: Record<string, unknown>) => {
@@ -69,10 +71,14 @@ const FreedomFollowupsManager = () => {
 
   const fetchRows = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await followupTable()
-      .select("*")
-      .order("due_at", { ascending: true })
-      .limit(100);
+    // Open items first (soonest due at the top), then the most recent history. Loading the
+    // 100 oldest rows of any status would hide everything current once the queue has history.
+    const [open, history] = await Promise.all([
+      followupTable().select("*").in("status", ["pending", "failed"]).order("due_at", { ascending: true }).limit(100),
+      followupTable().select("*").in("status", ["done", "sent", "skipped"]).order("due_at", { ascending: false }).limit(100),
+    ]);
+    const error = open.error || history.error;
+    const data = [...(open.data ?? []), ...(history.data ?? [])];
 
     if (error) {
       toast({
@@ -82,7 +88,7 @@ const FreedomFollowupsManager = () => {
       });
       setRows([]);
     } else {
-      setRows(data ?? []);
+      setRows(data);
     }
     setLoading(false);
   }, [toast]);
@@ -304,11 +310,11 @@ const FreedomFollowupsManager = () => {
                   <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{row.error_message}</p>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  {row.status === "pending" && (
+                  {(row.status === "pending" || row.status === "failed") && (
                     <>
                       <Button size="sm" disabled={processing} onClick={() => sendNow(row.id)} className="gap-2">
                         <Play className="h-4 w-4" />
-                        Send Now
+                        {row.status === "failed" ? "Try Again" : "Send Now"}
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => markSkipped(row.id)} className="gap-2">
                         <SkipForward className="h-4 w-4" />

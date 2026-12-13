@@ -166,7 +166,7 @@ export default function WhichHelpDoWeNeed() {
                 Choose the path that matches the pressure point
               </h2>
               <p className="mt-3 text-muted-foreground md:text-lg">
-                Every route below is intentionally tied to a revenue path or a high-signal lead action.
+                Each option below leads to a specific next step, so you can start where your family actually is.
               </p>
             </div>
             <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-5">

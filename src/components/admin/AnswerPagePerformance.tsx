@@ -139,8 +139,12 @@ export default function AnswerPagePerformance() {
       ).length;
 
       const clicks = answerPageEvents.filter((event) => event.event_name === "intervention_answer_click");
-      const answerCalls = calls.filter((call) => call.page_path === path).length +
-        answerPageEvents.filter((event) => event.event_name === "phone_call_click").length;
+      // Every tap on a phone number is recorded twice (a call record and a tracking event),
+      // so take the larger of the two counts rather than adding them.
+      const answerCalls = Math.max(
+        calls.filter((call) => call.page_path === path).length,
+        answerPageEvents.filter((event) => event.event_name === "phone_call_click").length,
+      );
 
       return {
         slug: answer.slug,

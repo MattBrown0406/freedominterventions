@@ -216,12 +216,22 @@ const InsuranceCardViewer = ({ frontPath, backPath }: { frontPath?: string; back
   );
 };
 
+// The assessment form is public, so a stored answer may not have the shape the form sends
+// (a word where a list belongs). Read lists defensively so one odd record cannot blank the
+// whole admin screen.
+const listOf = <T,>(value: unknown): T[] =>
+  Array.isArray(value) ? (value.filter((entry) => entry !== null && entry !== undefined) as T[]) : [];
+const textList = (value: unknown): string[] =>
+  listOf<unknown>(value).filter((entry): entry is string => typeof entry === "string");
+
 const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => {
   // Parse withdrawal symptoms if JSON
-  let withdrawalSymptoms = { physical: [] as string[], psychological: [] as string[] };
+  const withdrawalSymptoms = { physical: [] as string[], psychological: [] as string[] };
   if (assessment.withdrawal_symptoms) {
     try {
-      withdrawalSymptoms = JSON.parse(assessment.withdrawal_symptoms);
+      const parsed = JSON.parse(assessment.withdrawal_symptoms);
+      withdrawalSymptoms.physical = textList(parsed?.physical);
+      withdrawalSymptoms.psychological = textList(parsed?.psychological);
     } catch {
       // Not JSON, use as-is
     }
@@ -292,11 +302,11 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
         )}
         
         {/* Detailed Substances */}
-        {assessment.substances_used && assessment.substances_used.length > 0 && (
+        {listOf(assessment.substances_used).length > 0 && (
           <div className="mt-3">
             <p className="text-sm font-medium mb-2">Detailed Substance History:</p>
             <div className="space-y-2">
-              {(assessment.substances_used as SubstanceEntry[]).map((sub, idx) => (
+              {listOf<SubstanceEntry>(assessment.substances_used).map((sub, idx) => (
                 <div key={idx} className="text-sm bg-muted/50 p-2 rounded">
                   <span className="font-medium">{sub.substance}</span>
                   <span className="text-muted-foreground"> — Started: age {sub.ageFirstUsed || "?"} | Route: {sub.routeOfAdministration || "?"} | Freq: {sub.frequency || "?"} | Last: {sub.lastUsed || "?"} | {sub.currentlyUsing ? "Currently using" : "Not currently using"}</span>
@@ -316,7 +326,7 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
           icon={Scale}
           variant={assessment.severity_level === "Severe" ? "danger" : assessment.severity_level === "Moderate" ? "warning" : "default"}
         />
-        {assessment.dsm_behaviors && (
+        {assessment.dsm_behaviors && typeof assessment.dsm_behaviors === "object" && !Array.isArray(assessment.dsm_behaviors) && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm">
             {Object.entries(assessment.dsm_behaviors as Record<string, boolean>).map(([key, met]) => (
               <div key={key} className="flex items-center gap-2">
@@ -453,11 +463,11 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
       <div>
         <SectionHeader title="Relapse Potential & Treatment History" />
         
-        {assessment.relapse_triggers?.length > 0 && (
+        {textList(assessment.relapse_triggers).length > 0 && (
           <div className="mb-2">
             <span className="text-sm text-muted-foreground">Known Triggers: </span>
             <div className="flex flex-wrap gap-1 mt-1">
-              {(assessment.relapse_triggers as string[]).map((trigger, idx) => (
+              {textList(assessment.relapse_triggers).map((trigger, idx) => (
                 <Badge key={idx} variant="secondary" className="text-xs">{trigger}</Badge>
               ))}
             </div>
@@ -473,11 +483,11 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
         <Field label="Sober Living Interest" value={assessment.sober_living_interest} />
         
         {/* Treatment History */}
-        {assessment.treatment_history && assessment.treatment_history.length > 0 && (
+        {listOf(assessment.treatment_history).length > 0 && (
           <div className="mt-3">
             <p className="text-sm font-medium mb-2">Treatment History:</p>
             <div className="space-y-2">
-              {(assessment.treatment_history as TreatmentEntry[]).map((t, idx) => (
+              {listOf<TreatmentEntry>(assessment.treatment_history).map((t, idx) => (
                 <div key={idx} className="text-sm bg-muted/50 p-2 rounded">
                   <span className="font-medium">{t.programName}</span>
                   {t.programType && <span className="text-muted-foreground"> ({t.programType})</span>}
@@ -558,11 +568,11 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
         </div>
         
         {/* Family Members Participating */}
-        {assessment.family_members_participating && assessment.family_members_participating.length > 0 && (
+        {listOf(assessment.family_members_participating).length > 0 && (
           <div className="mt-3">
             <p className="text-sm font-medium mb-2">Family Members for Intervention:</p>
             <div className="space-y-2">
-              {(assessment.family_members_participating as FamilyMemberEntry[]).map((fm, idx) => (
+              {listOf<FamilyMemberEntry>(assessment.family_members_participating).map((fm, idx) => (
                 <div key={idx} className="text-sm bg-muted/50 p-2 rounded flex items-center gap-2 flex-wrap">
                   <span className="font-medium">{fm.name}</span>
                   <Badge variant="outline">{fm.relationship}</Badge>
@@ -576,11 +586,11 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
         )}
         
         {/* Bottom Lines */}
-        {assessment.bottom_lines && assessment.bottom_lines.length > 0 && (
+        {listOf(assessment.bottom_lines).length > 0 && (
           <div className="mt-3">
             <p className="text-sm font-medium mb-2">Bottom Lines / Consequences:</p>
             <div className="space-y-2">
-              {(assessment.bottom_lines as BottomLine[]).map((bl, idx) => (
+              {listOf<BottomLine>(assessment.bottom_lines).map((bl, idx) => (
                 <div key={idx} className="text-sm bg-orange-500/10 p-2 rounded border border-orange-500/20">
                   <span className="font-medium">{bl.familyMember}:</span>
                   <span className="ml-2">"{bl.consequence}"</span>
@@ -606,9 +616,9 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
           <Field label="Family Recovery History" value={assessment.family_recovery_history} />
           <YesNoField label="Family Overdose Deaths" value={assessment.family_overdose_deaths} />
           
-          {assessment.family_addiction_history && assessment.family_addiction_history.length > 0 && (
+          {listOf(assessment.family_addiction_history).length > 0 && (
             <div className="space-y-1 mt-2">
-              {(assessment.family_addiction_history as FamilyHistoryEntry[]).map((fh, idx) => (
+              {listOf<FamilyHistoryEntry>(assessment.family_addiction_history).map((fh, idx) => (
                 <div key={idx} className="text-sm text-muted-foreground">
                   • {fh.relationship}: {fh.substanceOrBehavior || fh.condition} {fh.currentStatus && `(${fh.currentStatus})`} {fh.recoveryStatus && `— ${fh.recoveryStatus}`}
                 </div>
@@ -622,9 +632,9 @@ const AssessmentExpandedView = ({ assessment }: AssessmentExpandedViewProps) => 
           <YesNoField label="Family Suicide History" value={assessment.family_suicide_history} />
           <YesNoField label="Family Psychiatric Hospitalizations" value={assessment.family_psychiatric_hospitalizations} />
           
-          {assessment.family_mental_health_history && assessment.family_mental_health_history.length > 0 && (
+          {listOf(assessment.family_mental_health_history).length > 0 && (
             <div className="space-y-1 mt-2">
-              {(assessment.family_mental_health_history as FamilyHistoryEntry[]).map((fh, idx) => (
+              {listOf<FamilyHistoryEntry>(assessment.family_mental_health_history).map((fh, idx) => (
                 <div key={idx} className="text-sm text-muted-foreground">
                   • {fh.relationship}: {fh.diagnosis || fh.condition} {fh.treatmentStatus && `(${fh.treatmentStatus})`}
                 </div>
