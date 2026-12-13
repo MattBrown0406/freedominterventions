@@ -60,6 +60,12 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
   }
 };
 
+// What the appendix says when a card cannot be placed on the page as a picture.
+const cardFallbackNote = (value: string | null | undefined): string =>
+  /\.pdf(\?|$)/i.test(value || "")
+    ? "[Uploaded as a PDF document. Open it from this assessment in the admin dashboard.]"
+    : "[Image could not be retrieved]";
+
 interface SubstanceEntry {
   substance: string;
   ageFirstUsed: string;
@@ -1062,7 +1068,7 @@ export const generateAssessmentPdf = async (assessment: Assessment): Promise<voi
         yPos += 5;
         doc.setFontSize(9);
         doc.setTextColor(150, 150, 150);
-        doc.text("[Image could not be retrieved]", margin, yPos);
+        doc.text(cardFallbackNote(assessment.insurance_card_front_url), margin, yPos);
         yPos += 10;
       }
     }
@@ -1103,7 +1109,7 @@ export const generateAssessmentPdf = async (assessment: Assessment): Promise<voi
         yPos += 5;
         doc.setFontSize(9);
         doc.setTextColor(150, 150, 150);
-        doc.text("[Image could not be retrieved]", margin, yPos);
+        doc.text(cardFallbackNote(assessment.insurance_card_back_url), margin, yPos);
         yPos += 10;
       }
     }

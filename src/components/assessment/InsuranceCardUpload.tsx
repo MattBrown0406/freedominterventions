@@ -11,6 +11,64 @@ interface InsuranceCardUploadProps {
   onUpload: (field: string, url: string) => void;
 }
 
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+// Photos larger than this are scaled down before upload. A card is readable well below
+// full camera resolution, and a smaller file uploads far faster on a phone connection.
+const SHRINK_ABOVE_BYTES = 3 * 1024 * 1024;
+const MAX_PHOTO_EDGE = 2400;
+
+const EXT_BY_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+};
+const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+
+// The file's real type decides the extension, so a photo saved with an unusual name
+// (".jfif", no extension at all) is still accepted. The name is only a fallback for
+// devices that report no type.
+const uploadExtension = (file: File): string | null => {
+  if (EXT_BY_MIME[file.type]) return EXT_BY_MIME[file.type];
+  if (file.type) return null;
+  const fromName = (file.name.split('.').pop() || '').toLowerCase();
+  return ALLOWED_EXTS.includes(fromName) ? fromName : null;
+};
+
+// Returns a smaller JPEG copy of a large photo, or the original file whenever that is
+// not possible (not an image, already small, or the browser cannot decode it).
+const shrinkLargePhoto = async (file: File): Promise<File> => {
+  if (!file.type.startsWith('image/') || file.size <= SHRINK_ABOVE_BYTES) return file;
+  let objectUrl = '';
+  try {
+    objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('Could not read the photo'));
+      img.src = objectUrl;
+    });
+    const longEdge = Math.max(img.naturalWidth, img.naturalHeight);
+    if (!longEdge) return file;
+    const scale = Math.min(1, MAX_PHOTO_EDGE / longEdge);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob || blob.size === 0 || blob.size >= file.size) return file;
+    return new File([blob], 'insurance-card.jpg', { type: 'image/jpeg' });
+  } catch {
+    return file;
+  } finally {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+};
+
 const InsuranceCardUpload = ({ frontUrl, backUrl, onUpload }: InsuranceCardUploadProps) => {
   const [uploadingFront, setUploadingFront] = useState(false);
   const [uploadingBack, setUploadingBack] = useState(false);
@@ -18,26 +76,49 @@ const InsuranceCardUpload = ({ frontUrl, backUrl, onUpload }: InsuranceCardUploa
   const backInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const uploadFile = async (file: File, side: 'front' | 'back') => {
+  const uploadFile = async (original: File, side: 'front' | 'back') => {
     const isUploading = side === 'front' ? setUploadingFront : setUploadingBack;
     isUploading(true);
 
     try {
-      const fileExt = (file.name.split('.').pop() || '').toLowerCase();
-      const allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
-      if (!allowedExts.includes(fileExt)) throw new Error('Please upload a JPG, PNG, WebP, or PDF file.');
+      const file = await shrinkLargePhoto(original);
+      if (file.size > MAX_UPLOAD_BYTES) {
+        throw new Error(
+          file.type === 'application/pdf'
+            ? 'That file is larger than 10MB. Please upload a smaller file, or a photo of the card instead.'
+            : 'That photo is too large to upload. Please retake it at a lower resolution, or upload a screenshot of it.',
+        );
+      }
+      const fileExt = uploadExtension(file);
+      if (!fileExt) throw new Error('Please upload a JPG, PNG, WebP, or PDF file.');
 
       const { data: signed, error: signError } = await supabase.functions.invoke('insurance-card-upload-url', {
         body: { side, ext: fileExt },
       });
-      if (signError || !signed?.path || !signed?.token) throw new Error('Could not prepare upload. Please try again.');
+      if (signError || !signed?.path || !signed?.token) {
+        // A non-2xx reply arrives as an error whose body holds the function's own message.
+        let serverMessage = '';
+        try {
+          const context = (signError as { context?: { json?: () => Promise<{ error?: unknown }> } } | null)?.context;
+          serverMessage = String((await context?.json?.())?.error || '');
+        } catch {
+          serverMessage = '';
+        }
+        if (/too many/i.test(serverMessage)) {
+          throw new Error('Too many uploads in a short time. Please wait a few minutes and try again.');
+        }
+        throw new Error('We could not start the upload. Please try again in a moment. This step is optional, so you can also continue without it.');
+      }
       const filePath: string = signed.path;
 
       const { error: uploadError } = await supabase.storage
         .from('insurance-cards')
         .uploadToSignedUrl(filePath, signed.token, file);
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Insurance card upload failed:', uploadError);
+        throw new Error('The upload did not go through. Please check your connection and try again. This step is optional, so you can also continue without it.');
+      }
 
       // Get the file path (not public URL since bucket is private)
       const fieldName = side === 'front' ? 'insuranceCardFrontUrl' : 'insuranceCardBackUrl';
@@ -66,9 +147,7 @@ const InsuranceCardUpload = ({ frontUrl, backUrl, onUpload }: InsuranceCardUploa
     e.target.value = '';
     if (!file) return;
 
-    // Validate file type
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-    if (!validTypes.includes(file.type)) {
+    if (!uploadExtension(file)) {
       toast({
         title: "Invalid file type",
         description: "Please upload a JPG, PNG, WebP, or PDF file.",
@@ -77,16 +156,7 @@ const InsuranceCardUpload = ({ frontUrl, backUrl, onUpload }: InsuranceCardUploa
       return;
     }
 
-    // Validate file size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "File too large",
-        description: "Please upload a file smaller than 10MB.",
-        variant: "destructive",
-      });
-      return;
-    }
-
+    // Size is checked in uploadFile, after a large photo has been scaled down.
     uploadFile(file, side);
   };
 

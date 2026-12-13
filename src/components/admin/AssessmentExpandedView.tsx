@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, User, Pill, Brain, Heart, Home, Users, Scale, Target, Shield, CreditCard, ExternalLink, Loader2 } from "lucide-react";
+import { AlertTriangle, User, Pill, Brain, Heart, Home, Users, Scale, Target, Shield, CreditCard, ExternalLink, FileText, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface SubstanceEntry {
@@ -127,34 +127,106 @@ const YesNoField = ({ label, value, details }: { label: string; value: string | 
 };
 
 // Insurance Card Viewer component for admins
+type CardLink = { url: string | null; isPdf: boolean };
+
+// Families may upload a photo or a PDF. The form stores a bare storage path; older rows
+// may hold a full storage URL, so accept both.
+const cardStoragePath = (value: string): string => {
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const match = new URL(value).pathname.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/insurance-cards\/(.+)/);
+      if (match) return decodeURIComponent(match[1]);
+    } catch {
+      return value;
+    }
+    return value;
+  }
+  return value.replace(/^\/+/, "").replace(/^insurance-cards\//, "");
+};
+
+const InsuranceCardSide = ({ label, card }: { label: string; card: CardLink }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  if (!card.url) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-sm text-destructive">
+          This file was uploaded but could not be opened. Reload the page and try again.
+        </p>
+      </div>
+    );
+  }
+
+  const showAsDocument = card.isPdf || imageFailed;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      {showAsDocument ? (
+        <a
+          href={card.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-32 items-center justify-center gap-2 rounded-md border bg-background text-sm text-muted-foreground hover:bg-muted"
+        >
+          <FileText className="h-5 w-5" />
+          {card.isPdf ? "PDF document (click to open)" : "Preview unavailable (click to open)"}
+        </a>
+      ) : (
+        <a href={card.url} target="_blank" rel="noopener noreferrer">
+          <img
+            src={card.url}
+            alt={`Insurance card: ${label.toLowerCase()}`}
+            onError={() => setImageFailed(true)}
+            className="rounded-md border shadow-sm max-h-48 object-contain hover:opacity-90 transition-opacity cursor-pointer"
+          />
+        </a>
+      )}
+      <Button variant="outline" size="sm" asChild>
+        <a href={card.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
+          <ExternalLink className="h-3 w-3" />
+          {showAsDocument ? "Open File" : "View Full Size"}
+        </a>
+      </Button>
+    </div>
+  );
+};
+
 const InsuranceCardViewer = ({ frontPath, backPath }: { frontPath?: string; backPath?: string }) => {
-  const [frontUrl, setFrontUrl] = useState<string | null>(null);
-  const [backUrl, setBackUrl] = useState<string | null>(null);
+  const [front, setFront] = useState<CardLink | null>(null);
+  const [back, setBack] = useState<CardLink | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+    const linkFor = async (value?: string): Promise<CardLink | null> => {
+      if (!value) return null;
+      const path = cardStoragePath(value);
+      const isPdf = /\.pdf$/i.test(path);
+      try {
+        const { data } = await supabase.storage
+          .from('insurance-cards')
+          .createSignedUrl(path, 3600); // 1 hour expiry
+        return { url: data?.signedUrl || null, isPdf };
+      } catch (error) {
+        console.error('Error fetching insurance card URL:', error);
+        return { url: null, isPdf };
+      }
+    };
+
     const fetchUrls = async () => {
       setLoading(true);
-      try {
-        if (frontPath) {
-          const { data } = await supabase.storage
-            .from('insurance-cards')
-            .createSignedUrl(frontPath, 3600); // 1 hour expiry
-          if (data?.signedUrl) setFrontUrl(data.signedUrl);
-        }
-        if (backPath) {
-          const { data } = await supabase.storage
-            .from('insurance-cards')
-            .createSignedUrl(backPath, 3600);
-          if (data?.signedUrl) setBackUrl(data.signedUrl);
-        }
-      } catch (error) {
-        console.error('Error fetching insurance card URLs:', error);
-      }
+      const [frontLink, backLink] = await Promise.all([linkFor(frontPath), linkFor(backPath)]);
+      if (cancelled) return;
+      setFront(frontLink);
+      setBack(backLink);
       setLoading(false);
     };
 
     fetchUrls();
+    return () => {
+      cancelled = true;
+    };
   }, [frontPath, backPath]);
 
   if (!frontPath && !backPath) return null;
@@ -175,42 +247,8 @@ const InsuranceCardViewer = ({ frontPath, backPath }: { frontPath?: string; back
         <span className="font-medium text-sm">Insurance Cards</span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {frontUrl && (
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Front of Card</p>
-            <a href={frontUrl} target="_blank" rel="noopener noreferrer">
-              <img 
-                src={frontUrl} 
-                alt="Insurance card front" 
-                className="rounded-md border shadow-sm max-h-48 object-contain hover:opacity-90 transition-opacity cursor-pointer"
-              />
-            </a>
-            <Button variant="outline" size="sm" asChild>
-              <a href={frontUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
-                <ExternalLink className="h-3 w-3" />
-                View Full Size
-              </a>
-            </Button>
-          </div>
-        )}
-        {backUrl && (
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Back of Card</p>
-            <a href={backUrl} target="_blank" rel="noopener noreferrer">
-              <img 
-                src={backUrl} 
-                alt="Insurance card back" 
-                className="rounded-md border shadow-sm max-h-48 object-contain hover:opacity-90 transition-opacity cursor-pointer"
-              />
-            </a>
-            <Button variant="outline" size="sm" asChild>
-              <a href={backUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
-                <ExternalLink className="h-3 w-3" />
-                View Full Size
-              </a>
-            </Button>
-          </div>
-        )}
+        {front && <InsuranceCardSide label="Front of Card" card={front} />}
+        {back && <InsuranceCardSide label="Back of Card" card={back} />}
       </div>
     </div>
   );

@@ -88,6 +88,8 @@ ORIGIN=http://127.0.0.1:4377 node tests/contract-browser.mjs
 ORIGIN=http://127.0.0.1:4377 node tests/intensive-agreement-browser.mjs
 ORIGIN=http://127.0.0.1:4377 node tests/assessment-intensive-browser.mjs
 ORIGIN=http://127.0.0.1:4377 node tests/site-resilience-browser.mjs   # blocked site data, Enter key, option buttons
+ORIGIN=http://127.0.0.1:4377 node tests/insurance-card-upload-browser.mjs   # family uploads card photos on the assessment
+ORIGIN=http://127.0.0.1:4377 node tests/insurance-card-admin-browser.mjs    # owner opens uploaded cards (photo and PDF)
 
 # Assessment link in the purchase emails, and how an intensive client's assessment is handled
 deno test --allow-all supabase/functions/intensive-assessment_test.ts
