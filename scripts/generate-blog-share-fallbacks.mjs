@@ -307,7 +307,10 @@ const main = async () => {
 
   // /blog: replace the loading placeholder with the full article list so
   // crawlers can discover and summarize every post without JavaScript.
-  const listed = (posts ?? []).filter(post => post.slug && post.title);
+  const cards = (posts ?? []).filter(post => post.slug && post.title);
+  const publishedRoutes = new Set(cards.map(post => `/blog/${post.slug}`));
+  // Keep every legacy document above, but avoid duplicate cards for redirects.
+  const listed = cards.filter(post => !publishedRoutes.has(canonicalRouteAliases.get(`/blog/${post.slug}`)));
   const listHtml = `<h2 class="font-serif text-2xl md:text-3xl font-bold text-foreground mb-6">All articles (${listed.length})</h2>
             <ul class="grid gap-4 sm:grid-cols-2">${listed.map(post => `
               <li class="rounded-2xl border border-border bg-card p-5"><a href="/blog/${escapeHtml(post.slug)}" class="font-serif text-lg font-bold text-foreground hover:text-primary">${escapeHtml(post.title)}</a>${post.excerpt ? `<p class="mt-2 text-sm text-muted-foreground">${escapeHtml(post.excerpt)}</p>` : ""}${post.published_at ? `<p class="mt-2 text-xs text-muted-foreground"><time datetime="${escapeHtml(post.published_at)}">${escapeHtml(formatDate(post.published_at))}</time></p>` : ""}</li>`).join("")}

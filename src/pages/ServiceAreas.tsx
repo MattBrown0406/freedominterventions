@@ -30,24 +30,25 @@ const ServiceAreas = () => {
     );
   };
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredStates = usStates.filter(state =>
-    state.name.toLowerCase().includes(normalizedQuery)
+  const normalizedQuery = searchQuery.trim().toLowerCase().replace(/[\s,]+/g, " ").trim();
+  // Exact postal codes should narrow the directory (e.g. OR, not every name containing "or").
+  const isRegionCode = [...usStates, ...canadianProvinces].some(
+    region => region.abbreviation.toLowerCase() === normalizedQuery
   );
+  const matchesRegion = (name: string, code: string) => isRegionCode
+    ? code.toLowerCase() === normalizedQuery
+    : name.toLowerCase().includes(normalizedQuery);
+  const matchesCity = (city: string, region: string, code: string) =>
+    matchesRegion(region, code) || (!isRegionCode && (
+      city.toLowerCase().includes(normalizedQuery) ||
+      `${city} ${region}`.toLowerCase() === normalizedQuery ||
+      `${city} ${code}`.toLowerCase() === normalizedQuery
+    ));
 
-  const filteredCities = usCities.filter(city =>
-    city.name.toLowerCase().includes(normalizedQuery) ||
-    city.state.toLowerCase().includes(normalizedQuery)
-  );
-
-  const filteredProvinces = canadianProvinces.filter(province =>
-    province.name.toLowerCase().includes(normalizedQuery)
-  );
-
-  const filteredCanadianCities = canadianCities.filter(city =>
-    city.name.toLowerCase().includes(normalizedQuery) ||
-    city.province.toLowerCase().includes(normalizedQuery)
-  );
+  const filteredStates = usStates.filter(state => matchesRegion(state.name, state.abbreviation));
+  const filteredCities = usCities.filter(city => matchesCity(city.name, city.state, city.stateAbbr));
+  const filteredProvinces = canadianProvinces.filter(province => matchesRegion(province.name, province.abbreviation));
+  const filteredCanadianCities = canadianCities.filter(city => matchesCity(city.name, city.province, city.provinceAbbr));
 
   const hasResults = filteredStates.length > 0 || filteredCities.length > 0 || filteredProvinces.length > 0 || filteredCanadianCities.length > 0;
 

@@ -14,6 +14,7 @@ import {
 import OptimizedImage from "@/components/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import TrackedPhoneLink from "@/components/TrackedPhoneLink";
+import { legacyBlogSlugRedirects } from "@/lib/legacyRedirects";
 
 const featuredSlugs = [
   "what-is-an-intervention",
@@ -72,8 +73,12 @@ const Blog = () => {
 
   const filteredPosts = useMemo(() => {
     if (!blogPosts) return [];
-    if (activeCategory === "All") return blogPosts;
-    return blogPosts.filter((post) => getPostCategory(post) === activeCategory);
+    // An older record can be in a different category. Keep that discovery path,
+    // but show just the canonical card when both records match the filter.
+    const matches = activeCategory === "All" ? blogPosts
+      : blogPosts.filter((post) => getPostCategory(post) === activeCategory);
+    const slugs = new Set(matches.map(post => post.slug));
+    return matches.filter(post => !slugs.has(legacyBlogSlugRedirects[post.slug]));
   }, [activeCategory, blogPosts]);
 
   const featuredPosts = useMemo(() => {
@@ -164,7 +169,7 @@ const Blog = () => {
                     {featuredPosts.map((post) => (
                       <Link
                         key={post.id}
-                        to={`/blog/${post.slug}`}
+                        to={`/blog/${legacyBlogSlugRedirects[post.slug] || post.slug}`}
                         className="rounded-2xl border border-primary/15 bg-background p-6 hover:border-primary/40 transition-colors group"
                       >
                         <div className="text-xs font-semibold uppercase tracking-wide text-primary mb-3">
@@ -207,7 +212,7 @@ const Blog = () => {
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                   {filteredPosts.map((post) => (
                     <Link
-                      to={`/blog/${post.slug}`}
+                      to={`/blog/${legacyBlogSlugRedirects[post.slug] || post.slug}`}
                       key={post.id}
                       className="bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/50 transition-colors group block"
                     >
