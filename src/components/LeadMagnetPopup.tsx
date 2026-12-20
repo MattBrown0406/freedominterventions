@@ -1,49 +1,66 @@
 import { useState, useEffect, useRef } from "react";
 import { X, ArrowRight, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { familySquaresCountdown, isFamilySquaresDismissed, isFamilySquaresPopupDay, nextMondayMeetingAt } from "@/lib/mondayMeeting";
+
+declare global {
+  interface Window {
+    __lovableEvents?: { track?: (event: string, properties?: Record<string, unknown>) => string | null };
+  }
+}
 
 const STORAGE_KEY = "leadMagnetDismissedAt";
-const DISMISS_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-
-const isDismissed = () => {
+const isDismissed = (now = new Date()) => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const at = Number(raw);
-    if (!Number.isFinite(at)) return true;
-    return Date.now() - at < DISMISS_DURATION_MS;
+    return isFamilySquaresDismissed(localStorage.getItem(STORAGE_KEY), now);
   } catch {
     return false;
   }
 };
 
-const REGISTER_URL = "https://soberhelpline.com/monday-zoom-registration";
+const REGISTER_URL = "https://soberhelpline.com/family-squares?utm_source=freedominterventions&utm_medium=referral&utm_campaign=family_squares_popup_countdown";
 
 // Desktop: a modal on exit intent or after 30s. Phones: a small card above the
 // sticky call bar instead of a full-screen popup over what a parent is reading.
 const LeadMagnetPopup = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const shownMeetingRef = useRef<string | null>(null);
+  const dismissedMeetingRef = useRef<string | null>(null);
   // Guarded: the page is also rendered at build time (no window) for crawlers.
   const [isMobile] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (isDismissed()) return;
+    let delayElapsed = false;
+    const show = () => {
+      const current = new Date();
+      if (!isFamilySquaresPopupDay(current) || isDismissed(current) || dismissedMeetingRef.current === nextMondayMeetingAt(current).toISOString()) return;
+      setIsVisible(true);
+      const meeting = nextMondayMeetingAt(current).toISOString();
+      if (shownMeetingRef.current !== meeting) {
+        shownMeetingRef.current = meeting;
+        window.__lovableEvents?.track?.("project.family_squares_popup_viewed", { variant: "countdown", device: isMobile ? "mobile" : "desktop" });
+      }
+    };
 
     const handleMouseLeave = (e: MouseEvent) => {
       if (isMobile) return;
-      if (isDismissed()) return;
       if (e.clientY <= 0) {
-        setIsVisible(true);
-        document.removeEventListener("mouseout", handleMouseLeave);
+        show();
       }
     };
 
     const timer = setTimeout(() => {
-      if (!isDismissed()) {
-        setIsVisible(true);
-      }
+      delayElapsed = true;
+      show();
     }, 30000);
+    const ticker = setInterval(() => {
+      const current = new Date();
+      setNow(current);
+      if (!isFamilySquaresPopupDay(current)) setIsVisible(false);
+      else if (delayElapsed) show();
+    }, 1000);
 
     if (!isMobile) {
       document.addEventListener("mouseout", handleMouseLeave);
@@ -52,6 +69,7 @@ const LeadMagnetPopup = () => {
     return () => {
       document.removeEventListener("mouseout", handleMouseLeave);
       clearTimeout(timer);
+      clearInterval(ticker);
     };
   }, [isMobile]);
 
@@ -72,6 +90,7 @@ const LeadMagnetPopup = () => {
 
   const handleClose = () => {
     setIsVisible(false);
+    dismissedMeetingRef.current = nextMondayMeetingAt(new Date()).toISOString();
     try {
       localStorage.setItem(STORAGE_KEY, String(Date.now()));
     } catch {
@@ -79,8 +98,15 @@ const LeadMagnetPopup = () => {
     }
   };
 
+  const handleRegister = () => {
+    window.__lovableEvents?.track?.("project.family_squares_registration_clicked", { variant: "countdown", device: isMobile ? "mobile" : "desktop" });
+    handleClose();
+  };
+  const countdown = familySquaresCountdown(now);
+  const countdownText = `${countdown.days} ${countdown.days === 1 ? "day" : "days"} · ${countdown.hours} ${countdown.hours === 1 ? "hour" : "hours"} · ${countdown.minutes} ${countdown.minutes === 1 ? "minute" : "minutes"}`;
 
-  if (!isVisible) return null;
+
+  if (!isVisible || !isFamilySquaresPopupDay(now)) return null;
 
   if (isMobile) {
     return (
@@ -96,16 +122,18 @@ const LeadMagnetPopup = () => {
         >
           <X className="h-4 w-4 text-muted-foreground" />
         </button>
-        <p className="text-sm font-semibold text-foreground">Free family support on Zoom</p>
+        <p className="text-sm font-semibold text-foreground">Family Squares · Free support on Zoom</p>
         <p className="mt-0.5 text-xs text-muted-foreground">Mondays, 7:00 PM Pacific, led by Matt. Cameras off is fine.</p>
+        <p className="mt-2 text-xs font-medium text-primary">Next meeting starts in</p>
+        <p className="text-sm font-semibold tabular-nums text-foreground" data-testid="meeting-countdown">{countdownText}</p>
         <a
           href={REGISTER_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={handleClose}
+          onClick={handleRegister}
           className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
-          Register free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          Save my free spot <ArrowRight className="h-4 w-4" aria-hidden="true" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </aside>
@@ -142,6 +170,11 @@ const LeadMagnetPopup = () => {
 
         {/* Content */}
         <div className="px-6 py-6">
+          <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4 text-center">
+            <p className="text-sm text-muted-foreground">Next meeting starts in</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-primary" data-testid="meeting-countdown">{countdownText}</p>
+            <p className="mt-2 text-xs text-muted-foreground">You don’t have to face this alone. Save your free spot.</p>
+          </div>
           <ul className="space-y-3 mb-6 text-sm text-muted-foreground">
             <li className="flex items-start gap-2">
               <ArrowRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
@@ -161,11 +194,11 @@ const LeadMagnetPopup = () => {
             href={REGISTER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={handleClose}
+            onClick={handleRegister}
           >
             <Button className="w-full h-11 gap-2" size="lg">
               <Users className="w-4 h-4" />
-              Register for the Free Meeting
+              Save my free spot
             </Button>
           </a>
 

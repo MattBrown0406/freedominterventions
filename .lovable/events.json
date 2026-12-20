@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.family_squares_popup_viewed": {
+      "event_schema_version": 1,
+      "description": "A visitor sees the weekly Family Squares countdown reminder.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "device": {
+            "enum": [
+              "mobile",
+              "desktop"
+            ],
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "countdown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "device"
+        ],
+        "type": "object"
+      }
+    },
+    "project.family_squares_registration_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor clicks the Family Squares reminder registration link; not a completed registration.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "device": {
+            "enum": [
+              "mobile",
+              "desktop"
+            ],
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "countdown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "device"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
