@@ -13,6 +13,7 @@ import NotFound from "./NotFound";
 import { ArticleSchema, BreadcrumbSchema } from "@/components/StructuredData";
 import OptimizedImage from "@/components/OptimizedImage";
 import FamilyBridgeBanner from "@/components/FamilyBridgeBanner";
+import MondayMeetingInvite from "@/components/MondayMeetingInvite";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import { Button } from "@/components/ui/button";
 
@@ -364,6 +365,10 @@ const BlogPost = () => {
               <Link to="/book-intervention-consultation?type=consultation#booking" className="inline-flex items-center justify-center px-8 py-4 border border-primary/30 text-primary font-semibold rounded-full hover:bg-primary/10 transition-colors">
                 Book a Confidential Consultation
               </Link>
+            </div>
+            {/* A free next step for readers who aren't ready to call. */}
+            <div className="mt-10">
+              <MondayMeetingInvite location="blog_post_close" />
             </div>
           </div>
         </div>
