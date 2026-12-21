@@ -41,8 +41,18 @@
     <link rel="icon" href="/favicon.jpeg" type="image/jpeg">
     <link rel="apple-touch-icon" href="/favicon.jpeg">
     
-    <!-- Preload critical assets for LCP -->
-    <link rel="preload" href="/favicon.jpeg" as="image" type="image/jpeg">
+    <!-- Prioritize the homepage LCP portrait without downloading it on other routes. -->
+    <script>
+      if (window.location.pathname === "/") {
+        var heroPortraitPreload = document.createElement("link");
+        heroPortraitPreload.rel = "preload";
+        heroPortraitPreload.as = "image";
+        heroPortraitPreload.type = "image/webp";
+        heroPortraitPreload.fetchPriority = "high";
+        heroPortraitPreload.href = "/__l5e/assets-v1/bf3bf930-2d78-4421-b948-1c93d7465830/matt-hero-portrait.webp";
+        document.head.appendChild(heroPortraitPreload);
+      }
+    </script>
     
     <!-- Booking follow-up links carry name/email/phone in the query string. Move them to
          sessionStorage (read by BookingCalendar) and strip them from the URL before any

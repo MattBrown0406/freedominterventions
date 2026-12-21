@@ -124,8 +124,8 @@
   line-height: .99;
   letter-spacing: -.045em;
   text-wrap: balance;
-  opacity: 0;
-  animation: fi-hero-rise .9s .25s var(--fi-ease) forwards;
+  /* Keep the LCP heading visible; animate position without delaying its first paint. */
+  animation: fi-hero-title-rise .9s .25s var(--fi-ease) both;
 }
 
 .fi-hero-title span {
@@ -222,8 +222,6 @@
   align-items: center;
   justify-content: center;
   min-height: 620px;
-  opacity: 0;
-  animation: fi-hero-visual-in 1.1s .25s var(--fi-ease) forwards;
 }
 
 .fi-hero-portrait-wrap {
@@ -260,7 +258,6 @@
   filter: contrast(1.08);
   transform: scale(1);
   transform-origin: center top;
-  animation: fi-hero-portrait-breath 9s var(--fi-ease) infinite alternate;
 }
 
 .fi-hero-orbit {
@@ -490,18 +487,14 @@
   color: #afbed4;
 }
 
+@keyframes fi-hero-title-rise {
+  from { transform: translateY(22px); }
+  to { transform: none; }
+}
+
 @keyframes fi-hero-rise {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: none; }
-}
-
-@keyframes fi-hero-visual-in {
-  from { opacity: 0; transform: translateX(35px) scale(.96); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes fi-hero-portrait-breath {
-  to { transform: scale(1.025); }
 }
 
 @keyframes fi-hero-orbit-pulse {

@@ -1,7 +1,7 @@
 import { ArrowRight, Phone, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import mattPortrait from "@/assets/matt-hero-portrait.jpg";
+import mattPortrait from "@/assets/matt-hero-portrait.webp.asset.json";
 import TrackedPhoneLink from "./TrackedPhoneLink";
 import WhatsAppChatButton from "./WhatsAppChatButton";
 import "./Hero.css";
@@ -102,9 +102,11 @@ const Hero = () => {
             <div className="fi-hero-portrait-shape">
               <img
                 className="fi-hero-portrait"
-                src={mattPortrait}
+                src={mattPortrait.url}
                 alt="Matt Brown, Certified Intervention Professional"
                 loading="eager"
+                decoding="async"
+                {...({ fetchpriority: "high" } as Record<string, string>)}
                 width={415}
                 height={619}
               />
