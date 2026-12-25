@@ -9,7 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Send, CheckCircle, Copy, ExternalLink, Star } from "lucide-react";
 
-const YELP_REVIEW_URL = "https://www.yelp.com/writeareview/biz/freedom-interventions-bend";
+// No Yelp link: Yelp asks businesses not to request reviews.
+// Opens the Google listing. Replace with the "Ask for reviews" link from Google Business Profile.
 const GOOGLE_REVIEW_URL = "https://www.google.com/maps/search/?api=1&query=Freedom+Interventions+Bend+OR";
 
 type ReviewerType = "family" | "professional";
@@ -153,7 +154,7 @@ export const ReviewSubmissionForm = () => {
 
           <div className="border-t border-border pt-6">
             <p className="text-sm text-muted-foreground text-center mb-4">
-              Help others find us by sharing your review on these platforms:
+              Help other families find us by sharing your review on Google:
             </p>
             
             <div className="bg-muted/50 rounded-lg p-4 mb-4">
@@ -179,17 +180,6 @@ export const ReviewSubmissionForm = () => {
                 <Button variant="outline" className="w-full">
                   <ExternalLink className="w-4 h-4 mr-2" />
                   Leave a Google Review
-                </Button>
-              </a>
-              <a
-                href={YELP_REVIEW_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="outline" className="w-full">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Leave a Yelp Review
                 </Button>
               </a>
             </div>
