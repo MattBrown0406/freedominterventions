@@ -39,7 +39,8 @@ try {
   assert.equal(actual.noscripts, 0);
   assert.equal(actual.organizations.length, 1);
   assert.equal(actual.organizations[0]["@id"], "https://freedominterventions.com/#organization");
-  assert.equal(actual.organizations[0].sameAs, undefined);
+  // Only the business's own page; related brands are never listed as this organization.
+  assert.deepEqual(actual.organizations[0].sameAs, ["https://www.facebook.com/FreedomInterventions/"]);
   const fixture = '<body><div id="root"></div><noscript>old summary</noscript></body>';
   assert(!installFullGuide(fixture, "<main>reviewed</main>").includes("old summary"));
   assert.throws(() => installFullGuide("unexpected", "<main/>"));
