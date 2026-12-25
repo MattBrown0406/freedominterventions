@@ -15,6 +15,8 @@ import { ArticleSchema, BreadcrumbSchema } from "@/components/StructuredData";
 import OptimizedImage from "@/components/OptimizedImage";
 import FamilyBridgeBanner from "@/components/FamilyBridgeBanner";
 import MondayMeetingInvite from "@/components/MondayMeetingInvite";
+import MattArticleNote from "@/components/MattArticleNote";
+import { mattNotes, splitForNote } from "@/lib/mattNotes";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import { Button } from "@/components/ui/button";
 
@@ -239,6 +241,9 @@ const BlogPost = () => {
   const displayTitle = gscOptimization?.title || post.title;
   const displayDescription = gscOptimization?.description || post.excerpt;
   const showFamilyBridgeCta = familyBridgeFitSlugs.has(post.slug);
+  const bodyHtml = DOMPurify.sanitize(articleHtml(post.content, legacyBlogSlugRedirects));
+  const mattNote = mattNotes[post.slug];
+  const noteSplit = mattNote ? splitForNote(bodyHtml, mattNote) : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -334,12 +339,15 @@ const BlogPost = () => {
                 )}
               </aside>
             )}
-            <div
-              className="article-body text-foreground leading-relaxed"
-              dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(articleHtml(post.content, legacyBlogSlugRedirects)),
-              }}
-            />
+            {mattNote && noteSplit ? (
+              <>
+                <div className="article-body text-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: noteSplit[0] }} />
+                <MattArticleNote note={mattNote} />
+                <div className="article-body text-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: noteSplit[1] }} />
+              </>
+            ) : (
+              <div className="article-body text-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+            )}
           </article>
         </div>
       </section>

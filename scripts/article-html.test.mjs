@@ -31,6 +31,12 @@ test("retired phone numbers and SQL apostrophes are corrected", () => {
   assert.equal(articleHtml(`<p><a href="tel:${oldLine.join("")}">Call ${oldLine.join("-")}</a></p>`), `<p>${call}Call 458-298-8000</a></p>`);
 });
 
+test("typed dashes inside a sentence become a dash; dividers and tables stay", () => {
+  assert.equal(articleHtml("yes --- and no -- really"), "<p>yes — and no — really</p>");
+  assert.equal(articleHtml("a\n\n---\n\nb"), "<p>a</p>\n<hr />\n<p>b</p>");
+  assert.equal(articleHtml("well-known 7-OH"), "<p>well-known 7-OH</p>");
+});
+
 test("unsafe link schemes stay plain text", () => {
   assert.doesNotMatch(articleHtml("[x](javascript:alert(1))"), /<a/);
 });

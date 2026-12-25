@@ -23,6 +23,8 @@ interface WhatsAppChatButtonProps {
   className?: string;
   children?: React.ReactNode;
   label?: string;
+  /** Where on the page the button sits, for click reports. */
+  location?: string;
 }
 
 const WhatsAppChatButton = ({
@@ -32,11 +34,13 @@ const WhatsAppChatButton = ({
   className,
   children,
   label = "WhatsApp",
+  location,
 }: WhatsAppChatButtonProps) => {
   const handleClick = () => {
     trackEvent("whatsapp_click", {
       page_path: window.location.pathname,
       phone_number: phoneNumber,
+      ...(location ? { location } : {}),
     });
   };
 

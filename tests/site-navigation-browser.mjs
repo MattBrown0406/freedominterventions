@@ -123,6 +123,42 @@ try {
     assert.equal(await body.getByRole('link', { name: 'the guide' }).getAttribute('href'), '/blog/types-of-interventions-for-addiction');
     await context.close();
   }
+
+  { // Matt's note: shown partway through a chosen article, and every action is counted as "article_note".
+    const { context, page } = await open();
+    const slug = 'how-to-choose-a-professional-interventionist';
+    const events = [];
+    await page.route('**/rest/v1/blog_posts*', (route) => route.fulfill({
+      status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json',
+      body: JSON.stringify(new URL(route.request().url()).searchParams.get('slug')?.startsWith('eq.')
+        ? { ...article, slug, content: 'Intro\n\n## First\n\nText\n\n## Red Flags to Watch For\n\nMore' } : []),
+    }));
+    await page.route('**/functions/v1/track-freedom-event', (route) => {
+      if (route.request().method() === 'POST') events.push(route.request().postDataJSON());
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, contentType: 'application/json', body: '{}' });
+    });
+    await page.goto(`${origin}/blog/${slug}`);
+    const note = page.getByRole('complementary', { name: 'A note from Matt Brown' });
+    await page.locator('.article-body').getByText('More', { exact: true }).waitFor(); // the live copy, not the prebuilt one
+    assert.equal(await note.count(), 1);
+    assert.ok(await note.evaluate((el) => /^Red Flags/.test(el.nextElementSibling.textContent) && /Text$/.test(el.previousElementSibling.textContent.trim())));
+    await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a[href^="tel:"], a[href*="wa.me"]')) e.preventDefault(); }, true));
+    await note.locator('a[href="tel:+14582988000"]').click();
+    await note.locator('a[href="https://wa.me/15038362136"]').click();
+    await note.getByRole('link', { name: 'Book a free 15-minute call' }).click();
+    await page.locator('#booking').waitFor();
+    await page.waitForTimeout(500);
+    for (const name of ['phone_call_click', 'whatsapp_click', 'cta_free_consult_click']) {
+      const event = events.find((e) => e.event_name === name && e.metadata?.location === 'article_note');
+      assert.ok(event, `${name} from the note was not counted`);
+      assert.equal(event.metadata.page_path, `/blog/${slug}`, name);
+    }
+    await page.unroute('**/rest/v1/blog_posts*');
+    await page.goto(`${origin}/blog/sample-article`);
+    await page.locator('.article-body').waitFor();
+    assert.equal(await note.count(), 0, 'other articles must not show a note');
+    await context.close();
+  }
   console.log('Navigation, WhatsApp, popup and article checks passed.');
 } finally {
   await browser.close();

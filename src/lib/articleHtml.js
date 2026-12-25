@@ -37,6 +37,8 @@ export function articleHtml(content, slugRedirects = {}) {
     .replace(/\r\n?/g, "\n")
     // Some posts were saved with SQL-escaped apostrophes ("don''t").
     .replace(/(\w)''/g, "$1'")
+    // A typed "---" inside a sentence is a dash; on its own line it stays a divider.
+    .replace(/(\S) ?---? ?(?=[^\s\-|>])/g, (match, before) => /[-|<!]/.test(before) || !/^\S -/.test(match) ? match : `${before} — `)
     .replace(OLD_TEL, PHONE_HREF)
     .replace(OLD_PARENS, PHONE_DISPLAY_PARENS)
     .replace(OLD_PLAIN, PHONE_DISPLAY)

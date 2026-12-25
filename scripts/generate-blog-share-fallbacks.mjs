@@ -1,11 +1,12 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { fitSeoDescription, markHelmetManagedTags } from "./helmet-markup.mjs";
 import { canonicalRouteAliases } from "./seo-routes.mjs";
 import { articleHtml } from "../src/lib/articleHtml.js";
+import { mattNotes, mattNoteDetails, splitForNote } from "../src/lib/mattNotes.js";
 import { recordBuildWarning } from "./build-warnings.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -135,6 +136,27 @@ export const sanitizeArticleHtml = (input) => {
   });
 };
 const articleBodyHtml = (content) => sanitizeArticleHtml(articleHtml(content, blogSlugRedirects));
+// Mirrors MattArticleNote.tsx.
+const headshot = existsSync(path.join(distDir, "assets"))
+  ? readdirSync(path.join(distDir, "assets")).find((name) => /^matt-headshot.*\.jpg$/.test(name)) : undefined;
+const mattNoteHtml = (note) => `<aside aria-label="A note from Matt Brown" class="my-10 rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8">
+            <div class="flex items-center gap-4">${headshot ? `<img src="/assets/${headshot}" alt="" width="64" height="64" loading="lazy" class="h-16 w-16 shrink-0 rounded-full object-cover object-top">` : ""}<p class="!mb-0 font-serif text-xl md:text-2xl font-bold leading-snug text-foreground">${escapeHtml(note.heading)}</p></div>
+            <p class="!mb-0 mt-4 leading-relaxed text-foreground">${escapeHtml(note.text)}</p>
+            <p class="!mb-0 mt-3 text-sm leading-relaxed text-muted-foreground">${escapeHtml(mattNoteDetails)}</p>
+            <p class="!mb-0 mt-3 text-sm font-semibold text-foreground">Matt Brown, Certified Intervention Professional</p>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="tel:+14582988000" class="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Call (458) 298-8000</a>
+              <a href="https://wa.me/15038362136" target="_blank" rel="noopener noreferrer" class="inline-flex h-12 items-center justify-center rounded-full bg-[#15803d] px-6 text-sm font-semibold text-white">WhatsApp me</a>
+              <a href="/book-intervention-consultation?type=consultation#booking" class="inline-flex h-12 items-center justify-center rounded-full border border-primary/30 bg-background px-6 text-sm font-semibold text-primary">Book a free 15-minute call</a>
+            </div>
+          </aside>`;
+const articleSectionsHtml = (post) => {
+  const body = articleBodyHtml(post.content);
+  const section = (html) => `<div class="article-body text-foreground leading-relaxed">${html}</div>`;
+  const note = mattNotes[post.slug];
+  const split = note ? splitForNote(body, note) : null;
+  return split ? `${section(split[0])}${mattNoteHtml(note)}${section(split[1])}` : section(body);
+};
 const formatDate = (value) => value
   ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Los_Angeles" })
   : "";
@@ -155,7 +177,7 @@ const articleMainHtml = ({ post, title, imageUrl }) => {
       ${post.image_url ? `<section class="py-8"><div class="container px-6"><div class="max-w-4xl mx-auto"><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(post.title)}" class="w-full h-auto rounded-2xl shadow-lg aspect-video" width="1344" height="768" fetchpriority="high"></div></div></section>` : ""}
       <section class="py-12 md:py-16"><div class="container px-6">
         <article class="max-w-3xl mx-auto prose prose-lg prose-slate dark:prose-invert">
-          <div class="article-body text-foreground leading-relaxed">${articleBodyHtml(post.content)}</div>
+          ${articleSectionsHtml(post)}
         </article>
         <aside class="max-w-3xl mx-auto mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-6">
           <h2 class="font-serif text-2xl font-bold text-foreground mb-3">Talk with Matt Brown about your family's next step</h2>
