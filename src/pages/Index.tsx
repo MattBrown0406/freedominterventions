@@ -72,8 +72,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Freedom Interventions: Western US Addiction Interventionist"
-        shareTitle="Freedom Interventions: Addiction Interventionist"
+        title="Freedom Interventions: US Addiction Interventionist"
         description="Oregon-based interventionist Matt Brown, CIP, helps families across the US plan drug and alcohol interventions. Free consultation: (458) 298-8000."
         canonical="https://freedominterventions.com"
         keywords="addiction intervention, family intervention, drug intervention, alcohol intervention, professional interventionist, intervention services, addiction help, recovery support"

@@ -5,8 +5,6 @@ import { fitSeoDescription, fitSeoTitle } from "@/lib/seoText";
 
 interface SEOHeadProps {
   title: string;
-  /** Headline for shared-link previews when it should differ from the search title. */
-  shareTitle?: string;
   description: string;
   canonical?: string;
   keywords?: string;
@@ -44,7 +42,6 @@ const normalizeCanonicalUrl = (url: string) => {
 
 const SEOHead = ({
   title,
-  shareTitle,
   description,
   canonical,
   keywords,
@@ -84,7 +81,7 @@ const SEOHead = ({
 
   const extendedAiDescription = aiDescription || `${description} Freedom Interventions provides professional addiction intervention services with over 20 years of experience. Call (458) 298-8000 for a free consultation. If someone is in immediate danger, call 911; for suicidal crisis, call or text 988.`;
 
-  const ogImageAlt = imageAlt || `${shareTitle ?? title} - Freedom Interventions addiction intervention services`;
+  const ogImageAlt = imageAlt || `${title} - Freedom Interventions addiction intervention services`;
 
   return (
     <Helmet htmlAttributes={{ lang }}>
@@ -102,7 +99,7 @@ const SEOHead = ({
       <link rel="ai-context-full" href={`${BASE_URL}/llms-full.txt`} />
 
       <meta property="og:type" content={type} />
-      <meta property="og:title" content={shareTitle ?? fullTitle} />
+      <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={truncatedDescription} />
       <meta property="og:image" content={image} />
       <meta property="og:image:width" content="1200" />
@@ -122,7 +119,7 @@ const SEOHead = ({
       {type === "article" && <meta property="article:author" content="Freedom Interventions" />}
 
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={shareTitle ?? fullTitle} />
+      <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={truncatedDescription} />
       <meta name="twitter:image" content={image} />
       <meta name="twitter:image:alt" content={ogImageAlt} />
