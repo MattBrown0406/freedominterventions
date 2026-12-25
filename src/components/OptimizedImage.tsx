@@ -81,10 +81,9 @@ const OptimizedImage = ({
         "relative overflow-hidden",
         className
       )}
-      style={{ 
-        width: width ? `${width}px` : undefined,
-        height: height ? `${height}px` : undefined,
-      }}
+      // Reserve the image's shape, never its pixel size: a fixed 1344px box overflowed
+      // phones and cropped the picture. Sizing classes (h-full, aspect-*) still win.
+      style={width && height && !className?.includes("aspect-") ? { aspectRatio: `${width} / ${height}` } : undefined}
     >
       {/* Blur placeholder */}
       {placeholder === "blur" && !isLoaded && (

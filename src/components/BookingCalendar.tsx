@@ -775,12 +775,12 @@ export const BookingCalendar = ({ defaultBookingType }: BookingCalendarProps) =>
       case 'details': return 'Enter your contact details';
       case 'agreement': return 'Review the Family Readiness Intensive agreement before payment';
       case 'payment': return 'You will complete payment securely on Square-hosted checkout';
-      case 'confirmation': return 'Your appointment has been scheduled';
+      case 'confirmation': return paymentIssue ? 'Your appointment is not confirmed yet' : 'Your appointment has been scheduled';
     }
   };
 
   return (
-    <section ref={bookingSectionRef} id="booking" data-live-region="booking" className="py-20 bg-muted/30 scroll-mt-24">
+    <section ref={bookingSectionRef} id="booking" data-booking-step={step} data-live-region="booking" className="py-20 bg-muted/30 scroll-mt-24">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 tabIndex={-1} className="text-3xl md:text-4xl font-bold text-foreground mb-4 focus-visible:outline focus-visible:outline-primary">

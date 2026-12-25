@@ -17,6 +17,7 @@ const servicesLinks = [
 ];
 
 const resourceLinks = [
+  { name: "Family Assessment", href: "/assessment" },
   { name: "Blog", href: "/blog" },
   { name: "FAQ", href: "/intervention-faq" },
   { name: "Substance Guide", href: "/substance-guide" },
@@ -77,8 +78,8 @@ const Navbar = ({ dark = false }: { dark?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const desktopLinkClass = dark
-    ? "text-slate-200 hover:text-white transition-colors duration-200 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d5ad55]"
-    : "text-muted-foreground hover:text-primary transition-colors duration-200 font-medium";
+    ? "whitespace-nowrap text-slate-200 hover:text-white transition-colors duration-200 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d5ad55]"
+    : "whitespace-nowrap text-muted-foreground hover:text-primary transition-colors duration-200 font-medium";
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-md ${dark ? "bg-[#071c3e]/95 border-b border-white/10" : "bg-background/90"}`}>
@@ -104,15 +105,16 @@ const Navbar = ({ dark = false }: { dark?: boolean }) => {
             <span className={`font-serif text-base sm:text-xl md:text-2xl font-semibold truncate ${dark ? "text-white" : "text-primary"}`}>Freedom Interventions</span>
           </a>
 
-          <div className={dark ? "hidden min-[1200px]:flex items-center gap-6" : "hidden md:flex items-center gap-6"}>
+          {/* The full menu needs 1280px; below that the menu button takes over. */}
+          <div className="hidden xl:flex items-center gap-6">
             <Link to="/" className={desktopLinkClass}>Home</Link>
             <Link to="/start-here" className={desktopLinkClass}>Start Here</Link>
             <Dropdown label="Services" items={servicesLinks} dark={dark} />
             <Link to="/family-intervention#process" className={desktopLinkClass}>How It Works</Link>
             <Link to="/interventionist" className={desktopLinkClass}>About Matt</Link>
             <Dropdown label="Resources" items={resourceLinks} dark={dark} />
-            {!dark && <Link to="/assessment" className={desktopLinkClass}>Assessment</Link>}
-            {!dark && <Link to="/contact" className={desktopLinkClass}>Contact</Link>}
+            {/* Also under Resources, for screens too narrow to show it here. */}
+            {!dark && <Link to="/assessment" className={`${desktopLinkClass} hidden min-[1440px]:inline`}>Assessment</Link>}
             <TrackedPhoneLink phoneNumber="+14582988000" metadata={{ location: "navbar_desktop" }}>
               <Button variant="hero" size="default" className={dark ? "bg-white text-[#071c3e] hover:bg-slate-100" : undefined}>
                 <Phone className="w-4 h-4 mr-2" />
@@ -122,13 +124,15 @@ const Navbar = ({ dark = false }: { dark?: boolean }) => {
             <WhatsAppChatButton variant="solid" size="sm" label="WhatsApp" />
           </div>
 
-          <button className={`${dark ? "min-[1200px]:hidden" : "md:hidden"} p-2 ${dark ? "text-white" : "text-foreground"}`} onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
+          <button className={`xl:hidden p-2 ${dark ? "text-white" : "text-foreground"}`} onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
         {isOpen && (
-          <div className={`${dark ? "min-[1200px]:hidden" : "md:hidden"} py-4 border-t border-border/50 animate-fade-up space-y-3`}>
+          // The bar is fixed, so a menu taller than the screen must scroll on its own.
+          // The bottom padding clears the phone quick-contact bar.
+          <div className="xl:hidden pt-4 pb-24 md:pb-4 border-t border-border/50 animate-fade-up space-y-3 max-h-[calc(100dvh-5rem)] md:max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain">
             {navLinks.map((link) => (
               <Link key={link.href} to={link.href} className="block px-4 py-3 rounded-xl bg-card text-foreground font-medium" onClick={() => setIsOpen(false)}>
                 {link.name}

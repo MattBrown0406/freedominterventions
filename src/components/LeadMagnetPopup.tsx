@@ -20,6 +20,16 @@ const isDismissed = (now = new Date()) => {
 
 const REGISTER_URL = "https://soberhelpline.com/family-squares?utm_source=freedominterventions&utm_medium=referral&utm_campaign=family_squares_popup_countdown";
 
+// Never interrupt a family that is booking, paying, or typing. The popup tries again
+// every second, so it still appears once they are done.
+const isVisitorBusy = () => {
+  const bookingStep = document.querySelector<HTMLElement>("#booking")?.dataset.bookingStep;
+  if (bookingStep && bookingStep !== "type") return true;
+  if (new URLSearchParams(window.location.search).has("square_status")) return true;
+  if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return true;
+  return Boolean(document.activeElement?.closest("input, textarea, select, [contenteditable='true']"));
+};
+
 // Desktop: a modal on exit intent or after 30s. Phones: a small card above the
 // sticky call bar instead of a full-screen popup over what a parent is reading.
 const LeadMagnetPopup = () => {
@@ -36,6 +46,7 @@ const LeadMagnetPopup = () => {
     const show = () => {
       const current = new Date();
       if (!isFamilySquaresPopupDay(current) || isDismissed(current) || dismissedMeetingRef.current === nextMondayMeetingAt(current).toISOString()) return;
+      if (isVisitorBusy()) return;
       setIsVisible(true);
       const meeting = nextMondayMeetingAt(current).toISOString();
       if (shownMeetingRef.current !== meeting) {

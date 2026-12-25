@@ -4,7 +4,8 @@ import TrackedPhoneLink from "./TrackedPhoneLink";
 import { trackEvent } from "@/lib/analytics";
 import { SPANISH_LINE_E164 } from "@/config/spanishLine";
 
-const WHATSAPP_NUMBER = "5038362136";
+// wa.me needs the country code; without the leading 1 it reads +503 (El Salvador).
+const WHATSAPP_NUMBER = "15038362136";
 
 const MobileStickyCTA = () => {
   // On the Spanish page, call the Spanish-language line (AyudaSobria.com) and use Spanish labels.

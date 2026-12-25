@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { fitSeoDescription, markHelmetManagedTags } from "./helmet-markup.mjs";
 import { canonicalRouteAliases } from "./seo-routes.mjs";
+import { articleHtml } from "../src/lib/articleHtml.js";
 import { recordBuildWarning } from "./build-warnings.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -90,15 +91,10 @@ const toPlainText = (value = "") => String(value)
   .trim();
 
 // --- Visible article HTML for crawlers that don't run JavaScript -------------
-// Mirrors BlogPost.tsx: same content transform (## / ### headings, line breaks,
-// legacy phone rewrite) and the same layout classes, inside <main>.
-const LEGACY_AREA = ["5", "4", "1"].join("");
-const LEGACY_PREFIX = ["6", "6", "8"].join("");
-const LEGACY_LINE = ["8", "0", "8", "4"].join("");
-const rewriteLegacyFreedomPhone = (html) => html
-  .replace(new RegExp(`tel:(?:\\+?1)?[-.]?${LEGACY_AREA}[-.]?${LEGACY_PREFIX}[-.]?${LEGACY_LINE}`, "gi"), "tel:+14582988000")
-  .replace(new RegExp(`\\(${LEGACY_AREA}\\)\\s*${LEGACY_PREFIX}-${LEGACY_LINE}`, "g"), "(458) 298-8000")
-  .replace(new RegExp(`${LEGACY_AREA}-${LEGACY_PREFIX}-${LEGACY_LINE}`, "g"), "458-298-8000");
+// Mirrors BlogPost.tsx: the same articleHtml() formatter and layout classes, inside <main>.
+const blogSlugRedirects = Object.fromEntries([...canonicalRouteAliases]
+  .filter(([from, to]) => from.startsWith("/blog/") && to.startsWith("/blog/"))
+  .map(([from, to]) => [from.slice(6), to.slice(6)]));
 
 // Allowlist sanitizer (no DOM available at build time). Content is admin-authored,
 // but only plain formatting tags and safe links/images are kept; everything else
@@ -129,6 +125,7 @@ export const sanitizeArticleHtml = (input) => {
       if (href) keep.push(`href="${escapeHtml(href)}"`);
       if (/^https?:/i.test(href || "") && !/^https?:\/\/(www\.)?freedominterventions\.com/i.test(href)) keep.push('rel="noopener noreferrer"');
     }
+    if (name === "ol" && /^\d{1,3}$/.test(attrs.start || "")) keep.push(`start="${attrs.start}"`);
     if (name === "img") {
       const src = safeUrl(attrs.src);
       if (!src) return "";
@@ -137,12 +134,7 @@ export const sanitizeArticleHtml = (input) => {
     return `<${name}${keep.length ? " " + keep.join(" ") : ""}>`;
   });
 };
-const articleBodyHtml = (content) => sanitizeArticleHtml(
-  rewriteLegacyFreedomPhone(String(content || ""))
-    .replace(/^## (.+)$/gm, '<h2 class="font-serif text-2xl md:text-3xl font-bold text-foreground mt-10 mb-1">$1</h2>')
-    .replace(/^### (.+)$/gm, '<h3 class="font-serif text-xl md:text-2xl font-semibold text-foreground mt-8 mb-1">$1</h3>')
-    .replace(/\n/g, "<br />"),
-);
+const articleBodyHtml = (content) => sanitizeArticleHtml(articleHtml(content, blogSlugRedirects));
 const formatDate = (value) => value
   ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Los_Angeles" })
   : "";
@@ -163,7 +155,7 @@ const articleMainHtml = ({ post, title, imageUrl }) => {
       ${post.image_url ? `<section class="py-8"><div class="container px-6"><div class="max-w-4xl mx-auto"><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(post.title)}" class="w-full h-auto rounded-2xl shadow-lg aspect-video" width="1344" height="768" fetchpriority="high"></div></div></section>` : ""}
       <section class="py-12 md:py-16"><div class="container px-6">
         <article class="max-w-3xl mx-auto prose prose-lg prose-slate dark:prose-invert">
-          <div class="text-foreground leading-relaxed">${articleBodyHtml(post.content)}</div>
+          <div class="article-body text-foreground leading-relaxed">${articleBodyHtml(post.content)}</div>
         </article>
         <aside class="max-w-3xl mx-auto mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-6">
           <h2 class="font-serif text-2xl font-bold text-foreground mb-3">Talk with Matt Brown about your family's next step</h2>

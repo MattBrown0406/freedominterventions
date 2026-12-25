@@ -9,6 +9,7 @@ import { Calendar, ArrowLeft, Phone } from "lucide-react";
 import TrackedPhoneLink from "@/components/TrackedPhoneLink";
 import { supabase } from "@/integrations/supabase/client";
 import { legacyBlogSlugRedirects } from "@/lib/legacyRedirects";
+import { articleHtml } from "@/lib/articleHtml";
 import NotFound from "./NotFound";
 import { ArticleSchema, BreadcrumbSchema } from "@/components/StructuredData";
 import OptimizedImage from "@/components/OptimizedImage";
@@ -91,25 +92,13 @@ const familyBridgeFitSlugs = new Set([
   "addicted-family-member-stealing-what-to-do",
 ]);
 
-const LEGACY_AREA = ["5", "4", "1"].join("");
-const LEGACY_PREFIX = ["6", "6", "8"].join("");
-const LEGACY_LINE = ["8", "0", "8", "4"].join("");
-
-const rewriteLegacyFreedomPhone = (html: string) =>
-  html
-    .replace(
-      new RegExp(`tel:(?:\\+?1)?[-.]?${LEGACY_AREA}[-.]?${LEGACY_PREFIX}[-.]?${LEGACY_LINE}`, "gi"),
-      "tel:+14582988000",
-    )
-    .replace(
-      new RegExp(`\\(${LEGACY_AREA}\\)\\s*${LEGACY_PREFIX}-${LEGACY_LINE}`, "g"),
-      "(458) 298-8000",
-    )
-    .replace(
-      new RegExp(`${LEGACY_AREA}-${LEGACY_PREFIX}-${LEGACY_LINE}`, "g"),
-      "458-298-8000",
-    );
-
+// The article is already in the HTML this document arrived with. Keep it on screen while
+// the live copy loads, instead of swapping readable text for grey placeholder bars.
+// Read once, before React replaces the page; empty for in-app navigation.
+const prebuiltArticle = typeof document === "undefined" ? null : (() => {
+  const main = document.querySelector("#root main[data-initial-blog-main]");
+  return main ? { path: window.location.pathname.replace(/\/+$/, ""), html: main.outerHTML } : null;
+})();
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -174,6 +163,16 @@ const BlogPost = () => {
 
   if (slug && legacyBlogSlugRedirects[slug]) {
     return <Navigate to={`/blog/${legacyBlogSlugRedirects[slug]}`} replace />;
+  }
+
+  if (isLoading && prebuiltArticle?.path === `/blog/${slug}`) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div dangerouslySetInnerHTML={{ __html: prebuiltArticle.html }} />
+        <Footer />
+      </div>
+    );
   }
 
   if (isLoading) {
@@ -336,14 +335,9 @@ const BlogPost = () => {
               </aside>
             )}
             <div
-              className="text-foreground leading-relaxed"
+              className="article-body text-foreground leading-relaxed"
               dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(
-                  rewriteLegacyFreedomPhone(post.content)
-                    .replace(/^## (.+)$/gm, '<h2 class="font-serif text-2xl md:text-3xl font-bold text-foreground mt-10 mb-1">$1</h2>')
-                    .replace(/^### (.+)$/gm, '<h3 class="font-serif text-xl md:text-2xl font-semibold text-foreground mt-8 mb-1">$1</h3>')
-                    .replace(/\n/g, "<br />")
-                ),
+                __html: DOMPurify.sanitize(articleHtml(post.content, legacyBlogSlugRedirects)),
               }}
             />
           </article>

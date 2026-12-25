@@ -1,7 +1,8 @@
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-const WHATSAPP_NUMBER = "5038362136";
+// wa.me needs the country code; without the leading 1 it reads +503 (El Salvador).
+const WHATSAPP_NUMBER = "15038362136";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg

@@ -234,3 +234,32 @@
     }
   }
 }
+
+/* Blog article text (src/lib/articleHtml.js). The build resets lists, links and headings,
+   and the "prose" classes have no plugin behind them, so articles are styled here. */
+@layer components {
+  .article-body > * + * { margin-top: 1.25rem; }
+  .article-body p { margin-bottom: 0; }
+  .article-body h2 {
+    @apply font-serif text-2xl md:text-3xl font-bold text-foreground;
+    margin-top: 2.5rem;
+  }
+  .article-body h3 {
+    @apply font-serif text-xl md:text-2xl font-semibold text-foreground;
+    margin-top: 2rem;
+  }
+  .article-body h4 { @apply font-serif text-lg font-semibold text-foreground; margin-top: 1.5rem; }
+  .article-body h2 + *, .article-body h3 + *, .article-body h4 + * { margin-top: 0.75rem; }
+  .article-body ul, .article-body ol { padding-left: 1.5rem; }
+  .article-body ul { list-style: disc; }
+  .article-body ol { list-style: decimal; }
+  .article-body li + li { margin-top: 0.5rem; }
+  .article-body li > ul, .article-body li > ol { margin-top: 0.5rem; }
+  .article-body li::marker { @apply text-primary; }
+  .article-body a { @apply font-medium text-primary underline underline-offset-2; overflow-wrap: anywhere; }
+  .article-body a:hover { text-decoration-thickness: 2px; }
+  .article-body blockquote { @apply border-l-4 border-primary/30 pl-4 italic text-muted-foreground; }
+  .article-body hr { @apply border-border; margin-block: 2rem; }
+  .article-body table { @apply w-full text-left text-sm; display: block; overflow-x: auto; }
+  .article-body th, .article-body td { @apply border border-border px-3 py-2 align-top; }
+}

@@ -306,7 +306,7 @@ const HipaaCompliance = () => {
                   
                   <p className="mt-4 text-sm text-muted-foreground">
                     Office Hours: Monday-Friday 8:00 AM - 6:00 PM Pacific Time<br />
-                    Emergency Privacy Concerns: Available 24/7 by phone
+                    Urgent Privacy Concerns: Call and leave a message; calls are usually returned within 4 hours
                   </p>
                 </div>
               </section>

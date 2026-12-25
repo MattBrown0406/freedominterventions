@@ -40,7 +40,7 @@ try {
   assert.equal(actual.organizations.length, 1);
   assert.equal(actual.organizations[0]["@id"], "https://freedominterventions.com/#organization");
   assert.equal(actual.organizations[0].sameAs, undefined);
-  const fixture = '<div id="root"></div><noscript>old summary</noscript>';
+  const fixture = '<body><div id="root"></div><noscript>old summary</noscript></body>';
   assert(!installFullGuide(fixture, "<main>reviewed</main>").includes("old summary"));
   assert.throws(() => installFullGuide("unexpected", "<main/>"));
   assert.equal(removePilotSummary(fixture, "/next-step"), fixture);

@@ -147,11 +147,10 @@ if (site === 'fi') {
     try { await page.goto(`${origin}/?type=${type}#booking`); await page.getByTestId('selected-offer').waitFor(); await page.waitForTimeout(300); assert.equal(await page.evaluate(()=>document.activeElement?.textContent?.trim()), 'Schedule an Appointment'); await page.getByRole('gridcell',{name:'10',exact:true}).click(); await page.getByRole('button',{name:/Nov 10, 2026, 5:00 PM UTC/}).waitFor(); }
     finally { await context.close(); }
   });
-  await check('holiday-click-and-same-page-consult',async()=>{
+  await check('coaching-link-and-same-page-consult',async()=>{
     const {page,context} = await fixture();
     try {
-      await page.goto(origin);
-      await page.getByRole('link',{name:'Plan your holiday coaching session'}).click();
+      await page.goto(`${origin}/book-intervention-consultation?type=crisis-coaching#booking`);
       await page.getByTestId('selected-offer').waitFor();
       await page.waitForTimeout(300);
       assert.match(await page.getByTestId('selected-offer').innerText(),/Crisis Coaching/);

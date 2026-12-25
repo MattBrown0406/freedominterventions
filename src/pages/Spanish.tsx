@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AYUDA_SOBRIA_URL, SPANISH_LINE_DISPLAY, SPANISH_LINE_E164 } from "@/config/spanishLine";
 import { trackEvent } from "@/lib/analytics";
 
-const WHATSAPP_URL = "https://wa.me/5038362136";
+const WHATSAPP_URL = "https://wa.me/15038362136";
 const PAGE_URL = "https://freedominterventions.com/es";
 const TITLE = "Intervención familiar para adicciones, en español | Freedom Interventions";
 const DESCRIPTION =

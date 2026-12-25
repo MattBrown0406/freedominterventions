@@ -17,15 +17,15 @@ import TrackedPhoneLink from "@/components/TrackedPhoneLink";
 import { legacyBlogSlugRedirects } from "@/lib/legacyRedirects";
 
 const featuredSlugs = [
-  "what-is-an-intervention",
-  "signs-loved-one-needs-intervention",
+  "types-of-interventions-for-addiction",
+  "signs-of-drug-addiction",
   "firing-the-banker-and-the-janitor",
 ];
 
 const fallbackDescriptions: Record<string, string> = {
-  "what-is-an-intervention":
+  "types-of-interventions-for-addiction":
     "Start here if your family is still trying to understand what an intervention actually is and what a professionally guided process looks like.",
-  "signs-loved-one-needs-intervention":
+  "signs-of-drug-addiction":
     "If you keep asking whether things are really serious enough yet, this article helps you stop minimizing what is already happening.",
   "firing-the-banker-and-the-janitor":
     "One of Matt's core ideas. This explains why families get stuck doing jobs addiction should no longer be allowed to outsource to them.",

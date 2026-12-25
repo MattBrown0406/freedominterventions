@@ -4,7 +4,6 @@ import TestimonialStrip from "@/components/TestimonialStrip";
 import FamilySupportResources from "@/components/FamilySupportResources";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import HolidayCoachingBanner from "@/components/HolidayCoachingBanner";
 import FamilyBridgeBanner from "@/components/FamilyBridgeBanner";
 import EmpathySection from "@/components/EmpathySection";
 import VideoSection from "@/components/VideoSection";
@@ -89,7 +88,6 @@ const Index = () => {
       <Navbar dark />
       <main id="main-content">
         <Hero />
-        <HolidayCoachingBanner />
         <FamilyBridgeBanner />
         <EmpathySection />
         <RevenuePathTriage source="homepage" className="bg-muted/20 border-y border-border" showEmergencyRouting />
