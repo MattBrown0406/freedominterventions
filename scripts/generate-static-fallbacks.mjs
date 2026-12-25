@@ -365,18 +365,20 @@ const upsertHead = (html, route, metadata) => {
     /^(Addiction Intervention Services|Professional Interventionist|Drug & Alcohol Interventionist) (in|on) /i.test(metadata.title);
   // `exact`: already fitted by SEOHead during the build-time render.
   const title = escapeHtml(metadata.exact || preserveMeasuredTitle ? metadata.title : fitSeoTitle(metadata.title));
+  // The headline for shared links; SEOHead lets a page set its own.
+  const shareTitle = metadata.shareTitle ? escapeHtml(metadata.shareTitle) : title;
   const description = escapeHtml(metadata.exact ? metadata.description : fitSeoDescription(metadata.description));
   const canonicalTag = `<link rel="canonical" href="${canonical}">`;
   const metaTags = [
     `<meta name="description" content="${description}">`,
     `<meta name="robots" content="${noindex ? (route === "/next-step" ? "noindex, follow" : "noindex, nofollow") : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}">`,
     canonicalTag,
-    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:title" content="${shareTitle}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${canonical}">`,
     `<meta property="og:image" content="${BASE_URL}/og-share.jpg">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:title" content="${shareTitle}">`,
     `<meta name="twitter:description" content="${description}">`,
     // English home page and Spanish page are alternates (mirrors SEOHead).
     ...(route === "/" || route === "/es" ? [
@@ -451,7 +453,7 @@ const main = async () => {
     let metadata = await getMetadata(route, context);
     const rendered = familyPages.get(route);
     if (rendered?.title && rendered?.description) {
-      metadata = { ...metadata, title: rendered.title, description: rendered.description, exact: true };
+      metadata = { ...metadata, title: rendered.title, description: rendered.description, shareTitle: rendered.shareTitle, exact: true };
     }
     let html = markHelmetManagedTags(replaceNoscript(
       upsertHead(route === "/next-step"

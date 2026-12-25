@@ -7,7 +7,7 @@ const BASE_URL = "https://freedominterventions.com";
 const staticRouteMetadata: Record<string, { title: string; description: string }> = {
   "/": {
     title: "Freedom Interventions: Western US Addiction Interventionist",
-    description: "Oregon-based interventionist Matt Brown, CIP, helps families across the western US plan drug and alcohol interventions. Free consultation: (458) 298-8000.",
+    description: "Oregon-based interventionist Matt Brown, CIP, helps families across the US plan drug and alcohol interventions. Free consultation: (458) 298-8000.",
   },
   "/contact": {
     title: "Contact Freedom Interventions | Free Addiction Intervention Consultation",
