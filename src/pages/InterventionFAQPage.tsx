@@ -2,38 +2,12 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import InterventionFAQ from "@/components/InterventionFAQ";
 import SEOHead from "@/components/SEOHead";
-import { FAQSchema, OrganizationSchema, BreadcrumbSchema } from "@/components/StructuredData";
+import { OrganizationSchema, BreadcrumbSchema } from "@/components/StructuredData";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Users } from "lucide-react";
 
 const InterventionFAQPage = () => {
-  const faqItems = [
-    {
-      question: "What is an addiction intervention?",
-      answer: "An intervention is a professionally guided process where family and friends express concern about a loved one's addiction and encourage them to accept treatment. Matt's approach starts from the belief that addiction is a medical illness with a spiritual dimension, which means treatment has to address both the clinical reality and how the person is living."
-    },
-    {
-      question: "When should we consider an intervention?",
-      answer: "Consider an intervention when addiction is causing harm, previous attempts to help have failed, and your loved one refuses to seek treatment on their own."
-    },
-    {
-      question: "How successful are interventions?",
-      answer: "No outcome can be guaranteed. Professional preparation helps families align their message, arrange appropriate treatment options, and follow through consistently whether help is accepted immediately or not."
-    },
-    {
-      question: "How long does an intervention take?",
-      answer: "The intervention meeting itself typically lasts 1-3 hours, but preparation with family members may take several days to a week."
-    },
-    {
-      question: "What happens if my loved one refuses treatment?",
-      answer: "Even if a loved one initially refuses, the intervention plants seeds for change. Families also learn healthy boundaries that can motivate future acceptance."
-    },
-    {
-      question: "Do I need a professional interventionist?",
-      answer: "While not required, professional interventionists often improve the process by managing emotions, preventing manipulation, and ensuring treatment is arranged."
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,7 +24,6 @@ const InterventionFAQPage = () => {
           { name: "Family Intervention FAQ", url: "https://freedominterventions.com/intervention-faq" },
         ]}
       />
-      <FAQSchema faqs={faqItems} />
       <Navbar />
       
       <main id="main-content">

@@ -1,10 +1,5 @@
 import { HelpCircle, MessageCircle } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FAQSchema } from "@/components/StructuredData";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -144,21 +139,22 @@ const InterventionFAQ = () => {
             These answers reflect both clinical best practices and real-world experience working with families.
           </p>
 
-          {/* Accordion FAQ */}
+          <FAQSchema faqs={faqItems} />
           <div className="bg-card border border-border rounded-xl p-6 md:p-8">
-            <Accordion type="single" collapsible className="w-full">
-              {faqItems.map((item, index) => (
-                <AccordionItem key={index} value={`item-${index}`} className="border-border">
-                  <AccordionTrigger className="text-left text-foreground hover:text-primary hover:no-underline py-5">
-                    <span className="text-base md:text-lg font-medium pr-4">{item.question}</span>
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground leading-relaxed whitespace-pre-line pb-6">
-                    {item.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            {faqItems.map((item) => (
+              <details key={item.question} className="border-b border-border last:border-0">
+                <summary className="cursor-pointer py-5 text-base md:text-lg font-medium text-foreground hover:text-primary focus-visible:outline-primary">
+                  {item.question}
+                </summary>
+                <div className="text-muted-foreground leading-relaxed whitespace-pre-line pb-6">{item.answer}</div>
+              </details>
+            ))}
           </div>
+          <nav aria-label="More support for families" className="mt-6 flex flex-wrap gap-4 font-semibold text-primary underline underline-offset-4">
+            <Link to="/intervention-answers">Search family intervention questions</Link>
+            <Link to="/which-help-do-we-need">Compare family support options</Link>
+            <Link to="/blog">Read family guides on addiction and recovery</Link>
+          </nav>
 
           {/* Final Thought */}
           <div className="mt-12 bg-primary/5 border border-primary/20 rounded-xl p-8">
