@@ -8,13 +8,26 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 // Only dedicated documents: never install a service answer in the generic SPA shell.
+const answerHub = "/intervention-answers";
 const pages = new Map(Object.entries({
+  [answerHub]: "InterventionAnswers",
   "/interventionist": "Interventionist", "/oregon": "Oregon", "/washington": "Washington",
   "/portland-oregon": "PortlandOregon", "/seattle-washington": "SeattleWashington",
   "/spokane-washington": "SpokaneWashington", "/family-intervention": "FamilyIntervention",
   "/intervention-cost": "InterventionCost",
 }));
-const answerPattern = "/intervention-answers/:answerSlug";
+const answerPattern = `${answerHub}/:answerSlug`;
+
+// A static search accepts typing but cannot filter, and createRoot discards
+// anything typed before mount. Only disable the hub's JS-only filter controls;
+// all answer links remain usable and React mounts fresh, enabled controls.
+function staticAnswerHub(main) {
+  return main.replace(/<section\b[^>]*>[\s\S]*?<\/section>/g, section => {
+    if (!section.includes('id="intervention-answer-search"')) return section;
+    return section.replace(/<input\b(?=[^>]* id="intervention-answer-search")|<button\b(?=[^>]* type="button")/g,
+      tag => `${tag} disabled`);
+  });
+}
 
 /**
  * Server-render each public route's <main> so crawlers that don't run
@@ -66,7 +79,7 @@ export async function renderFamilyPages(root, routes, { routeFiles = new Map(), 
           if (!asset) throw new Error(`Missing client asset for ${route}: ${url}`);
           return `/${asset.file}`;
         }).replace(/^<main\b/, '<main data-initial-family-main=""');
-        output.set(route, { main, scripts, title: title && decode(title), description: description && decode(description) });
+        output.set(route, { main: route === answerHub ? staticAnswerHub(main) : main, scripts, title: title && decode(title), description: description && decode(description) });
       } catch (error) {
         if (strict) throw error;
         failures.push({ route, error: String(error?.message ?? error).split("\n")[0] });
