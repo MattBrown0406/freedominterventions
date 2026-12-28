@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BadgeDollarSign, CheckCircle2, Clock, HelpCircle, Phone, Search, ShieldAlert, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, HelpCircle, Phone, Search, ShieldAlert, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -30,20 +30,40 @@ const decisionSteps = [
   },
 ];
 
-const revenuePathSignals = [
+const familyQuestions = [
   {
-    title: "Free first call",
-    body: "Use the first call to decide whether this is education, crisis coaching, readiness work, treatment planning, or intervention-level.",
+    title: "My adult son or daughter refuses treatment. What can I do?",
+    body: "You can offer help without making every conversation about rehab. Try asking, “What would make it easier to talk about what’s happening?” Decide what support you can keep offering, even if the answer is still no.",
+    href: "/blog/intervention-for-an-adult-child-son-daughter-addiction-family-guide",
+    label: "Planning an intervention for a young adult or grown child",
   },
   {
-    title: "Readiness work",
-    body: "Use paid readiness support when the family is split, scared, or likely to undermine the plan without preparation.",
+    title: "How do I talk to my partner about drinking?",
+    body: "Start with one moment you both remember. “I missed you at dinner last night, and I’m worried about how often this is happening” gives you a place to start without arguing over a label like alcoholism.",
+    href: "/alcohol-intervention",
+    label: "When to consider an alcohol intervention",
   },
   {
-    title: "Full intervention path",
-    body: "Use the formal intervention path when refusal, safety risk, treatment logistics, and family alignment need professional structure.",
+    title: "Our family disagrees about drug use. Where do we start?",
+    body: "Ask each person what they’ve seen firsthand. You may disagree about why it’s happening but agree on one thing you can do together, like offering a ride to an appointment.",
+    href: "/drug-intervention",
+    label: "How families can prepare for a drug intervention",
+  },
+  {
+    title: "They’re willing to get help. How do we choose a program?",
+    body: "Ask your loved one what matters to them. Write down questions about the initial assessment, cost, availability and support after discharge so you can compare the answers together.",
+    href: "/treatment-planning",
+    label: "Planning addiction treatment with your loved one",
   },
 ];
+
+// Local search only. Keep the visitor’s words out of URLs and analytics.
+const relatedSearches: Record<string, string> = {
+  "how-to-set-boundaries-with-addicted-adult-child": "young adult young adults son daughter adult children refuses treatment rehab",
+  "intervention-for-alcoholic-parent": "alcoholism drinking mother father mom dad",
+  "what-if-they-refuse-treatment": "refuses treatment treatment refusal refuses rehab rehab refusal",
+  "what-to-say-to-someone-who-needs-rehab": "what do i say how to talk about treatment",
+};
 
 const faqs = interventionAnswers.slice(0, 8).map(({ question, shortAnswer }) => ({ question, answer: shortAnswer }));
 
@@ -52,7 +72,8 @@ export default function InterventionAnswers() {
   const [activeCategory, setActiveCategory] = useState("All");
   const categories = useMemo(() => ["All", ...Array.from(new Set(interventionAnswers.map((answer) => answer.category)))], []);
   const filteredAnswers = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = query.trim().toLowerCase().replace(/[?!.,]+$/g, "");
+    const terms = normalizedQuery.split(/\s+/).filter((word) => !/^(my|our|a|the|is|to|do|i|what|how|can|if)$/.test(word));
 
     return interventionAnswers.filter((answer) => {
       const matchesCategory = activeCategory === "All" || answer.category === activeCategory;
@@ -63,8 +84,10 @@ export default function InterventionAnswers() {
         answer.nextStepLabel,
         ...answer.keywords,
         ...(answer.signs || []),
+        relatedSearches[answer.slug] || "",
       ].join(" ").toLowerCase();
-      const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
+      const matchesQuery = searchableText.includes(normalizedQuery) ||
+        (terms.length > 0 && terms.every((term) => searchableText.split(/[^a-z0-9]+/).includes(term)));
 
       return matchesCategory && matchesQuery;
     });
@@ -99,13 +122,13 @@ export default function InterventionAnswers() {
             <div className="mx-auto max-w-4xl text-center">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
                 <HelpCircle className="h-4 w-4" />
-                Answer-first guide for families
+                Help for families
               </div>
               <h1 className="font-serif text-4xl font-bold text-foreground md:text-6xl">
                 Addiction Intervention Answers
               </h1>
               <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-                If your family is asking whether this has become intervention-level, start here. These are the shortest honest answers before you decide whether to call, book readiness work, or keep gathering information.
+                You can ask for help before your loved one agrees to treatment. Start with what’s changed at home, what you’ve already tried and the question that’s keeping you up tonight.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <TrackedPhoneLink phoneNumber="+14582988000" metadata={{ location: "intervention_answers_hero" }}>
@@ -121,6 +144,7 @@ export default function InterventionAnswers() {
                   </Link>
                 </Button>
               </div>
+              <a href="#find-answers" className="mt-5 inline-block font-semibold text-primary underline underline-offset-4">Search all intervention questions</a>
             </div>
           </div>
         </section>
@@ -146,24 +170,17 @@ export default function InterventionAnswers() {
 
         <section className="border-y border-border bg-primary/5 py-12 md:py-16">
           <div className="container px-6">
-            <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-              <div>
-                <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background px-4 py-2 text-sm font-semibold text-primary">
-                  <BadgeDollarSign className="h-4 w-4" />
-                  High-intent intervention funnel
-                </p>
-                <h2 className="mt-4 font-serif text-3xl font-bold text-foreground md:text-4xl">
-                  The job of this page is to turn fear into the right level of paid help.
-                </h2>
-                <p className="mt-4 leading-relaxed text-muted-foreground">
-                  Families arriving here are usually closer to action than education. The page should make the free call feel safe while clearly showing the path into readiness work or formal intervention when the situation warrants it.
-                </p>
-              </div>
-              <div className="grid gap-4 md:grid-cols-3">
-                {revenuePathSignals.map((signal) => (
-                  <article key={signal.title} className="rounded-xl border border-border bg-background p-5">
-                    <h3 className="font-serif text-xl font-bold text-foreground">{signal.title}</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{signal.body}</p>
+            <div className="mx-auto max-w-5xl">
+              <h2 className="font-serif text-3xl font-bold text-foreground md:text-4xl">Where should our family start?</h2>
+              <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
+                The first call with Matt is free. You can ask about your situation and what you can do on your own. Family readiness work and formal interventions are paid services.
+              </p>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {familyQuestions.map((item) => (
+                  <article key={item.href} className="rounded-xl border border-border bg-background p-5">
+                    <h3 className="font-serif text-xl font-bold text-foreground">{item.title}</h3>
+                    <p className="mt-3 leading-relaxed text-muted-foreground">{item.body}</p>
+                    <Link className="mt-4 inline-block font-semibold text-primary underline underline-offset-4" to={item.href}>{item.label}</Link>
                   </article>
                 ))}
               </div>
@@ -178,22 +195,26 @@ export default function InterventionAnswers() {
               <h2 className="mt-2 font-serif text-3xl font-bold text-foreground md:text-4xl">
                 The questions families usually ask before they call
               </h2>
+              <p className="mt-4 leading-relaxed text-muted-foreground">
+                <Link to="/blog/do-interventions-really-work" className="font-semibold text-primary underline underline-offset-4">Do interventions work?</Link>{" "}
+                It’s fair to ask what happens if the answer is no. Before the conversation, decide how you’ll respond to either answer and who will check in with your family afterward.
+              </p>
               <div className="mt-8 grid gap-4">
                 {quickAnswers.map((item) => (
                   <article key={item.question} className="rounded-xl border border-border bg-background p-6">
-                    <h3 className="font-serif text-xl font-bold text-foreground">{item.question}</h3>
+                    <h3 className="font-serif text-xl font-bold text-foreground">
+                      <Link
+                        to={interventionAnswerPath(item)}
+                        className="text-primary underline underline-offset-4"
+                        onClick={() => trackEvent("intervention_answer_hub_click", {
+                          answer_slug: item.slug,
+                          answer_category: item.category,
+                        })}
+                      >
+                        {item.question}
+                      </Link>
+                    </h3>
                     <p className="mt-3 leading-relaxed text-muted-foreground">{item.shortAnswer}</p>
-                    <Link
-                      to={interventionAnswerPath(item)}
-                      className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"
-                      onClick={() => trackEvent("intervention_answer_hub_click", {
-                        answer_slug: item.slug,
-                        answer_category: item.category,
-                      })}
-                    >
-                      Open the dedicated answer
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
                   </article>
                 ))}
               </div>
@@ -201,16 +222,15 @@ export default function InterventionAnswers() {
           </div>
         </section>
 
-        <section className="py-12 md:py-16">
+        <section id="find-answers" className="scroll-mt-24 py-12 md:py-16">
           <div className="container px-6">
             <div className="mx-auto max-w-6xl">
               <div className="mb-8 max-w-3xl">
-                <p className="text-sm font-semibold uppercase tracking-wide text-primary">Answer clusters</p>
                 <h2 className="mt-2 font-serif text-3xl font-bold text-foreground md:text-4xl">
-                  Follow the question closest to what is happening now
+                  Find a question like yours
                 </h2>
                 <p className="mt-3 text-muted-foreground">
-                  These dedicated answer pages are built for families and answer engines. Each one gives a direct answer, warning signals, and the next safest revenue path.
+                  Choose a topic or search below. Open a question for examples and practical next steps.
                 </p>
               </div>
               <div className="mb-8 rounded-xl border border-primary/15 bg-card p-4">
@@ -223,7 +243,7 @@ export default function InterventionAnswers() {
                     id="intervention-answer-search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search refusal, cost, anger, rock bottom, overdose, family agreement..."
+                    placeholder="Try cost, young adults or refusal"
                     className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                   />
                 </div>
@@ -232,6 +252,7 @@ export default function InterventionAnswers() {
                     <button
                       key={category}
                       type="button"
+                      aria-pressed={activeCategory === category}
                       onClick={() => setActiveCategory(category)}
                       className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                         activeCategory === category
@@ -243,14 +264,18 @@ export default function InterventionAnswers() {
                     </button>
                   ))}
                 </div>
+                <p role="status" className="mt-3 text-sm text-muted-foreground">
+                  {filteredAnswers.length} {filteredAnswers.length === 1 ? "question" : "questions"} found
+                </p>
               </div>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {filteredAnswers.length === 0 ? (
                   <article className="rounded-xl border border-border bg-card p-5 shadow-sm md:col-span-2 lg:col-span-3">
                     <h3 className="font-serif text-xl font-bold text-foreground">No exact match yet</h3>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Try a shorter phrase like refusal, cost, anger, treatment, family, or intervention.
+                      Try a shorter phrase or choose another topic.
                     </p>
+                    <button type="button" className="mt-3 font-semibold text-primary underline" onClick={() => { setQuery(""); setActiveCategory("All"); }}>Show all questions</button>
                   </article>
                 ) : filteredAnswers.map((answer) => (
                   <Link
