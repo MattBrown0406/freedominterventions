@@ -318,6 +318,13 @@ const main = async () => {
       await page.evaluate((selector) => {
         document.querySelectorAll(selector).forEach((node) => node.remove());
       }, injectedAnalyticsScriptSelector);
+      // As in the non-browser fallback, the saved document has no filter handlers
+      // until React replaces it. Leave the links usable in the meantime.
+      if (route === "/intervention-answers") {
+        await page.locator("#find-answers input, #find-answers button").evaluateAll(nodes => {
+          for (const node of nodes) node.setAttribute("disabled", "");
+        });
+      }
       const html = markHelmetManagedTags(removePilotSummary(await page.content(), route));
       // page.content() already serializes the doctype.
       const output = /^\s*<!doctype/i.test(html) ? html : `<!DOCTYPE html>\n${html}`;
